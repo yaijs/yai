@@ -20,6 +20,7 @@
  * - YaiViewport: Advanced viewport tracking (observer-free)
  * - YaiSearchAndClick: Deep navigation testing utility
  * - YaiToggle: Declarative toggle and accordion utility
+ * - YaiOnDemand: Explicit activation-time content callbacks
  *
  * Bundle size: ~90 KB uncompressed, ~22-28 KB gzipped (via JSDelivr)
  * Tree-shakeable when used with modern bundlers
@@ -30,8 +31,9 @@ import {YaiAutoSwitch} from '../utils/yai-auto-switch.js';
 import {YaiSearchAndClick} from '../utils/yai-search-and-click.js';
 import {YaiTabsSwipe} from '../utils/yai-tabs-swipe.js';
 import {YaiToggle} from '../utils/yai-toggle.js';
+import {YaiOnDemand} from '../utils/yai-on-demand.js';
 import {YaiViewport} from '../utils/yai-viewport.js';
 import {YaiCore} from '../yai-core.js';
 import {YEH} from '../yeh/yeh.js';
 
-export {YaiAutoSwitch, YaiCore, YaiSearchAndClick, YaiTabs, YaiTabsSwipe, YaiToggle, YaiViewport, YEH};
+export {YaiAutoSwitch, YaiCore, YaiOnDemand, YaiSearchAndClick, YaiTabs, YaiTabsSwipe, YaiToggle, YaiViewport, YEH};

@@ -1,6 +1,6 @@
 {
   "name": "@yaijs/core",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "Advanced web components with YEH (Yai Event Hub) - the world's first DOM Event Scoping System. Everything you need in one package.",
   "type": "module",
   "main": "./dist/yai-bundle.js",
@@ -61,6 +61,10 @@
     "./util": {
       "types": "./utils/yai-util.d.ts",
       "default": "./utils/yai-util.js"
+    },
+    "./on-demand": {
+      "types": "./utils/yai-on-demand.d.ts",
+      "default": "./utils/yai-on-demand.js"
     },
     "./worker": {
       "types": "./worker/yai-worker.d.ts",

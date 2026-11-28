@@ -2,6 +2,7 @@
 
 import {YaiCore} from '../yai-core.js';
 import * as util from './yai-util.js';
+import {YaiOnDemand} from './yai-on-demand.js';
 
 /**
  * Declarative, delegation-first toggle utility. State lives on the trigger;
@@ -79,6 +80,7 @@ class YaiToggle extends YaiCore {
         const spec = this.readSpec(trigger);
         const scope = this.resolveScope(trigger, container);
         const targets = this.resolveTargets(spec.query, scope);
+        const wasOn = this.isOn(trigger, spec, targets);
         const on = force === null ? !this.isOn(trigger, spec, targets) : !!force;
         const detail = {trigger, targets, scope, container, event, on, context: this};
         const veto = this._executeHook('beforeToggle', detail);
@@ -92,6 +94,12 @@ class YaiToggle extends YaiCore {
         this._executeHook('toggled', detail);
         this.yaiEmit(on ? 'toggleOn' : 'toggleOff', detail);
         this.yaiEmit('toggle', detail);
+        if (!on) targets.forEach(target => YaiOnDemand.cancel(target));
+        if (!wasOn && on && trigger.dataset.toggleState === 'on') {
+            targets.filter(target => target.isConnected && target.hasAttribute('data-yai-on-demand')).forEach(target => {
+                void YaiOnDemand.run(target, {component: this, owner: this, trigger, event, action: 'toggle-on', metadata: {scope, container}});
+            });
+        }
         return on;
     }
 
@@ -169,6 +177,7 @@ class YaiToggle extends YaiCore {
     destroy() {
         if (this._isDestroyed) return this;
         const host = this.host;
+        YaiOnDemand.cancelOwner(this);
         const ownEvents = this.events && this.events !== host?.events ? this.events : null;
         if (host && this._watchCallback) host.events?.unhook?.(`event${this._capitalize(this.config.event)}`, this._watchCallback, host);
         this._watchCallback = null;

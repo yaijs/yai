@@ -2,6 +2,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 import {YaiTabs} from '../tabs/yai-tabs.js';
 import {YaiToggle} from '../utils/yai-toggle.js';
 import * as util from '../utils/yai-util.js';
+import {YaiOnDemand} from '../utils/yai-on-demand.js';
 
 const click = element => element.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}));
 const instances = [];
@@ -113,6 +114,21 @@ describe('YaiToggle standalone', () => {
 });
 
 describe('YaiToggle composed with YaiTabs', () => {
+    it('runs an on-demand panel callback after a tab becomes active', async () => {
+        document.body.innerHTML = `<div data-yai-tabs><div data-controller>
+            <button data-tab-action="open" data-open="one">One</button></div>
+            <div data-content><div data-tab="one" data-yai-on-demand="tab.ready">One</div></div></div>`;
+        const callback = vi.fn(({element}) => element.setAttribute('data-rendered', 'true'));
+        YaiOnDemand.register('tab.ready', callback, {replace: true});
+        const tabs = new YaiTabs();
+        click(document.querySelector('[data-open="one"]'));
+        await Promise.resolve();
+        expect(callback).toHaveBeenCalledOnce();
+        expect(document.querySelector('[data-tab="one"]').dataset.rendered).toBe('true');
+        YaiOnDemand.unregister('tab.ready', callback);
+        tabs.destroy();
+    });
+
     it('uses the tabs hub without adding listeners and does not destroy it', () => {
         document.body.innerHTML = `<div data-yai-tabs data-ref-path="toggle-test"><div data-controller>
             <button data-tab-action="open" data-open="one" data-default>One</button><button data-tab-action="open" data-open="two">Two</button>

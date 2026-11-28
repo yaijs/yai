@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>YaiOnDemand demo</title>
+    <link rel="stylesheet" href="../../../tabs/yai-tabs.css">
+    <style>
+        body { max-width: 58rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.55 system-ui, sans-serif; color: #18202c; }
+        [data-yai-tabs] { border: 1px solid #b8c4d4; border-radius: .75rem; overflow: hidden; }
+        [data-controller] { display: flex; gap: .5rem; padding: .75rem; background: #edf3fa; }
+        button { padding: .55rem .8rem; border: 1px solid #8aa1bb; border-radius: .4rem; background: white; cursor: pointer; }
+        button.active { color: white; background: #175fa8; } [data-content] { padding: 1rem; }
+        [data-tab] { display: none; } [data-tab].active { display: block; }
+        .status { min-height: 1.5rem; color: #175fa8; font-weight: 600; } img { display: block; max-width: 100%; margin-top: 1rem; border-radius: .5rem; }
+        pre { overflow: auto; padding: .75rem; color: #dbeafe; background: #17202c; }
+    </style>
+</head>
+<body>
+    <h1>YaiOnDemand</h1>
+    <p>Open the Network panel, then open <strong>Dynamic data-url</strong>. The image has no <code>src</code> until the tab content has been fetched, made active, and its on-demand callback runs.</p>
+
+    <main data-yai-tabs data-ref-path="on-demand-demo">
+        <nav data-controller aria-label="On-demand examples">
+            <button data-tab-action="open" data-open="static" data-default>Static content</button>
+            <button data-tab-action="open" data-open="remote" data-url="./content/remote.html">Dynamic data-url</button>
+        </nav>
+        <div data-content>
+            <section data-tab="static" data-yai-on-demand="demo.static">
+                <p class="status" aria-live="polite">Static content has not run yet.</p>
+            </section>
+            <section data-tab="remote" data-yai-on-demand="demo.remote"></section>
+        </div>
+    </main>
+
+    <h2>Callback log</h2>
+    <pre id="log">Waiting for an activated root…</pre>
+
+    <script type="module">
+        import {YaiTabs} from '../../../tabs/yai-tabs.js';
+        import {YaiOnDemand} from '../../../utils/yai-on-demand.js';
+
+        const log = message => document.querySelector('#log').textContent += `\n${message}`;
+        YaiOnDemand.register('demo.static', ({element}) => {
+            element.querySelector('.status').textContent = 'Static root rendered once.';
+            log('demo.static: active static panel rendered');
+        });
+        YaiOnDemand.register('demo.remote', ({element}) => {
+            const image = element.querySelector('img[data-src]');
+            if (!image) return;
+            image.src = image.dataset.src;
+            image.removeAttribute('data-src');
+            element.querySelector('.status').textContent = 'Remote fragment is active; image source assigned.';
+            log('demo.remote: fragment injected, panel active, image source assigned');
+        });
+
+        new YaiTabs();
+    </script>
+</body>
+</html>

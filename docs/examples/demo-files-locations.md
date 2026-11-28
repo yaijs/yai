@@ -20,6 +20,7 @@ This source inventory informed the examples-only organisation. The copies now li
 | `yeh/RadioActive-YEH.html` | YEH reactivity demonstration | `docs/examples/yeh/radioactive/index.html` | Source remains unchanged |
 | `docs/utilities/yai-input-utils.html` | YaiInputUtils interactive demo | `docs/examples/yai-input-utils/index.html` | Source remains unchanged |
 | `docs/utilities/yai-toggle/yai-toggle.html` | YaiToggle interactive demo | `docs/examples/yai-toggle/index.html` | Source remains unchanged |
+| `docs/utilities/yai-on-demand/README.md` | YaiOnDemand usage guide | `docs/examples/yai-on-demand/index.html` | Focused runnable demo |
 
 ## Runtime fixtures — do not turn into link placeholders
 
@@ -48,6 +49,9 @@ docs/examples/
 ├── yeh/radioactive/index.html
 ├── yai-worker/index.html
 ├── yai-toggle/index.html
+├── yai-on-demand/
+│   ├── index.html
+│   └── content/remote.html          # real data-url response
 ├── yai-input-utils/index.html
 └── yai-util/index.html              # future focused utility showcase
 ```

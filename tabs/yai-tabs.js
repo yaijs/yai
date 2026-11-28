@@ -1,6 +1,7 @@
 "use strict";
 
 import {YaiCore} from '../yai-core.js';
+import {YaiOnDemand} from '../utils/yai-on-demand.js';
 
 /**
  * YaiTabs - Yai component
@@ -52,6 +53,7 @@ class YaiTabs extends YaiCore {
         this.tabOpenAttribute = this.config.autoDisambiguate ? 'data-original-id' : 'data-open';
         this.tabTabAttribute = this.config.autoDisambiguate ? 'data-original-id' : 'data-tab';
         this.rootIndex = 0;
+        this._onDemandDetails = new WeakMap();
 
         // Mark root containers
         this._markRootContainers();
@@ -104,6 +106,7 @@ class YaiTabs extends YaiCore {
             this.toggleLoading(container, isLoading, target);
         })
         .hook('removingActiveContent', ({ button, content }) => {
+            if (content) YaiOnDemand.cancel(content);
             if (typeof button.dataset.urlRefresh !== 'undefined' && content) {
                 setTimeout(() => { content.innerHTML = '' }, 250);
             }
@@ -130,7 +133,16 @@ class YaiTabs extends YaiCore {
                 }
             }
             this._updateAriaStates(container);
+            this._dispatchOnDemand(content, {target, container});
         });
+    }
+
+    _dispatchOnDemand(content, {target, container}) {
+        if (!content?.hasAttribute('data-yai-on-demand')) return;
+        if (target && (!target.classList.contains('active') || !content.classList.contains('active'))) return;
+        const stored = this._onDemandDetails.get(content) || {};
+        this._onDemandDetails.delete(content);
+        void YaiOnDemand.run(content, {component: this, owner: this, trigger: target || null, event: null, action: 'tab-open', metadata: {container, ...stored}});
     }
 
     /**
@@ -329,6 +341,7 @@ class YaiTabs extends YaiCore {
      * @returns {YaiTabs}
      */
     destroy() {
+        YaiOnDemand.cancelOwner(this);
         if (this._initTimeout) {
             clearTimeout(this._initTimeout);
             this._initTimeout = null;
@@ -854,6 +867,7 @@ class YaiTabs extends YaiCore {
         this.yaiEmit('tabOpening', { target, event, container, id: tabId }, container);
 
         if (content) {
+            this._onDemandDetails.set(content, {id: tabId, isDefaultInitialization});
             const url = target.dataset.url || null;
             const autoAccessibility = this._hasAccessibilityEnabled(container);
 

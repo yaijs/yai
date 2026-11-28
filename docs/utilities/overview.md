@@ -31,6 +31,11 @@ new YaiToggle({ listen: false }).setInstance(tabs).watchHooks();
 
 See the [YaiToggle guide](./yai-toggle/README.md) for the class/attribute grammar and accordion groups.
 
+## YaiOnDemand
+
+Run registered application callbacks when a marked Tabs or Toggle content root
+is activated—without observers or startup scans. See the [YaiOnDemand guide](./yai-on-demand/README.md).
+
 ---
 
 ## YaiInputUtils
