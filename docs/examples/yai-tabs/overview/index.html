@@ -1639,7 +1639,7 @@
 <header>
     <div class="header-group">
         <h1>
-            <a href="../../index.html">
+            <a href="./index.html">
                 <span class="ycon ycon-sparkles ycon-sm ycon-is-left ycon-fix-top-2" aria-hidden="true"></span>
                 YaiTabs Demo
                 <span style="margin-left: 10px;font-weight: bolder;" class="yai-badge">v1.0.x</span>
@@ -5248,6 +5248,8 @@ viewport.<span class="hljs-title function_">hook</span>(<span class="hljs-string
                 && !button.classList.contains('active')
                 && !button.classList.contains('default-active')
             ) {
+                // Viewport activation is passive: keep focus where the reader left it.
+                button.dataset.autoFocus = 'false';
                 button.removeAttribute('data-inview-default');
                 button.classList.add('default-active');
                 requestAnimationFrame(() => { button.click() });

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>YEH multi-handler orchestration</title>
+    <link rel="icon" type="image/x-icon" href="./../../favicon.ico">
+    <style>
+        :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+        body { max-width: 70rem; margin: 0 auto; padding: 2rem 1rem 4rem; color: #e5edf7; background: #0f172a; }
+        h1, h2 { line-height: 1.15; } h1 { margin-bottom: .35rem; }
+        .lede, .muted { color: #b7c7db; }
+        .stack { display: grid; gap: 1rem; }
+        .scope { padding: 1.25rem; border: 2px solid var(--scope); border-radius: .8rem; background: color-mix(in srgb, var(--scope) 12%, #111b2e); }
+        #app { --scope: #38bdf8; }
+        #workspace { --scope: #fbbf24; }
+        #late-layer { --scope: #c084fc; }
+        .label { display: inline-block; margin-bottom: .7rem; padding: .15rem .5rem; border-radius: 999px; color: #06111f; background: var(--scope); font-size: .78rem; font-weight: 800; letter-spacing: .06em; }
+        .scope-pending { opacity: .65; border-style: dashed; }
+        .scope-pending .label::after { content: ' — inactive'; }
+        .warning { margin: 0 0 .8rem; padding: .65rem .8rem; border-left: 3px solid #fbbf24; border-radius: .3rem; color: #1f2937; background: #fbbf24; font-size: .9rem; font-weight: 650; }
+        .controls { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; margin: 1rem 0; }
+        button, input { padding: .65rem .8rem; border: 1px solid #43546b; border-radius: .45rem; color: inherit; background: #17243a; font: inherit; }
+        button { cursor: pointer; } button:hover { background: #263a59; }
+        input { min-width: min(100%, 20rem); }
+        code { padding: .1rem .3rem; border-radius: .25rem; color: #c4f1ff; background: #17243a; }
+        pre { overflow: auto; padding: 1rem; border-radius: .6rem; color: #cbd5e1; background: #09111f; }
+        #log { min-height: 11rem; max-height: 10rem; overflow: auto; padding: .8rem; border: 1px solid #334155; border-radius: .6rem; background: #020617; font: .875rem/1.5 ui-monospace, monospace; }
+        .entry { padding: .2rem 0; border-bottom: 1px solid #17243a; } .entry:last-child { border: 0; }
+        .timestamp { display: inline-block; min-width: 5.9rem; color: #718096; font-size: .78rem; }
+        .entry strong { color: var(--entry-color, #e5edf7); }
+        .note { margin: 1.25rem 0; padding: 1rem; border-left: 3px solid #38bdf8; background: #17243a; }
+    </style>
+</head>
+<body>
+    <a href="../../index.html">← Examples catalogue</a>
+    <h1>YEH multi-handler orchestration</h1>
+    <p class="lede">One event type may have global and local layers. YEH delivers each native event to the closest matching scope; it does not run every ancestor handler.</p>
+
+    <div class="note">
+        Put transport-level events on <code>window</code>, <code>document</code>, or <code>body</code> at startup. Add a more-specific layer only where its scope needs distinct behavior. Apply debounce or throttle to the final action, not to competing routing layers.
+    </div>
+
+    <main id="app" class="scope">
+        <span class="label">APP layer — registered at startup</span>
+        <p class="muted">Clicking here is handled by <code>#app</code>; the body listener remains the fallback outside it.</p>
+
+        <section id="workspace" class="scope">
+            <span class="label">WORKSPACE layer — registered at startup</span>
+            <p class="muted">This nearer click layer wins for all descendants. The search action below is debounced once at the action boundary.</p>
+            <div class="controls">
+                <button data-action="save">Save</button>
+                <input id="workspace-search" name="workspace-search" data-action="search" type="search" placeholder="Type quickly: action debounce is 400 ms">
+            </div>
+
+            <section id="late-layer" class="scope scope-pending">
+                <span class="label">OPTIONAL local layer</span>
+                <p class="warning" id="layer-warning">This purple section has no listener yet. Clicks currently route to the yellow workspace layer.</p>
+                <p class="muted" id="layer-status">This is purple markup only for now: clicks here still belong to the active yellow workspace layer. Use the button to register this local click layer.</p>
+                <div class="controls">
+                    <button data-action="addLayer">Add this local layer</button>
+                    <button data-action="inspect">Inspect listener map</button>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <h2>Event log</h2>
+    <div id="log" aria-live="polite"></div>
+
+    <pre><code>const events = new YEH({
+  body:       [{type: 'click', handler: 'handleBodyClick'}],
+  '#app':     [{type: 'click', handler: 'handleAppClick'}],
+  '#workspace': [{type: 'click', handler: 'handleWorkspaceClick'}],
+});
+
+// Later, only where it adds meaning:
+events.addEvent('#late-layer', {type: 'click', handler: 'handleLateLayerClick'});</code></pre>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "@yaijs/yeh": "../../../../yeh/yeh.js"
+        }
+    }
+    </script>
+    <script type="module">
+        import {YEH} from '@yaijs/yeh';
+
+        const log = document.querySelector('#log');
+        const colors = {body: '#94a3b8', app: '#38bdf8', workspace: '#fbbf24', local: '#c084fc', action: '#34d399'};
+        const timestamp = () => {
+            const elapsed = performance.now();
+            const minutes = String(Math.floor(elapsed / 60_000)).padStart(2, '0');
+            const seconds = ((elapsed % 60_000) / 1_000).toFixed(4).padStart(7, '0');
+            return `${minutes}:${seconds}`;
+        };
+        const write = (scope, message) => {
+            const entry = document.createElement('div');
+            const time = document.createElement('span');
+            const label = document.createElement('strong');
+            entry.className = 'entry';
+            entry.style.setProperty('--entry-color', colors[scope]);
+            time.className = 'timestamp';
+            time.textContent = timestamp();
+            label.textContent = scope;
+            entry.append(time, label, ` — ${message}`);
+            log.prepend(entry);
+            log.scrollTop = 0;
+        };
+
+        const search = YEH.debounce((target) => {
+            write('action', `search for “${target.value || '(empty)'}” after 400 ms`);
+        }, 400, 'multi-handler-search');
+
+        const runAction = (target) => {
+            switch (target?.dataset.action) {
+                case 'save': write('action', 'save runs immediately'); break;
+                case 'search': search(target); break;
+                case 'addLayer': {
+                    const added = events.addEvent('#late-layer', {type: 'click', handler: 'handleLateLayerClick'});
+                    if (added) {
+                        document.querySelector('#late-layer').classList.remove('scope-pending');
+                        document.querySelector('#layer-warning').hidden = true;
+                        document.querySelector('#layer-status').textContent = 'The purple local layer is active. Click any purple space or button to route here first.';
+                    }
+                    write('local', added ? 'local click layer added; click again to use it' : 'local click layer already exists');
+                    break;
+                }
+                case 'inspect': write('action', `${events.eventListeners.size} native registrations currently active`); break;
+            }
+        };
+
+        const report = (scope) => (event, target) => {
+            const action = target?.dataset.action;
+            write(scope, action ? `routed ${event.type} to action “${action}”` : `handled ${event.type} in its closest scope`);
+            runAction(target);
+        };
+
+        const events = new YEH({
+            body: [{type: 'click', handler: 'handleBodyClick'}, {type: 'input', handler: 'handleBodyInput'}],
+            '#app': [{type: 'click', handler: 'handleAppClick'}],
+            '#workspace': [{type: 'click', handler: 'handleWorkspaceClick'}],
+        }, {}, {
+            // This demo routes every click, so its colored scope surfaces are
+            // interactive too. Actions remain a small data-action convention.
+            enableActionableTargets: false,
+            methods: {
+                handleBodyClick: report('body'),
+                handleBodyInput: report('body'),
+                handleAppClick: report('app'),
+                handleWorkspaceClick: report('workspace'),
+                handleLateLayerClick: report('local'),
+            },
+        });
+
+        write('body', 'ready: body is the global fallback; workspace is the nearest initial click scope');
+    </script>
+</body>
+</html>

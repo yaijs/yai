@@ -5247,6 +5247,8 @@ viewport.<span class="hljs-title function_">hook</span>(<span class="hljs-string
                 && !button.classList.contains('active')
                 && !button.classList.contains('default-active')
             ) {
+                // Viewport activation is passive: keep focus where the reader left it.
+                button.dataset.autoFocus = 'false';
                 button.removeAttribute('data-inview-default');
                 button.classList.add('default-active');
                 requestAnimationFrame(() => { button.click() });

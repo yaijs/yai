@@ -125,6 +125,8 @@ export interface TabButtonAttributes {
   'data-open'?: string;
   /** Marks as default/initial active tab */
   'data-default'?: boolean;
+  /** Prevent automatic focus after this tab is activated programmatically */
+  'data-auto-focus'?: 'true' | 'false';
   /** Dynamic content URL for fetch-based loading */
   'data-url'?: string;
   /** Append content instead of replacing (default: false) */
@@ -169,6 +171,28 @@ export interface TabContentAttributes {
  * with tab-specific features and intelligent defaults.
  */
 export interface YaiTabsConfig extends YaiCoreConfig {
+  /** Optional delegated swipe setup, available from the standard/full bundles. */
+  events?: NonNullable<YaiCoreConfig['events']> & {
+    /** Enable Swipe and configure its pointer listeners and behavior. */
+    enableSwipe?: boolean | {
+      /** Optional pointer event types; defaults to touch or mouse events for the current device. */
+      setListener?: Array<string | { type: string; handler?: string; debounce?: number }>;
+      /** Options passed to YaiTabsSwipe. */
+      config?: {
+        axis?: 'horizontal' | 'vertical' | 'both' | 'auto';
+        boundaryBehavior?: Partial<{
+          circular: boolean;
+          descendIntoNested: boolean;
+          ascendFromNested: boolean;
+          transitionDelay: number;
+        }>;
+      };
+    };
+    /** Optional explicit YEH listener mapping. */
+    setListener?: Record<string, Array<string | { type: string; handler?: string; debounce?: number }>>;
+    /** Extra actionable attributes passed to YEH. */
+    customAttributes?: string[];
+  };
   /** Default animation behavior when data-behavior is not specified */
   behavior?: AnimationBehavior;
   /** Default navigation position */
@@ -384,6 +408,12 @@ export declare class YaiTabs extends YaiCore {
    */
   constructor(config?: YaiTabsConfig);
 
+  /** Register an optional Swipe implementation without adding it to the core bundle. */
+  static registerSwipe(SwipeClass: typeof import('../utils/yai-tabs-swipe.js').YaiTabsSwipe): typeof YaiTabs;
+
+  /** Enable configured Swipe support once and return its shared instance. */
+  enableSwipe(): import('../utils/yai-tabs-swipe.js').YaiTabsSwipe | null;
+
   /**
    * 🚀 **Initialize Component System**
    *
@@ -402,7 +432,7 @@ export declare class YaiTabs extends YaiCore {
    *
    * @param rootElement - Root element to search for tab containers (default: document)
    */
-  initializeAllContainers(rootElement?: Document): void;
+  initializeAllContainers(rootElement?: Document | Element): void;
 
   /**
    * 📂 **Open Tab**
@@ -514,7 +544,7 @@ export declare class YaiTabs extends YaiCore {
    * Always sets data-root on root containers, and conditionally makes nested components lazy
    * based on config.lazyNestedComponents setting.
    */
-  protected _markRootContainers(): void;
+  protected _markRootContainers(rootElement?: Document | Element): void;
 
   /**
    * ⚡ **Activate Lazy Components**
@@ -522,7 +552,7 @@ export declare class YaiTabs extends YaiCore {
    * Restore data-yai-tabs attributes to lazy components after root registration.
    * Enables proper component discovery while maintaining performance.
    */
-  protected _activateLazyComponents(): void;
+  protected _activateLazyComponents(rootElement?: Document | Element): void;
 
   /**
    * 🔀 **Auto-Disambiguate IDs**

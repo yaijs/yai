@@ -36,4 +36,6 @@ import {YaiViewport} from '../utils/yai-viewport.js';
 import {YaiCore} from '../yai-core.js';
 import {YEH} from '../yeh/yeh.js';
 
+YaiTabs.registerSwipe(YaiTabsSwipe);
+
 export {YaiAutoSwitch, YaiCore, YaiOnDemand, YaiSearchAndClick, YaiTabs, YaiTabsSwipe, YaiToggle, YaiViewport, YEH};

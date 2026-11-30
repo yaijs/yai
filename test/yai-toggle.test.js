@@ -134,6 +134,7 @@ describe('YaiToggle composed with YaiTabs', () => {
             <button data-tab-action="open" data-open="one" data-default>One</button><button data-tab-action="open" data-open="two">Two</button>
             </div><div data-content><div data-tab="one"><button data-click="toggleTarget" data-toggle-target=".box" data-toggle-target-class="!hidden">Toggle</button><div class="box hidden"></div></div><div data-tab="two">Two</div></div></div>`;
         const tabs = new YaiTabs();
+        const standaloneToggle = make();
         const toggle = make({listen: false}).setInstance(tabs).watchHooks();
         const eventHub = tabs.events;
         const listeners = eventHub.eventListeners.size;
@@ -146,6 +147,7 @@ describe('YaiToggle composed with YaiTabs', () => {
         expect(tabs.config.callable.eventClick).not.toContain(watchedCallback);
         click(document.querySelector('[data-open="two"]'));
         expect(document.querySelector('[data-tab="two"]').classList.contains('active')).toBe(true);
+        standaloneToggle.destroy();
         tabs.destroy();
     });
 });

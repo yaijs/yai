@@ -858,6 +858,7 @@ class YaiTabsSwipe {
         })
         .hook('eventMouseup', ({ event, target }) => {
             this.mouseGoesUp('mouse', event, target);
+            if (this.isDragging()) this.resetDraggingState();
         });
 
         // Touch events (mobile)
@@ -870,6 +871,10 @@ class YaiTabsSwipe {
         })
         .hook('eventTouchend', ({ event, target }) => {
             this.mouseGoesUp('touch', event, target);
+            if (this.isDragging()) this.resetDraggingState();
+        })
+        .hook('eventTouchcancel', () => {
+            if (this.isDragging()) this.resetDraggingState();
         });
 
         return this;
