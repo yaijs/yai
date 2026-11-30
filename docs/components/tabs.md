@@ -60,8 +60,8 @@ Root Component      → 2 listeners (click, keydown)
 ```
 
 **🎮 Try It Now**
-- **[Live Example →](https://yaijs.github.io/yai/tabs/Example.html)** - Full-featured demo with nested tabs, animations, event hub, etc.
-- **[Benchmark](https://yaijs.github.io/yai/tabs/Benchmark.html)** – Stresstest
+- **[Live Example →](https://yaijs.github.io/yai/docs/examples/yai-tabs/overview/)** - Full-featured demo with nested tabs, animations, event hub, etc.
+- **[Benchmark](https://yaijs.github.io/yai/docs/examples/yai-tabs/benchmark/)** – Stresstest
 
 ## Quick Start
 
@@ -375,7 +375,7 @@ Check the CSS for all available variables: [tabs/yai-tabs.css](https://cdn.jsdel
 
 ## Resources
 
-- **[Live Demo](https://yaijs.github.io/yai/tabs/Example.html)** - Interactive examples with 50+ nested components
+- **[Live Demo](https://yaijs.github.io/yai/docs/examples/yai-tabs/overview/)** - Interactive examples with 50+ nested components
 - **[GitHub Repository](https://github.com/yaijs/yai)** - Source code and documentation
 - **[NPM Package](https://www.npmjs.com/package/@yaijs/core)** - Install via npm
 - **[Next: YaiTabs Advanced Usage](https://yaijs.github.io/yai/docs/components/tabs.advanced.html)** - Advanced patterns and real-world examples

@@ -97,7 +97,7 @@
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
     "test:coverage:ui": "vitest --ui --coverage",
-    "demo": "echo \"Open tabs/Example.html in browser for live demo\""
+    "demo": "echo \"Open docs/examples/index.html in browser for the live examples catalogue\""
   },
   "keywords": [
     "web-components",

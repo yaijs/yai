@@ -623,7 +623,7 @@ events: {
 - **[YaiTabs Guide](https://yaijs.github.io/yai/docs/components/tabs.html)** - Core component documentation
 - **[Utilities Overview](https://yaijs.github.io/yai/docs/utilities/overview.html)** - YaiTabsSwipe, YaiViewport
 - **[YEH Documentation](https://yaijs.github.io/yai/docs/yeh/)** - Event system foundation
-- **[Live Demo](https://yaijs.github.io/yai/tabs/Example.html)** - Interactive examples
+- **[Live Demo](https://yaijs.github.io/yai/docs/examples/yai-tabs/overview/)** - Interactive examples
 
 ---
 

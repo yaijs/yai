@@ -441,11 +441,14 @@ collapseAll() {
 
 ## 🚀 See It In Action
 
-**[YaiTabs Live Demo](https://yaijs.github.io/yai/tabs/Example.html)**
+**[YaiTabs Live Demo](https://yaijs.github.io/yai/docs/examples/yai-tabs/overview/)**
 Advanced tab system built on YEH with 50+ nested components
 
-**[Performance Benchmark](https://yaijs.github.io/yai/tabs/Benchmark.html)**
+**[Performance Benchmark](https://yaijs.github.io/yai/docs/examples/yai-tabs/benchmark/)**
 Stress test with X nesting levels demonstrating efficient event delegation
+
+**[RadioActive YEH Demo](https://yaijs.github.io/yai/docs/examples/yeh/radioactive/)**
+Delegated event-routing and actionable-target examples
 
 **[php-ymap Demo](https://github.com/yaijs/php-ymap)**
 A interactive IMAP client demo build on YEH, using 4 event listener for the whole demo:

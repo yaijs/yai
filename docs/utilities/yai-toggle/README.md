@@ -20,7 +20,7 @@ const toggle = new YaiToggle();
 
 `!hidden` uses the native HTML `hidden` attribute, so this basic disclosure needs no `.hidden` CSS class. Use `data-toggle-target-class="!hidden"` instead when the off state needs custom styling or an animation.
 
-The browser demo is [yai-toggle.html](./yai-toggle.html).
+The browser demo is in the [examples catalogue](../../examples/yai-toggle/).
 
 ## Attribute grammar
 

@@ -10,8 +10,8 @@ Complete documentation for YaiJS - Advanced web components with YEH (Yai Event H
 
 #### YaiTabs
 - **[YaiTabs Guide](https://yaijs.github.io/yai/docs/components/tabs.html)** - Complete tabs component documentation
-- **[Live Demo](https://yaijs.github.io/yai/tabs/Example.html)** - Interactive demo with 50+ nested components
-- **[Stress Test](https://yaijs.github.io/yai/tabs/Benchmark.html)** - Performance benchmark with X nesting levels
+- **[Live Demo](https://yaijs.github.io/yai/docs/examples/yai-tabs/overview/)** - Interactive demo with 50+ nested components
+- **[Stress Test](https://yaijs.github.io/yai/docs/examples/yai-tabs/benchmark/)** - Performance benchmark with X nesting levels
 
 ### Utilities
 
@@ -20,11 +20,12 @@ Complete documentation for YaiJS - Advanced web components with YEH (Yai Event H
 ### YaiWorker
 
 - **[YaiWorker Overview](https://yaijs.github.io/yai/docs/worker/)** - Ultra-lightweight WebWorker manager
-- **[Live Demo](https://yaijs.github.io/yai/worker/Example.html)** - Self-calibrating progress bar
+- **[Live Demo](https://yaijs.github.io/yai/docs/examples/yai-worker/)** - Self-calibrating progress bar
 
 ### YEH (Yai Event Hub)
 
 - **[YEH Overview](https://yaijs.github.io/yai/docs/yeh/)** - Event system foundation
+- **[RadioActive YEH Demo](https://yaijs.github.io/yai/docs/examples/yeh/radioactive/)** - Delegated event-routing examples
 
 ### Installation & Bundles
 

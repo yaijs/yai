@@ -124,7 +124,7 @@ class AppBus extends YEH {
 
 ### YaiTabs
 
-**[Complete YaiTabs Documentation →](https://yaijs.github.io/yai/docs/components/tabs.html)** | **[Live Demo →](https://yaijs.github.io/yai/tabs/Example.html)**
+**[Complete YaiTabs Documentation →](https://yaijs.github.io/yai/docs/components/tabs.html)** | **[Live Demo →](https://yaijs.github.io/yai/docs/examples/yai-tabs/overview/)**
 
 - 9 animation behaviors (fade, slide, zoom, flip, blur, etc.) + instant mode
 - 4 navigation positions (top, right, bottom, left)
@@ -138,7 +138,7 @@ class AppBus extends YEH {
 
 **[Complete Documentation →](https://yaijs.github.io/yai/docs/utilities/overview.html)**
 
-- **YaiInputUtils** – Headless form utilities with validation, counters, and keyboard shortcuts ([Demo →](https://yaijs.github.io/yai/docs/utilities/yai-input-utils.html))
+- **YaiInputUtils** – Headless form utilities with validation, counters, and keyboard shortcuts ([Demo →](https://yaijs.github.io/yai/docs/examples/yai-input-utils/))
 - **YaiTabsSwipe** – Circular navigation, nested ascend/descend, axis locking
 - **YaiViewport** – Observer-free visibility tracking with throttled events ([Demo →](https://jsfiddle.net/cmp5zynh/))
 - **YaiAutoSwitch** – Automated tab cycling for demos (bundle-full only)
@@ -196,10 +196,10 @@ tabs
 
 ## Live Examples
 
-- **[YaiTabs Page Demo](https://yaijs.github.io/yai/tabs/Example.html)** – 50+ nested components with all features
-- **[Performance Benchmark](https://yaijs.github.io/yai/tabs/Benchmark.html)** – Stress test with 400+ nesting levels through recursive injected AJAX
-- **[YaiWorker Demo](https://yaijs.github.io/yai/worker/Example.html)** - Self-calibrating progress bar
-- **[YaiInputUtils Demo](https://yaijs.github.io/yai/docs/utilities/yai-input-utils.html)** – Headless input tools
+- **[YaiTabs Page Demo](https://yaijs.github.io/yai/docs/examples/yai-tabs/overview/)** – 50+ nested components with all features
+- **[Performance Benchmark](https://yaijs.github.io/yai/docs/examples/yai-tabs/benchmark/)** – Stress test with 400+ nesting levels through recursive injected AJAX
+- **[YaiWorker Demo](https://yaijs.github.io/yai/docs/examples/yai-worker/)** - Self-calibrating progress bar
+- **[YaiInputUtils Demo](https://yaijs.github.io/yai/docs/examples/yai-input-utils/)** – Headless input tools
 - **[JSFiddle](https://jsfiddle.net/tqku5gzj/)** – Quick start playground
 
 ---

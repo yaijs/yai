@@ -58,11 +58,11 @@ docs/examples/
 
 The catalog should stay an index, not a second all-in-one mega-demo. Each class gets one focused overview page; additional scenarios get their own subdirectory when they become numerous.
 
-## Existing local links to preserve
+## Link migration status
 
-- `README.md` and the documentation index point to `tabs/Example.html`, `tabs/Benchmark.html`, `worker/Example.html`, and `docs/utilities/yai-input-utils.html`.
-- Tabs documentation and the YEH documentation point to the Tabs demo and benchmark.
-- `tabs/Example.html` and `tabs/Benchmark.html` link to each other.
-- `package.json` currently advertises `tabs/Example.html` as the demo command.
-
-These links deliberately remain unchanged in this examples-only pass.
+- The README, documentation index, component guides, and package demo command
+  point to the central examples catalogue and focused example directories.
+- The Tabs overview and benchmark examples link to each other inside that
+  catalogue.
+- The original standalone files remain as source copies and can retain their
+  local cross-links until they are replaced with redirect placeholders.

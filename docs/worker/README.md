@@ -173,7 +173,7 @@ documented `run`/result message protocol instead.
 ## 🧪 Live Demo
 
 [DOM-to-WebWorker Event Bridge on JSFiddle](https://jsfiddle.net/j1u4rzno/) — Type to trigger prime number computation off the main thread.
-[YaiWorker Demo](https://yaijs.github.io/yai/worker/Example.html) - Self-calibrating progress bar
+[YaiWorker Demo](https://yaijs.github.io/yai/docs/examples/yai-worker/) - Self-calibrating progress bar
 
 ---
 

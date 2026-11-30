@@ -1,12 +1,12 @@
 # YaiJS Utilities
 
-Utilities that extend YaiTabs functionality. All examples below are working snippets from the [Live Demo](https://yaijs.github.io/yai/tabs/Example.html).
+Utilities that extend YaiTabs functionality. All examples below are working snippets from the [Live Demo](https://yaijs.github.io/yai/docs/examples/yai-tabs/overview/).
 
 ---
 
 ## YaiToggle
 
-**[YaiToggle live demo →](./yai-toggle/yai-toggle.html)**
+**[YaiToggle live demo →](../examples/yai-toggle/)**
 
 Declarative, delegation-first toggles for disclosures, accordions, self-state, content swaps, and dynamically injected markup. The DOM carries the state, so no element registration or initialization scan is needed.
 
@@ -40,7 +40,7 @@ is activated—without observers or startup scans. See the [YaiOnDemand guide](.
 
 ## YaiInputUtils
 
-**[YaiInputUtils Live Demo On JSFiddle →](https://yaijs.github.io/yai/docs/utilities/yai-input-utils.html)**
+**[YaiInputUtils Live Demo →](../examples/yai-input-utils/)**
 
 Headless form enhancement utilities that provide validation, character counters, and keyboard shortcut helpers without imposing any UI styling.
 
@@ -236,7 +236,7 @@ import { YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/yeh/yeh.js'
 
 ## Resources
 
-- **[Live Demo](https://yaijs.github.io/yai/tabs/Example.html)** - Interactive examples with all utilities
+- **[Live Demo](https://yaijs.github.io/yai/docs/examples/yai-tabs/overview/)** - Interactive examples with all utilities
 - **[YaiTabs Documentation](../components/tabs.md)** - Core component guide
 - **[GitHub Repository](https://github.com/yaijs/yai)** - Source code and issues
 
