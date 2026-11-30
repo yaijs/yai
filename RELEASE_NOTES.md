@@ -1,3 +1,39 @@
+# YaiJS v1.4.1 Release Notes
+
+## YaiToggle in the default bundle
+
+`YaiToggle` is now exported by the recommended default bundle. Import it from
+`@yaijs/core`, `@yaijs/core/bundle`, or `dist/yai-bundle.js`; the minimal core
+bundle remains unchanged. The standalone `@yaijs/core/toggle` import remains
+available for lean Toggle-only usage.
+
+## Simpler native disclosure markup
+
+The Toggle guide and demo now show the native HTML `hidden` attribute as the
+CSS-free default for basic disclosures. Use
+`data-toggle-target-attr="!hidden"` with an initially `hidden` target. Class
+toggling remains available when the off state needs styling or animation.
+
+## Documentation and examples
+
+- The Toggle demo routes its page-specific actions through YEH, without direct
+  `addEventListener()` calls.
+- Bundle documentation and TypeScript declarations now include `YaiToggle` in
+  the default bundle.
+
+## Verification
+
+- 183 automated tests passed; 5 browser-environment tests remain skipped.
+- `npm pack --dry-run` verified the v1.4.1 publish contents.
+
+## Upgrade
+
+```bash
+npm install @yaijs/core@1.4.1
+```
+
+---
+
 # YaiJS v1.2.2 Release Notes (upcoming)
 
 ## Dependency security maintenance
