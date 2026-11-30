@@ -219,8 +219,8 @@ Choose the right bundle for your needs:
 // Minimal - YaiCore, YaiTabs, YEH
 import { YaiTabs } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle-core.js';
 
-// Recommended - YaiCore, YaiTabs, YaiTabsSwipe, YaiViewport, YEH
-import { YaiTabs, YaiTabsSwipe, YaiViewport } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle.js';
+// Recommended - YaiCore, YaiTabs, YaiTabsSwipe, YaiToggle, YaiViewport, YEH
+import { YaiTabs, YaiTabsSwipe, YaiToggle, YaiViewport } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle.js';
 
 // Full - YaiCore, YaiTabs, YaiTabsSwipe, YaiViewport, YaiAutoSwitch, YaiSearchAndClick, YEH
 import { YaiTabs, YaiTabsSwipe, YaiViewport } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle-full.js';

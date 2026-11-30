@@ -61,21 +61,21 @@ describe('YaiToggle standalone', () => {
     it('works from authored markup without an initialization scan', () => {
         document.body.innerHTML = `
             <div data-yai-toggle><button class="primary" data-click="toggleTarget"
-                data-toggle-target=".box" data-toggle-target-class="!hidden"
-                data-toggle-target-attr="!inert" data-toggle-self-class="active, primary:success"
-                data-toggle-self-content="Show:Hide">Show</button><div class="box hidden">content</div></div>`;
+                data-toggle-target=".box" data-toggle-target-attr="!hidden, !inert"
+                data-toggle-self-class="active, primary:success"
+                data-toggle-self-content="Show:Hide">Show</button><div class="box" hidden>content</div></div>`;
         make();
         const button = document.querySelector('button');
         const box = document.querySelector('.box');
         click(button);
-        expect(box.classList.contains('hidden')).toBe(false);
+        expect(box.hidden).toBe(false);
         expect(box.hasAttribute('inert')).toBe(false);
         expect(button.textContent).toBe('Hide');
         expect(button.className).toBe('active success');
         expect(button.getAttribute('aria-expanded')).toBe('true');
         expect(button.getAttribute('aria-controls')).toBe(box.id);
         click(button);
-        expect(box.classList.contains('hidden')).toBe(true);
+        expect(box.hidden).toBe(true);
         expect(button.textContent).toBe('Show');
     });
 

@@ -12,11 +12,20 @@ Build deeply nested, event-heavy interfaces with constant-time listener delegati
 
 ## Why YaiJS?
 
-- **Event Delegation** – One listener per event type per container, even across X nested components
+- **DRY Event Delegation** – One `handleEvent` dispatcher routes every event type across selected elements—zero duplicate bindings even across nested or dynamically injected components
+- **Event Orchestration** – Declaratively configure multi-target routing, per-event debouncing, touch/mouse adaptation, and passive listeners in one unified `events` map
 - **YEH Integrated** – Event hub included directly in `@yaijs/core` package
 - **Enterprise Tabs** – Feature-complete with accessibility, dynamic loading, routing, animations
 - **Pure ESM** – Works from `file://`, CDN, or bundler with zero build required
 - **Event Hub Pattern** – Turn any tab into a complete application event system
+
+### Copy-Paste Composability (Zero Re-Init)
+
+Traditional UI libraries bind state and listeners to DOM instances at startup—so copying, injecting, or nesting one component inside another breaks outer selectors or requires manual re-initialization.
+
+Because YaiJS is completely stateless and resolves scope dynamically at interaction time via `YEH`, **any component is pure portable HTML**:
+- Nest `YaiTabs` inside `YaiTabs` (or inside `YaiToggle` accordions) arbitrarily deep by simply pasting markup.
+- Inject raw HTML fragments via `innerHTML`, `data-url`, IndexedDB, or even sanitized RSS feeds—everything works the instant it enters the DOM with **zero lifecycle hooks or re-mounting**.
 
 ---
 
@@ -35,7 +44,7 @@ into another mega-demo.
 
 YaiJS isn't just for small components—it powers full-scale production applications.
 
-The privacy-focused browser dashboard and new-tab extension **Speedtab** completely migrated its core architectural foundation from VueJS to YaiJS[cite: 3, 4]. Instead of relying on a heavy runtime framework, Speedtab utilizes YaiJS and its integrated event hub (YEH) to orchestrate its entire reactive application shell.
+The privacy-focused browser speed dial and new-tab extension **Speedtab** completely migrated its core architectural foundation from VueJS to YaiJS[cite: 3, 4]. Instead of relying on a heavy runtime framework, Speedtab utilizes YaiJS and its integrated event hub (YEH) to orchestrate its entire reactive application shell.
 
 By switching to a stateless, attribute-driven architecture, Speedtab handles modular layouts, global navigation routing, and infinite nested notes on a minimal event footprint—drastically reducing extension weight, slashing boot times, and eliminating memory overhead[cite: 3, 4, 5].
 

@@ -6,20 +6,21 @@
  *
  * @example
  * ```javascript
- * import { YEH, YaiTabs, YaiTabsSwipe } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle.js';
+ * import { YEH, YaiTabs, YaiTabsSwipe, YaiToggle } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle.js';
  *
  * const tabs = new YaiTabs();
  * ```
  *
  * Bundle Strategy:
  * - yai-bundle-core.js: Minimal (YEH, YaiCore, YaiTabs)
- * - yai-bundle.js: Recommended (adds YaiTabsSwipe, YaiViewport) ← You are here
+ * - yai-bundle.js: Recommended (adds YaiTabsSwipe, YaiViewport, YaiToggle) ← You are here
  * - yai-bundle-full.js: Everything (adds YaiAutoSwitch, YaiSearchAndClick)
  */
 import {YaiTabs} from '../tabs/yai-tabs.js';
 import {YaiTabsSwipe} from '../utils/yai-tabs-swipe.js';
+import {YaiToggle} from '../utils/yai-toggle.js';
 import {YaiViewport} from '../utils/yai-viewport.js';
 import {YaiCore} from '../yai-core.js';
 import {YEH} from '../yeh/yeh.js';
 
-export {YaiCore, YaiTabs, YaiTabsSwipe, YaiViewport, YEH};
+export {YaiCore, YaiTabs, YaiTabsSwipe, YaiToggle, YaiViewport, YEH};

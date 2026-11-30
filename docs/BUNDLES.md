@@ -9,8 +9,8 @@ This document explains the different bundle files available in `@yaijs/core` and
 | Bundle File | Size | Includes | Use Case |
 |-------------|------|----------|----------|
 | **yai-bundle-core.js** | Minimal | YaiCore + YaiTabs + YEH | Basic tabs functionality |
-| **yai-bundle.js** | Recommended | + YaiTabsSwipe + YaiViewport | Most projects (includes touch/viewport) |
-| **yai-bundle-full.js** | Complete | + YaiAutoSwitch + YaiSearchAndClick + YaiToggle | Testing/demos and declarative UI helpers |
+| **yai-bundle.js** | Recommended | + YaiTabsSwipe + YaiViewport + YaiToggle | Most projects (common UI interactions) |
+| **yai-bundle-full.js** | Complete | + YaiAutoSwitch + YaiSearchAndClick + YaiOnDemand | Testing, demos, and every helper |
 
 ---
 
@@ -46,6 +46,7 @@ import { YaiTabs, YEH } from '@yaijs/core/bundle-core';
 - Everything from `yai-bundle-core.js`
 - `YaiTabsSwipe` - Touch/swipe navigation with gesture support
 - `YaiViewport` - Viewport visibility tracking
+- `YaiToggle` - Declarative toggles and accordion behavior
 
 **When to use:**
 - **Recommended for most projects**
@@ -55,14 +56,14 @@ import { YaiTabs, YEH } from '@yaijs/core/bundle-core';
 
 **CDN Import:**
 ```javascript
-import { YaiTabs, YaiTabsSwipe, YaiViewport, YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle.js';
+import { YaiTabs, YaiTabsSwipe, YaiToggle, YaiViewport, YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle.js';
 ```
 
 **NPM Import:**
 ```javascript
-import { YaiTabs, YaiTabsSwipe, YaiViewport, YEH } from '@yaijs/core';
+import { YaiTabs, YaiTabsSwipe, YaiToggle, YaiViewport, YEH } from '@yaijs/core';
 // or
-import { YaiTabs, YaiTabsSwipe, YaiViewport } from '@yaijs/core/bundle';
+import { YaiTabs, YaiTabsSwipe, YaiToggle, YaiViewport } from '@yaijs/core/bundle';
 ```
 
 ---
@@ -73,7 +74,6 @@ import { YaiTabs, YaiTabsSwipe, YaiViewport } from '@yaijs/core/bundle';
 - Everything from `yai-bundle.js`
 - `YaiAutoSwitch` - Automated tab cycling for demos
 - `YaiSearchAndClick` - Automated testing utility
-- `YaiToggle` - Declarative toggles and accordion behavior
 
 **When to use:**
 - Building interactive demos or presentations
@@ -162,6 +162,7 @@ The package provides clean export paths:
 - ✅ Building modern web applications (recommended)
 - ✅ Need mobile/touch support
 - ✅ Want viewport-based features
+- ✅ Need declarative toggles or accordions
 
 **Choose `yai-bundle-full.js` if:**
 - ✅ Building demos or presentations

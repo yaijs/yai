@@ -12,11 +12,13 @@ const toggle = new YaiToggle();
 ```html
 <div data-yai-toggle>
   <button data-click="toggleTarget" data-toggle-target=".details"
-          data-toggle-target-class="!hidden"
+          data-toggle-target-attr="!hidden"
           data-toggle-self-content="Show details:Hide details">Show details</button>
-  <div class="details hidden">…</div>
+  <div class="details" hidden>…</div>
 </div>
 ```
+
+`!hidden` uses the native HTML `hidden` attribute, so this basic disclosure needs no `.hidden` CSS class. Use `data-toggle-target-class="!hidden"` instead when the off state needs custom styling or an animation.
 
 The browser demo is [yai-toggle.html](./yai-toggle.html).
 
