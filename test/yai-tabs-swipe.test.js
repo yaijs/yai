@@ -87,15 +87,18 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
   });
 
   it('does not move focus for a tab that opts out of automatic focus', () => {
-    vi.useFakeTimers();
     document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button data-tab-action="open" data-open="one" data-default data-auto-focus="false">One</button></nav><div data-content><section data-tab="one"></section></div></div>`;
     const button = document.querySelector('[data-open="one"]');
-    const focus = vi.spyOn(button, 'focus');
-    const tabs = new YaiTabs();
+    const content = document.querySelector('[data-tab="one"]');
+    const tabs = new YaiTabs({autoFocus: false});
+    const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
+    tabs.config.autoFocus = true;
+    button.classList.add('active');
+    content.classList.add('active');
 
-    vi.runAllTimers();
+    tabs._executeHook('contentReady', {target: button, content, container: button.closest('[data-yai-tabs]')});
 
-    expect(focus).not.toHaveBeenCalled();
+    expect(setTimeoutSpy).not.toHaveBeenCalled();
     tabs.destroy();
   });
 });
