@@ -30,6 +30,8 @@
 
 [data-color-scheme="dark"] {
   --yai-color-link: rgb(84, 106, 207);
+  --yai-tabs-content-inactive-background: #202c40e6;
+  --yai-tabs-shadow-subtle: 0 0 4px 1px rgb(75 79 91 / 70%);
 }
 
 /* YaiTabs theming examples - Minimal overrides */

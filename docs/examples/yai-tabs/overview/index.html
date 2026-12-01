@@ -1360,7 +1360,6 @@
                 <nav data-controller>
                   <button data-open="markup" data-default>Basic Markup</button>
                   <button data-open="result" data-url="../fixtures/basic-yai-tabs.html" data-delay="500" data-post-delay="500" data-append="true">Result</button>
-                  <button data-open="unusual-markup" data-default>Unusual Markup</button>
                 </nav>
                 <div data-content>
                   <div data-tab="markup" data-spaceless>
@@ -1381,22 +1380,6 @@
                     <div>
                       <p>Loads via AJAX: <a href="../fixtures/basic-yai-tabs.html" target="_blank">../fixtures/basic-yai-tabs.html</a>.</p>
                     </div>
-                  </div>
-                  <div data-tab="unusual-markup">
-<pre>
-
-<div data-yai-tabs>
-  <nav data-controller>
-    <button data-open="1" data-default>Tab A</button>
-    <button data-open="2">Tab B</button>
-  </nav>
-  <div data-content>
-    <div data-tab="1">Content A…</div>
-    <div data-tab="2">Content B…</div>
-  </div>
-</div>
-
-</pre>
                   </div>
                 </div>
               </div>
@@ -3329,8 +3312,10 @@
     autoAccessibility: true,
     autoDisambiguate: false,
     lazyNestedComponents: true,
-    autoFocusNested: true,
-    autoFocus: true,
+    autoFocusNested: false,
+    // This long, scrollable demo activates panels during initialization and
+    // viewport-driven examples. Keep focus with the reader instead.
+    autoFocus: false,
     // EventHandler config
     events: {
       // Optimized listeners and max reduced
@@ -4196,8 +4181,6 @@
       return collect;
     }
 
-
-
     scrollToTop(target) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       target?.blur();
@@ -4208,8 +4191,6 @@
       window.scrollTo({ top: scroller.scrollHeight, behavior: 'smooth' });
       target?.blur();
     }
-
-
 
     toggleBodyMaxWidth(target, event) {
       const toggleFn = target.checked ? 'add' : 'remove';

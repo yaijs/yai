@@ -217,23 +217,28 @@ class YaiTabs extends YaiCore {
                 if (target.classList.contains('active')) {
                     content.classList.add('active');
 
-                    // A visible native autofocus target takes precedence over the
-                    // tab button. Inactive nested panels must never receive focus.
-                    const autofocusTarget = this._getVisibleAutofocusTarget(content);
+                    const activation = this._onDemandDetails.get(content);
+                    const isExplicitActivation = activation?.isDefaultInitialization === false;
+                    const autofocusTarget = isExplicitActivation
+                        && this._getVisibleAutofocusTarget(content);
+
                     if (autofocusTarget) {
+                        // Native autofocus only runs while the document is parsed.
+                        // Reapply it after a user-driven panel activation, but never
+                        // during default/hash/viewport initialization.
                         setTimeout(() => {
-                            if (autofocusTarget.isConnected && this.isElementVisible(autofocusTarget)) {
+                            if (target.classList.contains('active') && this.isElementVisible(autofocusTarget)) {
                                 this.yaiFocus(autofocusTarget);
                             }
-                        }, 250);
-                    // Programmatic activation can opt out so viewport/lazy behavior
-                    // never steals focus while the user is scrolling.
-                    } else if (this.config.autoFocus && target.dataset.autoFocus !== 'false') {
+                        });
+                    // A user-opened tab must not lose focus while a data-url
+                    // request replaces its panel. Initial/viewport activation
+                    // remains opt-in through autoFocus.
+                    } else if ((isExplicitActivation || this.config.autoFocus)
+                        && target.dataset.autoFocus !== 'false') {
                         setTimeout(() => {
-                            if (target.isConnected && target.classList.contains('active')) {
-                                this.yaiFocus(target);
-                            }
-                        }, 250);
+                            if (target.classList.contains('active')) this.yaiFocus(target);
+                        }, 150);
                     }
                 }
             }
@@ -833,7 +838,7 @@ class YaiTabs extends YaiCore {
         return true;
     }
 
-    /** Return the first native autofocus element that belongs to the active branch. */
+    /** Return the first autofocus request in the currently visible panel branch. */
     _getVisibleAutofocusTarget(content) {
         if (!content?.querySelectorAll) return null;
         return Array.from(content.querySelectorAll('[autofocus]'))

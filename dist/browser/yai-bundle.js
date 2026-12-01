@@ -2390,19 +2390,19 @@ class YaiTabs extends YaiCore {
         }
         if (target.classList.contains("active")) {
           content2.classList.add("active");
-          const autofocusTarget = this._getVisibleAutofocusTarget(content2);
+          const activation = this._onDemandDetails.get(content2);
+          const isExplicitActivation = (activation == null ? void 0 : activation.isDefaultInitialization) === false;
+          const autofocusTarget = isExplicitActivation && this._getVisibleAutofocusTarget(content2);
           if (autofocusTarget) {
             setTimeout(() => {
-              if (autofocusTarget.isConnected && this.isElementVisible(autofocusTarget)) {
+              if (target.classList.contains("active") && this.isElementVisible(autofocusTarget)) {
                 this.yaiFocus(autofocusTarget);
               }
-            }, 250);
-          } else if (this.config.autoFocus && target.dataset.autoFocus !== "false") {
+            });
+          } else if ((isExplicitActivation || this.config.autoFocus) && target.dataset.autoFocus !== "false") {
             setTimeout(() => {
-              if (target.isConnected && target.classList.contains("active")) {
-                this.yaiFocus(target);
-              }
-            }, 250);
+              if (target.classList.contains("active")) this.yaiFocus(target);
+            }, 150);
           }
         }
       }
@@ -2853,7 +2853,7 @@ class YaiTabs extends YaiCore {
     }
     return true;
   }
-  /** Return the first native autofocus element that belongs to the active branch. */
+  /** Return the first autofocus request in the currently visible panel branch. */
   _getVisibleAutofocusTarget(content2) {
     if (!(content2 == null ? void 0 : content2.querySelectorAll)) return null;
     return Array.from(content2.querySelectorAll("[autofocus]")).find((element) => this.isElementVisible(element)) || null;
