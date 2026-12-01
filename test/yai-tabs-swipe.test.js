@@ -5,8 +5,6 @@ import {YaiTabs} from '../dist/yai-bundle.js';
 
 describe('YaiTabsSwipe lifecycle hooks', () => {
   afterEach(() => {
-    vi.clearAllTimers();
-    vi.useRealTimers();
     vi.restoreAllMocks();
     document.body.replaceChildren();
   });
@@ -127,51 +125,53 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
   });
 
   it('focuses the active default tab when automatic focus is enabled', () => {
-    vi.useFakeTimers();
+    const schedule = vi.spyOn(globalThis, 'setTimeout').mockImplementation(() => 0);
     document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button data-open="one" data-default>One</button></nav><div data-content><section data-tab="one"></section></div></div>`;
     const tabs = new YaiTabs({autoFocus: true});
     const button = document.querySelector('[data-open="one"]');
 
-    vi.advanceTimersByTime(150);
+    schedule.mock.calls.find(([, delay]) => delay === 150)?.[0]();
 
     expect(document.activeElement).toBe(button);
     tabs.destroy();
   });
 
   it('focuses a visible autofocus field after a user opens its tab', () => {
-    vi.useFakeTimers();
+    const schedule = vi.spyOn(globalThis, 'setTimeout').mockImplementation(() => 0);
     document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button data-open="one" data-default>One</button><button data-open="two">Two</button></nav><div data-content><section data-tab="one"></section><section data-tab="two"><input id="autofocus-field" autofocus></section></div></div>`;
     const tabs = new YaiTabs({autoFocus: false});
     const secondButton = document.querySelector('[data-open="two"]');
     const field = document.querySelector('#autofocus-field');
+    const callsBeforeClick = schedule.mock.calls.length;
 
     secondButton.click();
-    vi.runAllTimers();
+    schedule.mock.calls.slice(callsBeforeClick).find(([, delay]) => delay === undefined)?.[0]();
 
     expect(document.activeElement).toBe(field);
     tabs.destroy();
   });
 
   it('restores the trigger after a user opens a tab without an autofocus field', () => {
-    vi.useFakeTimers();
+    const schedule = vi.spyOn(globalThis, 'setTimeout').mockImplementation(() => 0);
     document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button data-open="one" data-default>One</button><button data-open="two">Two</button></nav><div data-content><section data-tab="one"></section><section data-tab="two">Loaded content</section></div></div>`;
     const tabs = new YaiTabs({autoFocus: false});
     const secondButton = document.querySelector('[data-open="two"]');
+    const callsBeforeClick = schedule.mock.calls.length;
 
     secondButton.click();
-    vi.runAllTimers();
+    schedule.mock.calls.slice(callsBeforeClick).find(([, delay]) => delay === 150)?.[0]();
 
     expect(document.activeElement).toBe(secondButton);
     tabs.destroy();
   });
 
   it('does not focus an autofocus field during default initialization', () => {
-    vi.useFakeTimers();
+    const schedule = vi.spyOn(globalThis, 'setTimeout').mockImplementation(() => 0);
     document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button data-open="one" data-default>One</button></nav><div data-content><section data-tab="one"><input id="autofocus-field" autofocus></section></div></div>`;
     const tabs = new YaiTabs({autoFocus: true});
     const button = document.querySelector('[data-open="one"]');
 
-    vi.advanceTimersByTime(150);
+    schedule.mock.calls.find(([, delay]) => delay === 150)?.[0]();
 
     expect(document.activeElement).toBe(button);
     tabs.destroy();
