@@ -48,7 +48,7 @@ The privacy-focused browser speed dial and new-tab extension **Speedtab** comple
 
 By switching to a stateless, attribute-driven architecture, Speedtab handles modular layouts, global navigation routing, and infinite nested notes on a minimal event footprint—drastically reducing extension weight, slashing boot times, and eliminating memory overhead[cite: 3, 4, 5].
 
-- **Extension Store:** [Speedtab on Chrome Web Store](https://chromewebstore.google.com/detail/speedtab/adkjbdepojalajhfkoobiedddlnoamff)
+- **Extension Store:** [Speedtab Speed Dial on Chrome Web Store](https://chromewebstore.google.com/detail/speedtab/adkjbdepojalajhfkoobiedddlnoamff)
 - **GitHub Repository:** [5ElementsDesign/Speedtab](https://github.com/5ElementsDesign/Speedtab)
 
 ---
@@ -66,21 +66,21 @@ By switching to a stateless, attribute-driven architecture, Speedtab handles mod
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@yaijs/core@latest/tabs/yai-tabs.css">
 </head>
 <body>
-    <div data-yai-tabs data-theme="default">
-        <nav data-controller>
-            <button data-tab-action="open" data-open="1">Tab 1</button>
-            <button data-tab-action="open" data-open="2">Tab 2</button>
-        </nav>
-        <div data-content>
-            <div data-tab="1">Content 1</div>
-            <div data-tab="2">Content 2</div>
-        </div>
+  <div data-yai-tabs data-theme="default">
+    <nav data-controller>
+      <button data-tab-action="open" data-open="1">Tab 1</button>
+      <button data-tab-action="open" data-open="2">Tab 2</button>
+    </nav>
+    <div data-content>
+      <div data-tab="1">Content 1</div>
+      <div data-tab="2">Content 2</div>
     </div>
+  </div>
 
-    <script type="module">
-        import { YaiTabs } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle.js';
-        new YaiTabs();
-    </script>
+  <script type="module">
+    import { YaiTabs } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle.js';
+    new YaiTabs();
+  </script>
 </body>
 </html>
 ```
@@ -141,8 +141,16 @@ class AppBus extends YEH {
 - **YaiInputUtils** – Headless form utilities with validation, counters, and keyboard shortcuts ([Demo →](https://yaijs.github.io/yai/docs/examples/yai-input-utils/))
 - **YaiTabsSwipe** – Circular navigation, nested ascend/descend, axis locking
 - **YaiViewport** – Observer-free visibility tracking with throttled events ([Demo →](https://jsfiddle.net/cmp5zynh/))
-- **YaiAutoSwitch** – Automated tab cycling for demos (bundle-full only)
+- **YaiAutoSwitch** – Automated tab cycling for demos; available by direct import
 - **YaiToggle** – Declarative toggles, accordions, and content swaps with no init scan ([Guide →](https://yaijs.github.io/yai/docs/utilities/yai-toggle/))
+- **YaiUtil** – Small DOM helpers for declarative UI work; available from the Standard and Full bundles
+- **YaiOnDemand** – Explicit activation-time callbacks for Tabs and Toggle content, with no observer or startup scan ([Guide →](https://yaijs.github.io/yai/docs/utilities/yai-on-demand/README.md))
+
+---
+
+### Browser bundles
+
+The regular `dist/yai-bundle*.js` entry modules remain readable and tree-shakeable. Run `npm run build:browser` before a release to create independent, single-file browser ESM bundles in `dist/browser/`. Each Core, Standard, and Full variant is emitted in readable and `.min.js` form, alongside matching `yai-tabs.css` and `yai-tabs.min.css`. The directory is regenerated on every build.
 
 ---
 
@@ -154,7 +162,8 @@ YaiTabs doubles as an application event hub. Add any event type and get automati
 const tabs = new YaiTabs({
     events: {
         setListener: {
-            '[data-yai-tabs]': ['click', 'keydown', 'input', 'change', 'submit']
+            window: [{type: 'hashchange', debounce: 500}],
+            body: ['click', 'keydown', 'input', 'change', 'submit']
         }
     }
 });

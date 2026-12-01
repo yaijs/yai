@@ -122,6 +122,7 @@ pre, .hljs {
   border-radius: .4rem
 }
 
+footer { margin-top: 20px; }
 .hljs { white-space: pre-wrap; }
 .hljs { display: block; overflow-x: auto; padding: .5em; color: #abb2bf; background: #282c34 }
 .hljs-comment, .hljs-quote { color: #5c6370; font-style: italic }
@@ -164,7 +165,10 @@ pre, .hljs {
     <section class="card">
       <h2>4. Inside YaiTabs</h2>
       <div class="tabs" data-yai-tabs data-ref-path="toggle-demo">
-        <div data-controller><button data-tab-action="open" data-open="one" data-default>One</button><button data-tab-action="open" data-open="two">Two</button></div>
+        <nav data-controller>
+          <button data-open="one" data-default>One</button>
+          <button data-open="two">Two</button>
+        </nav>
         <div data-content>
           <div data-tab="one" data-yai-toggle><button data-click="toggleTarget" data-toggle-target=".nested" data-toggle-target-class="!hidden" data-toggle-self-content="Open:Close">Open</button>
             <div class="box nested hidden">Uses the tabs event hub.</div>
@@ -261,7 +265,6 @@ toggle.<span class="hljs-title function_">hook</span>(<span class="hljs-string">
     <span class="hljs-keyword">new</span> <span class="hljs-title class_">YaiToggle</span>();
   </span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span></div>
 
-  <hr/>
-  <footer><a href="https://yaijs.github.io/yai/">YAI on Github</a></footer>
+  <footer><nav><a href="./../index.html#examples=utilities">← Examples catalogue</a></nav></footer>
 </body>
 </html>

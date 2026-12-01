@@ -238,6 +238,19 @@ describe('YaiCore', () => {
 
       expect(items.length).toBe(3);
     });
+
+    it('invalidates a cached NodeList when one cached match is removed', () => {
+      container.innerHTML = '<div class="item">1</div><div class="item">2</div><div class="item">3</div>';
+      const core = new YaiCore();
+      const cached = core._getCached('.item', { multiple: true });
+
+      cached[1].remove();
+      const current = core._getCached('.item', { multiple: true });
+
+      expect(current).not.toBe(cached);
+      expect(current).toHaveLength(2);
+      expect([...current].every(element => element.isConnected)).toBe(true);
+    });
   });
 
   describe('Helper Methods', () => {

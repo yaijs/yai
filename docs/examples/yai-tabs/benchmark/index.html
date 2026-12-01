@@ -13,14 +13,14 @@
     <!-- Example page styles -->
     <style>
     :root {
-        --yai-fade-in: .2s;
-        --yai-fade-out: .5s;
+        --yai-fade-in: 1ms;
+        --yai-fade-out: 1ms;
         --ycon-animation-spin: 2s;
         --ycon-animation-pulse: 2s;
-        --ycon-animation-bounce: 1s;
-        --yai-delay-remove-parent: .2s;
-        --yai-timeout-remove-parent: .6s;
-        --yai-scroll-behavior: smooth;
+        --ycon-animation-bounce: 1ms;
+        --yai-delay-remove-parent: 1ms;
+        --yai-timeout-remove-parent: 1ms;
+        --yai-scroll-behavior: auto;
         --yai-font-weight: 500;
         --primary-color: var(--yai-tabs-color-primary);
         --secondary-color: var(--yai-tabs-color-secondary);
@@ -38,7 +38,6 @@
 
     *, ::after, ::before {
         box-sizing: border-box;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
     html, body, div, span, applet, object, iframe,
@@ -133,10 +132,6 @@
     }
     h1, body > header h2 {
         padding: 0 12px;
-    }
-    .header-group, h1, body > header h2 {
-        transition: all .7s ease-in-out .5s;
-        transition-property: color, background-color;
     }
     .header-group {
         background: #fff8f8aa;
@@ -279,7 +274,6 @@
         border: 0 none;
         background: #222222aa;
         opacity: .2;
-        transition: all var(--yai-timeout-remove-parent) ease-in-out var(--yai-delay-remove-parent);
     }
     .section:hover .y-remove-parent,
     .box:hover .y-remove-parent {
@@ -288,7 +282,6 @@
     .section .y-remove-parent:hover,
     .box .y-remove-parent:hover {
         opacity: .9;
-        transform: scale(1.2);
     }
     .section .y-remove-parent::after,
     .box .y-remove-parent::after {
@@ -428,32 +421,21 @@
     }
 
     .scroll-to-top-container {
-        padding: 0;
         position: fixed;
-        bottom: 8px;
-        right: 8px;
+        bottom: 4px;
+        right: 6px;
         z-index: 1005;
         opacity: 1;
         outline: 0;
     }
     .scroll-to-top {
-        font-size: 20px;
-        margin: 0;
-        padding: 6px 10px;
-        line-height: 1;
-        opacity: .0;
         position: absolute;
         bottom: 0;
         right: 0;
-        color: #222526;
-        background: #bababc;
-        border: 1px solid #9a8f8f;
-        transform: translate(68px, 0);
-        transition: opacity .6s ease-in-out, transform .3s ease-in-out;
-    }
-    body.yvp-is-scrolled .scroll-to-top {
-        transform: translate(-1px, 0);
+        line-height: 1;
+        font-size: 20px;
         opacity: .85;
+        color: #222526;
     }
 
     /** Animation keyframes */
@@ -568,9 +550,9 @@
 <div class="section sliding-madness-section yai-viewport">
 <div
     data-yai-tabs
+    data-swipe
     data-yai-forms
     data-theme="default"
-    data-behavior="slide-left"
     data-nav="top"
     data-color-scheme="dark"
     data-color-accent-disabled="warning"
@@ -580,23 +562,26 @@
             <h2>Swipe to Infinity <small class="yai-badge yai-badge-warning">Experimental</small></h2>
             <hr>
             <p id="mad-swipers-desc">
-                Pushing the limits: infinite nested components via recursive AJAX. Proves event delegation scales infinitely.
+                Pushing the limits: recursive AJAX creates deeply nested tab trees without registering additional listeners.
                 <br><small><em>Runs with <code>autoAccessibility: false</code> for extreme depth (200+ levels).
                 For accessible implementations, use 0-50 levels.</em></small>
             </p>
+            <p><small><strong>Animations are intentionally disabled.</strong> At deep nesting levels, cumulative tab transitions become the rendering bottleneck (noticeable from roughly level +80), even while delegated clicks and swipes remain responsive.</small></p>
             <div class="yp-0 yai-tools-grid">
                 <pre aria-describedby="mad-swipers-desc"><b>Cheatsheet:<br>  D → Dynamic » D → E → E → Recursive Swipe « ∞</b></pre>
             </div>
             <p class="ymb-0"><small>🎪 Just a gimmick to prove the point - because why not test the absolute limits?</small></p>
         </div>
     </header>
+
     <nav data-controller>
-        <button data-tab-action="open" data-open="1">A</button>
-        <button data-tab-action="open" data-open="2" data-default>Y</button>
-        <button data-tab-action="open" data-open="3">C</button>
-        <button data-tab-action="open" data-open="4">D</button>
-        <button data-tab-action="open" data-open="5">E</button>
+        <button data-open="1">A</button>
+        <button data-open="2" data-default>Y</button>
+        <button data-open="3">C</button>
+        <button data-open="4">D</button>
+        <button data-open="5">E</button>
     </nav>
+
     <div data-content>
         <div data-tab="1">
             <!-- Performance Flex -->
@@ -618,7 +603,7 @@
                         <br>Once activated: <strong>no abort, no net, no surrender</strong>.
                         <br>Each loop creates ~4 levels of nesting. Choose your adventure:
                         <small id="loop-hint" class="loop-hint" style="display:block;margin-top:0.25rem;opacity:0.85;">
-                            20 loops ≈ 82 levels (stress test) | 50 loops ≈ 200+ levels (browser limit)
+                            20 loops ≈ 82 levels (stress test) | 100 loops ≈ 400+ levels (browser limit)
                         </small>
                     </p>
                 </div>
@@ -631,13 +616,16 @@
                             type="number"
                             id="SearchAndClickLoops"
                             name="SearchAndClick[loops]"
-                            value="1"
+                            value="15"
                             min="0"
-                            max="50"
+                            max="500"
                             step="1"
                             data-input="handleYaiState"
                             data-yai-state-util
                             aria-describedby="loop-hint">
+                        <small class="yai-flex ynforcer-controller-group-item label">
+                            Steps: <span id="searchAndClickCalculated">0</span>
+                        </small>
                     </div>
                     <div class="ynforcer-controller">
                         <button
@@ -667,7 +655,6 @@
                                 name="mainToggleEffects[class]"
                                 value="yai-disable-effects"
                                 data-input="handleYaiState"
-                                checked="checked"
                                 data-yai-state-util>
                             <small>Effects</small>
                         </label>
@@ -677,13 +664,13 @@
         </div>
         <div data-tab="3">
             <div class="yp-3 ypt-0"><h2 class="ymb-0">Nested Swipes</h2></div>
-            <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe="slyde" data-swipe-axis="horicontal" data-swipe-circular="true" data-swipe-descend="true" data-swipe-ascend="true" data-swipe-threshold-mobile="40" data-swipe-threshold-desktop="40" data-swipe-reverse="false">
+            <div data-yai-tabs data-theme="default" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe="slyde" data-swipe-axis="horicontal" data-swipe-circular="true" data-swipe-descend="true" data-swipe-ascend="true" data-swipe-threshold-mobile="40" data-swipe-threshold-desktop="40" data-swipe-reverse="false">
                 <nav data-controller>
-                    <button data-tab-action="open" data-open="1" data-inview-default>A</button>
-                    <button data-tab-action="open" data-open="2">B</button>
-                    <button data-tab-action="open" data-open="3">C</button>
-                    <button data-tab-action="open" data-open="4">D</button>
-                    <button data-tab-action="open" data-open="5">E</button>
+                    <button data-open="1" data-inview-default>A</button>
+                    <button data-open="2">B</button>
+                    <button data-open="3">C</button>
+                    <button data-open="4">D</button>
+                    <button data-open="5">E</button>
                 </nav>
                 <div data-content>
                     <div data-tab="1" data-spaceless>
@@ -710,13 +697,13 @@
                     </div>
                     <div data-tab="5" data-spaceless>
                         <div class="yp-3">
-                            <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
+                            <div data-yai-tabs data-theme="default" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
                                 <nav data-controller>
-                                    <button data-tab-action="open" data-open="1" data-inview-default>A</button>
-                                    <button data-tab-action="open" data-open="2">B</button>
-                                    <button data-tab-action="open" data-open="3">C</button>
-                                    <button data-tab-action="open" data-open="4">D</button>
-                                    <button data-tab-action="open" data-open="5">E</button>
+                                    <button data-open="1" data-inview-default>A</button>
+                                    <button data-open="2">B</button>
+                                    <button data-open="3">C</button>
+                                    <button data-open="4">D</button>
+                                    <button data-open="5">E</button>
                                 </nav>
                                 <div data-content>
                                     <div data-tab="1" data-spaceless>
@@ -732,13 +719,13 @@
                                         <div class="yai-slidy yai-slidy-danger ym-0 draggable">Copy-paste magic: Nest components endlessly, all inheriting root listeners.</div>
                                     </div>
                                     <div data-tab="5" data-spaceless>
-                                        <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="right" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
+                                        <div data-yai-tabs data-theme="default" data-nav="right" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
                                             <nav data-controller>
-                                                <button data-tab-action="open" data-open="1" data-inview-default>A</button>
-                                                <button data-tab-action="open" data-open="2">B</button>
-                                                <button data-tab-action="open" data-open="3">C</button>
-                                                <button data-tab-action="open" data-open="4">D</button>
-                                                <button data-tab-action="open" data-open="5">E</button>
+                                                <button data-open="1" data-inview-default>A</button>
+                                                <button data-open="2">B</button>
+                                                <button data-open="3">C</button>
+                                                <button data-open="4">D</button>
+                                                <button data-open="5">E</button>
                                             </nav>
                                             <div data-content>
                                                 <div data-tab="1" data-spaceless>
@@ -771,13 +758,13 @@
             <h2 class="ymb-0">Welcome To Swipers Paradise</h2>
             </div>
             <div class="yp-3">
-            <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="funky" data-swipe="slyde">
+            <div data-yai-tabs data-theme="default" data-nav="top" data-color-scheme="dark" data-color-accent="funky" data-swipe="slyde">
                 <nav data-controller>
-                    <button data-tab-action="open" data-open="1" data-inview-default>A</button>
-                    <button data-tab-action="open" data-open="2">B</button>
-                    <button data-tab-action="open" data-open="3">C</button>
-                    <button data-tab-action="open" data-open="4">D</button>
-                    <button data-tab-action="open" data-open="5">E</button>
+                    <button data-open="1" data-inview-default>A</button>
+                    <button data-open="2">B</button>
+                    <button data-open="3">C</button>
+                    <button data-open="4">D</button>
+                    <button data-open="5">E</button>
                 <button
                     data-tab-action="open"
                     data-open="6"
@@ -805,13 +792,13 @@
                     <div class="yai-slidy yai-slidy-secondary draggable">
                     <h2 class="ymb-0">Event Delegation <b>2.1</b></h2>
                     </div>
-                    <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="secondary" data-swipe="slyde">
+                    <div data-yai-tabs data-theme="default" data-nav="left" data-color-scheme="dark" data-color-accent="secondary" data-swipe="slyde">
                     <nav data-controller>
-                        <button data-tab-action="open" data-open="1" data-inview-default>A</button>
-                        <button data-tab-action="open" data-open="2">B</button>
-                        <button data-tab-action="open" data-open="3">C</button>
-                        <button data-tab-action="open" data-open="4">D</button>
-                        <button data-tab-action="open" data-open="5">E</button>
+                        <button data-open="1" data-inview-default>A</button>
+                        <button data-open="2">B</button>
+                        <button data-open="3">C</button>
+                        <button data-open="4">D</button>
+                        <button data-open="5">E</button>
                     </nav>
                     <div data-content>
                         <div data-tab="1">
@@ -824,13 +811,13 @@
                         <div class="yp-3 ypt-0 yai-text-center">
                             <h2 class="ymb-0">Nested Swipes. Again, but deeper.</h2>
                         </div>
-                        <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe="slyde" data-swipe-reverse="false">
+                        <div data-yai-tabs data-theme="default" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe="slyde" data-swipe-reverse="false">
                             <nav data-controller>
-                            <button data-tab-action="open" data-open="1" data-inview-default>A</button>
-                            <button data-tab-action="open" data-open="2">B</button>
-                            <button data-tab-action="open" data-open="3">C</button>
-                            <button data-tab-action="open" data-open="4">D</button>
-                            <button data-tab-action="open" data-open="5">E</button>
+                            <button data-open="1" data-inview-default>A</button>
+                            <button data-open="2">B</button>
+                            <button data-open="3">C</button>
+                            <button data-open="4">D</button>
+                            <button data-open="5">E</button>
                             </nav>
                             <div data-content>
                             <div data-tab="1" data-spaceless>
@@ -847,13 +834,13 @@
                             </div>
                             <div data-tab="5" data-spaceless>
                                 <div class="yp-0">
-                                <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="success" data-swipe="slyde">
+                                <div data-yai-tabs data-theme="default" data-nav="top" data-color-scheme="dark" data-color-accent="success" data-swipe="slyde">
                                     <nav data-controller data-align="right">
-                                    <button data-tab-action="open" data-open="1" data-inview-default>A</button>
-                                    <button data-tab-action="open" data-open="2">B</button>
-                                    <button data-tab-action="open" data-open="3">C</button>
-                                    <button data-tab-action="open" data-open="4">D</button>
-                                    <button data-tab-action="open" data-open="5">E</button>
+                                    <button data-open="1" data-inview-default>A</button>
+                                    <button data-open="2">B</button>
+                                    <button data-open="3">C</button>
+                                    <button data-open="4">D</button>
+                                    <button data-open="5">E</button>
                                     </nav>
                                     <div data-content>
                                     <div data-tab="1" data-spaceless>
@@ -869,13 +856,13 @@
                                         <div class="ym-0 yai-slidy yai-slidy-funky draggable">TypeScript definitions ship with the package so tooling just works.</div>
                                     </div>
                                     <div data-tab="5" data-spaceless>
-                                        <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="bottom" data-color-scheme="dark" data-color-accent="danger" data-swipe="slyde">
+                                        <div data-yai-tabs data-theme="default" data-nav="bottom" data-color-scheme="dark" data-color-accent="danger" data-swipe="slyde">
                                         <nav data-controller data-align="center">
-                                            <button data-tab-action="open" data-open="1" data-inview-default>A</button>
-                                            <button data-tab-action="open" data-open="2">B</button>
-                                            <button data-tab-action="open" data-open="3">C</button>
-                                            <button data-tab-action="open" data-open="4">D</button>
-                                            <button data-tab-action="open" data-open="5">E</button>
+                                            <button data-open="1" data-inview-default>A</button>
+                                            <button data-open="2">B</button>
+                                            <button data-open="3">C</button>
+                                            <button data-open="4">D</button>
+                                            <button data-open="5">E</button>
                                         </nav>
                                         <div data-content>
                                             <div data-tab="1" data-spaceless>
@@ -891,13 +878,13 @@
                                             <div class="ym-0 yai-slidy yai-slidy-funky draggable">Nested containers inherit listeners automatically for effortless depth.</div>
                                             </div>
                                             <div data-tab="5" class="yp-1" data-spaceless>
-                                            <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
+                                            <div data-yai-tabs data-theme="default" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
                                                 <nav data-controller>
-                                                <button data-tab-action="open" data-open="1" data-inview-default>A</button>
-                                                <button data-tab-action="open" data-open="2">B</button>
-                                                <button data-tab-action="open" data-open="3">C</button>
-                                                <button data-tab-action="open" data-open="4">D</button>
-                                                <button data-tab-action="open" data-open="5">E</button>
+                                                <button data-open="1" data-inview-default>A</button>
+                                                <button data-open="2">B</button>
+                                                <button data-open="3">C</button>
+                                                <button data-open="4">D</button>
+                                                <button data-open="5">E</button>
                                                 </nav>
                                                 <div data-content>
                                                 <div data-tab="1" data-spaceless>
@@ -929,13 +916,13 @@
                         </div>
                         </div>
                         <div data-tab="4">
-                        <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe="slyde">
+                        <div data-yai-tabs data-theme="default" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe="slyde">
                             <nav data-controller data-align="right">
-                            <button data-tab-action="open" data-open="1" data-inview-default>A</button>
-                            <button data-tab-action="open" data-open="2">B</button>
-                            <button data-tab-action="open" data-open="3">C</button>
-                            <button data-tab-action="open" data-open="4">D</button>
-                            <button data-tab-action="open" data-open="5">E</button>
+                            <button data-open="1" data-inview-default>A</button>
+                            <button data-open="2">B</button>
+                            <button data-open="3">C</button>
+                            <button data-open="4">D</button>
+                            <button data-open="5">E</button>
                             </nav>
                             <div data-content>
                             <div data-tab="1" data-spaceless>
@@ -952,13 +939,13 @@
                             </div>
                             <div data-tab="5" data-spaceless>
                                 <div class="yp-0">
-                                <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
+                                <div data-yai-tabs data-theme="default" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
                                     <nav data-controller>
-                                    <button data-tab-action="open" data-open="1" data-inview-default>A</button>
-                                    <button data-tab-action="open" data-open="2">B</button>
-                                    <button data-tab-action="open" data-open="3">C</button>
-                                    <button data-tab-action="open" data-open="4">D</button>
-                                    <button data-tab-action="open" data-open="5">E</button>
+                                    <button data-open="1" data-inview-default>A</button>
+                                    <button data-open="2">B</button>
+                                    <button data-open="3">C</button>
+                                    <button data-open="4">D</button>
+                                    <button data-open="5">E</button>
                                     </nav>
                                     <div data-content>
                                     <div data-tab="1" data-spaceless>
@@ -974,13 +961,13 @@
                                         <div class="ym-0 yai-slidy yai-slidy-danger draggable">eventSubmit lets you intercept forms and reroute them before default.</div>
                                     </div>
                                     <div data-tab="5" data-spaceless>
-                                        <div data-yai-tabs data-theme="default" data-behavior="slide-right" data-nav="bottom" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
+                                        <div data-yai-tabs data-theme="default" data-nav="bottom" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
                                         <nav data-controller data-align="right">
-                                            <button data-tab-action="open" data-open="1" data-inview-default>A</button>
-                                            <button data-tab-action="open" data-open="2">B</button>
-                                            <button data-tab-action="open" data-open="3">C</button>
-                                            <button data-tab-action="open" data-open="4">D</button>
-                                            <button data-tab-action="open" data-open="5">E</button>
+                                            <button data-open="1" data-inview-default>A</button>
+                                            <button data-open="2">B</button>
+                                            <button data-open="3">C</button>
+                                            <button data-open="4">D</button>
+                                            <button data-open="5">E</button>
                                         </nav>
                                         <div data-content>
                                             <div data-tab="1" data-spaceless>
@@ -1026,13 +1013,13 @@
                 </div>
                 <div data-tab="5" data-spaceless>
                     <div class="yp-3">
-                    <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
+                    <div data-yai-tabs data-theme="default" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
                         <nav data-controller>
-                        <button data-tab-action="open" data-open="1" data-inview-default>A</button>
-                        <button data-tab-action="open" data-open="2">B</button>
-                        <button data-tab-action="open" data-open="3">C</button>
-                        <button data-tab-action="open" data-open="4">D</button>
-                        <button data-tab-action="open" data-open="5">E</button>
+                        <button data-open="1" data-inview-default>A</button>
+                        <button data-open="2">B</button>
+                        <button data-open="3">C</button>
+                        <button data-open="4">D</button>
+                        <button data-open="5">E</button>
                         </nav>
                         <div data-content>
                         <div data-tab="1" data-spaceless>
@@ -1048,13 +1035,13 @@
                             <div class="ym-0 yai-slidy yai-slidy-danger draggable">data-closable lets each container decide whether close buttons appear.</div>
                         </div>
                         <div data-tab="5" data-spaceless>
-                            <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="right" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
+                            <div data-yai-tabs data-theme="default" data-nav="right" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
                             <nav data-controller>
-                                <button data-tab-action="open" data-open="1" data-inview-default>A</button>
-                                <button data-tab-action="open" data-open="2">B</button>
-                                <button data-tab-action="open" data-open="3">C</button>
-                                <button data-tab-action="open" data-open="4">D</button>
-                                <button data-tab-action="open" data-open="5">E</button>
+                                <button data-open="1" data-inview-default>A</button>
+                                <button data-open="2">B</button>
+                                <button data-open="3">C</button>
+                                <button data-open="4">D</button>
+                                <button data-open="5">E</button>
                             </nav>
                             <div data-content>
                                 <div data-tab="1" data-spaceless>
@@ -1088,13 +1075,29 @@
             <div class="yai-slidy yai-slidy-funky draggable">BeforeSwitch context includes the originating container, watchHooks wires every swipe hook, and resetDraggingState clears stuck drags.</div>
         </div>
     </div>
-    <footer data-tabs-footer>
+
+    <div data-tabs-footer data-swipe-ignore class="">
         <div class="scroll-to-top-container">
-            <button type="button" class="scroll-to-top" data-click="scrollToTop">▲</button>
+            <div class="scroll-to-top">
+                <button type="button"  data-click="scrollToTop">▲</button>
+            </div>
         </div>
-    </footer>
+    </div>
 </div>
 </div>
+
+
+<div class="box xp-boost knowledge-sharing" data-viewport-once>
+    <h3>Observed stress-test results</h3>
+    <ul>
+        <li>Each recursive injection adds 15 tab components: one root component and 14 nested components.</li>
+        <li>That payload contains 76 tab buttons and their matching content panels. Ten loops add 150 components and 760 button/panel pairs.</li>
+        <li>On an i7-9700 system with 16 GB RAM, SSD storage, and Ubuntu 24, interaction remained clean through roughly +300 levels; manual clicking and swiping still worked precisely.</li>
+        <li>Repeated runs reached about +450 levels before the browser tab renderer crashed. The browser itself remained open.</li>
+    </ul>
+    <p class="ymb-0"><small>This is a deliberately extreme experiment, not a recommended application depth. Up to roughly 100 levels the current setup feels seamless; beyond that, browser rendering—not event delegation—is the limiting factor.</small></p>
+</div>
+
 
 <div class="box docs-section" data-viewport-once>
     <!-- Docs Tab -->
@@ -1136,8 +1139,10 @@
 
 <footer>
     <nav>
+        <a href="./../../index.html#examples=tabs">← Examples catalogue</a>
+        <small class="ycon ycon-katakana-letter ycon-xs ycon-is-left ycon-is-right">ﾐ</small>
         <a href="https://yaijs.github.io/yai">YAI</a>
-        <small class="ycon ycon-katakana-letter ycon-xs ycon-is-left ycon-is-right"></small>
+        <small class="ycon ycon-katakana-letter ycon-xs ycon-is-left ycon-is-right">ﾐ</small>
         <a href="https://yaijs.github.io/yai/docs/yeh">YEH</a>
     </nav>
     <p><b>© <span title="DOM pun intended">Claude Van DOM</span> &amp; Engin Ypsilon</b></p>
@@ -1149,11 +1154,10 @@
         YaiCore,
         YaiTabs,
         YaiTabsSwipe,
-        YaiAutoSwitch,
         YaiViewport,
-        YaiSearchAndClick
     } from '../../../../dist/yai-bundle-full.js';
 
+    import YaiSearchAndClick from '../../../../utils/yai-search-and-click.js';
 
     const YaiState = {
         util: {
@@ -1164,7 +1168,7 @@
                 loops: 5,
                 scroll: false,
                 timeouts: {
-                    init: 500, ajax: 300, goIn: 750, loop: 300,
+                    init: 500, ajax: 350, goIn: 750, loop: 400,
                 },
                 roadMap: {
                     goIn: [{ open: '4' }, { open: '6' }],
@@ -1237,14 +1241,6 @@
 
     YaiState.parseFromDOM();
 
-    // /**
-    //  * Init Viewport Tracker
-    //  */
-    // const yViewport = new YaiViewport({
-    //     throttle:  { resize: 500, scroll: 150, scrollend: 150 },
-    //     threshold: { pageTop: 50, pageEnd: 50, pageScrolled: 50 },
-    // });
-
     /**
      * Enhanced YaiTabs Configuration
      */
@@ -1256,34 +1252,35 @@
         autoFocusNested: false,
         autoFocus: false,
         events: {
-            enableDistanceCache: false,
             enableStats: false,
+            enableDistanceCache: false,
             enableHandlerValidation: false,
             setListener: {
                 '[data-yai-tabs]': [
                     'click',
                     'input',
-                    // 'keydown',
-                    // 'mousedown', 'mousemove', 'mouseup',
+                    'mousedown',
+                    'mousemove',
+                    'mouseup',
                 ],
             },
         },
     });
 
-    // /**nestingDepth
-    //  * YaiSwype
-    //  * Orbital UI Navigation
-    //  */
-    // const yaiSwype = new YaiTabsSwipe({
-    //     axis: 'auto',
-    //     boundaryBehavior: {
-    //         circular: true,            // Loop from last to first
-    //         descendIntoNested: true,   // Auto-open nested tabs at boundary
-    //         ascendFromNested: true,    // Switch parent tab when nested boundary reached
-    //     }
-    // })
-    // .setInstance(tabs)
-    // .watchHooks();
+    /**
+     * YaiSwype
+     * Orbital UI Navigation
+     */
+    const yaiSwype = new YaiTabsSwipe({
+        axis: 'auto',
+        boundaryBehavior: {
+            circular: false,            // Loop from last to first
+            descendIntoNested: false,   // Auto-open nested tabs at boundary
+            ascendFromNested: false,    // Switch parent tab when nested boundary reached
+        }
+    })
+    .setInstance(tabs)
+    .watchHooks();
 
     const countComponents = (validate = false) => {
         let collect;
@@ -1398,7 +1395,6 @@
         return collect;
     }
 
-
     /**
      * Search and Click Unit Y (5 loops = level 22)
      */
@@ -1425,8 +1421,7 @@
             YaiState.util.SearchAndClick.loops
         );
         const getStepInfo = document.getElementById('searchAndClickCalculated');
-        if (getStepInfo)
-            getStepInfo.textContent = getMetric.steps;
+        if (getStepInfo) getStepInfo.textContent = getMetric.steps;
     });
 
     // Toggle effetcs
@@ -1446,7 +1441,7 @@
      * event, target, container, action, context
      */
     tabs
-    // .hook('afterInit', ({ context }) => searchAndClickMetrics(context))
+    .hook('afterInit', ({ context }) => searchAndClickMetrics(context))
     .hook('contentReady', ({ html, url, targetSelector, container, append, target, content }) => {
         // only on dynamic content load
         if (url) {
@@ -1467,7 +1462,7 @@
     /** Hook click event **/
     .hook('eventClick', ({ event, target, container, action, context }) => {
         if (!action) return;
-        // searchAndClickMetrics(context);
+        searchAndClickMetrics(context);
 
         switch(action) {
             // We add a new button functionality (<button data-click="reload">)
@@ -1482,7 +1477,7 @@
                     getStarter.innerHTML = `<button data-click="reload">Reload</button>`;
                 }
                 break;
-            // case 'countComponents': countComponents(); break;
+            case 'countComponents': countComponents(); break;
             case 'scrollToTop': window.scrollTo({ top: 0, behavior: 'smooth' }); break;
         }
     })
@@ -1492,7 +1487,7 @@
         switch(action) {
             case 'handleYaiState': YaiState.parseFromDOM(); break;
         }
-        // searchAndClickMetrics(context);
+        searchAndClickMetrics(context);
         if (target.name === 'mainToggleEffects[class]') {
             toggleEffects('toggle', `Toggle effects, current state: ${target.checked}`)
         }
@@ -1500,7 +1495,6 @@
     /** Custom hook searchAndClick run is done event **/
     .hook('searchAndClickFinished', ({ event, target, container, action, context }) => {
         const collect = countComponents();
-        // console.log(JSON.stringify(collect?.count, null, 2), tabs);
         console.log("%s", JSON.stringify(collect?.count, null, 2), tabs);
     });
 </script>

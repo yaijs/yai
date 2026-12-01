@@ -19,6 +19,7 @@
 /**
  * @typedef {Object} SlideState
  * @property {boolean} isDragging - Whether a drag/swipe is in progress
+ * @property {HTMLElement|null} activePanel - Panel that received the initial press
  * @property {number} startX - Starting X coordinate
  * @property {number} currentX - Current X coordinate
  * @property {number} startY - Starting Y coordinate
@@ -104,6 +105,7 @@ class YaiTabsSwipe {
          */
         this.swipeState = {
             isDragging: false,
+            activePanel: null,
             startX: 0,
             currentX: 0,
             startY: 0,
@@ -593,6 +595,7 @@ class YaiTabsSwipe {
         const startY = this.mouseGetYCoords(moveType, event);
 
         this.swipeState.isDragging = true;
+        this.swipeState.activePanel = panel;
         this.swipeState.startX = startX;
         this.swipeState.currentX = startX;
         this.swipeState.startY = startY;
@@ -642,7 +645,9 @@ class YaiTabsSwipe {
      * @private
      */
     mouseIsMoving(moveType, event, target) {
-        const panel = this.getTabsPanel(target);
+        // Body-level delegation can receive later pointer events from outside
+        // the component. Keep the panel that owned the initial press.
+        const panel = this.swipeState.activePanel || this.getTabsPanel(target);
         if (!panel) return;
 
         if (this.swipeState.isDragging) {
@@ -705,7 +710,9 @@ class YaiTabsSwipe {
      * @private
      */
     mouseGoesUp(moveType, event, target) {
-        const panel = this.getTabsPanel(target);
+        // Finish against the panel that started the gesture, not whichever
+        // component happens to be below the pointer after it leaves scope.
+        const panel = this.swipeState.activePanel || this.getTabsPanel(target);
         if (!panel) return;
 
         if (this.swipeState.isDragging) {
@@ -764,6 +771,7 @@ class YaiTabsSwipe {
             }
 
             this.swipeState.isDragging = false;
+            this.swipeState.activePanel = null;
             this.swipeState.lockedAxis = null;
             this.swipeState.isDraggingNested = null;
             this.swipeState.attributesParsed = false;
@@ -858,6 +866,22 @@ class YaiTabsSwipe {
         })
         .hook('eventMouseup', ({ event, target }) => {
             this.mouseGoesUp('mouse', event, target);
+            if (this.isDragging()) this.resetDraggingState();
+        });
+
+        // `body` owns the normal delegated stream. The window watcher is the
+        // recovery path for a release on <html> or after the browser loses
+        // focus, where a body listener cannot see the terminal event.
+        this.tabs.hook('globalMouseWatch', ({ event, target }) => {
+            if (!this.isDragging()) return;
+
+            if (event.type === 'blur' || event.type === 'touchcancel') {
+                this.resetDraggingState();
+                return;
+            }
+
+            const moveType = event.type.startsWith('touch') ? 'touch' : 'mouse';
+            this.mouseGoesUp(moveType, event, target);
             if (this.isDragging()) this.resetDraggingState();
         });
 
@@ -977,6 +1001,7 @@ class YaiTabsSwipe {
 
         // Reset internal state
         this.swipeState.isDragging = false;
+        this.swipeState.activePanel = null;
         this.swipeState.startX = 0;
         this.swipeState.currentX = 0;
         this.swipeState.startY = 0;
@@ -1017,6 +1042,8 @@ class YaiTabsSwipe {
                 }
             });
         }
+        this.swipeState.isDraggingNested = null;
+        this._currentAxis = null;
 
         // Execute cancellation hook
         this._executeHook('dragCancelled', {

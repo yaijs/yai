@@ -4,7 +4,7 @@
     /* Closed tab state */
     --yai-tabs-closed-text: "YaiTabs";
     --yai-tabs-closed-align: center;
-    --yai-tabs-closed-timeout: .5s;
+    --yai-tabs-closed-timeout: .4s;
 
     /* Layout & spacing , including fallback for: h2, h3, h4, h5, h6, p, pre, ul, ol */
     --yai-tabs-padding-1: .75rem;
@@ -23,7 +23,7 @@
 
     /* Loader */
     --yai-tabs-loader-speed: 1.1s;
-    --yai-transition-short: 0.2s;
+    --yai-transition-short: 0.3s;
     --yai-tabs-loader-thickness: 1px;
     --yai-tabs-loader-button-thickness: 3px;
     --yai-tabs-loader-content-thickness: 4px;
@@ -124,7 +124,7 @@
     --yai-tabs-shadow-nav-bottom: 0 -1px 5px 1px;
     --yai-tabs-shadow-nav-left: 2px 1px 6px 2px;
     --yai-tabs-shadow-nav-right: -2px 1px 5px 2px;
-    --yai-tabs-nav-button-transition: all 0.3s ease-in-out;
+    --yai-tabs-nav-button-transition: all var(--yai-transition-short) ease-in-out;
 
     /* Component-specific variables */
     --yai-tabs-nav-background: #e6e6e6;
@@ -182,7 +182,7 @@
     --yai-tabs-shadow-nav-top: 0 2px 7px 1px;
 
     /* Component-specific variables */
-    --yai-tabs-nav-background: linear-gradient(135deg, #1e293b 0%, #2d3748 100%);
+    --yai-tabs-nav-background: #21304354;
     --yai-tabs-nav-button-background: #1e293b;
     --yai-tabs-nav-button-active-background: #121c31;
     --yai-tabs-content-background: #0c1528;
@@ -235,9 +235,9 @@
     flex-direction: row;
     flex-wrap: wrap;
     position: relative;
-    z-index: 2;
+    z-index: 10;
     gap: 0;
-    transition: background 0.3s ease-in-out;
+    transition: background var(--yai-transition-short) ease-in-out;
 }
 
 [data-yai-tabs] [data-controller] [data-open] {

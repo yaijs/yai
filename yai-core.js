@@ -538,8 +538,9 @@ class YaiCore {
         if (!cached) return false;
 
         if (multiple) {
-            // For NodeList, check if at least one element is still in DOM
-            return cached.length > 0 && Array.from(cached).some(el => el.isConnected);
+            // A static NodeList is stale as soon as any cached match was removed.
+            // Fresh queries remain the caller's opt-in for newly added matches.
+            return cached.length > 0 && Array.from(cached).every(el => el.isConnected);
         } else {
             // For single element, check if it's still connected
             return cached.nodeType && cached.isConnected;

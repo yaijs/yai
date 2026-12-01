@@ -46,7 +46,16 @@ For content, `Off:On` is an explicit text swap. A single on value keeps cloned o
 
 ## Inside YaiTabs
 
-YEH routes an event to its closest handler. A standalone document-level toggle hub therefore cannot receive clicks inside a YaiTabs container. Share the tabs hub instead:
+There are two delegation models:
+
+- `new YaiToggle()` installs its standalone click hub on `document`, so one
+  instance covers authored and later-injected Toggle markup outside Tabs.
+- YaiTabs defaults to `window` for hash routing and `body` for click/keyboard
+  routing. Its event hub is configured with `stopPropagation: false`, but Tabs
+  claims events originating inside its own subtree. This prevents the
+  document-level Toggle hub from processing a Tabs-contained action twice.
+
+Share the Tabs hub for a Toggle inside a Tabs component:
 
 ```js
 const tabs = new YaiTabs();

@@ -22,7 +22,7 @@
  * @see https://github.com/yaijs/yai/tree/main/tabs
  */
 
-import { HookContext, LifecycleCallbacks, YaiCore, YaiCoreConfig } from '../yai-core.js';
+import {HookContext, LifecycleCallbacks, YaiCore, YaiCoreConfig} from '../yai-core.js';
 
 /**
  * **Animation Behaviors**
@@ -105,7 +105,6 @@ export interface TabContainerAttributes {
  * @example
  * ```html
  * <button
- *   data-tab-action="open"
  *   data-open="tab1"
  *   data-default
  *   data-url="content/tab1.html"
@@ -119,7 +118,7 @@ export interface TabContainerAttributes {
  * ```
  */
 export interface TabButtonAttributes {
-  /** Button action type (required for buttons) */
+  /** Optional explicit action override; data-open opens the matching panel by default */
   'data-tab-action'?: 'open';
   /** Target panel ID (matches data-tab value) */
   'data-open'?: string;
@@ -314,10 +313,10 @@ export interface TabLifecycleCallbacks extends LifecycleCallbacks {
  *
  *   <!-- Navigation -->
  *   <nav data-controller data-align="center" data-grow>
- *     <button data-tab-action="open" data-open="1" data-default>Tab 1</button>
- *     <button data-tab-action="open" data-open="2"
+ *     <button data-open="1" data-default>Tab 1</button>
+ *     <button data-open="2"
  *             data-url="content.html" data-delay="500">Tab 2</button>
- *     <button data-tab-action="open" data-open="3">Tab 3</button>
+ *     <button data-open="3">Tab 3</button>
  *   </nav>
  *
  *   <!-- Content Panels -->
@@ -334,8 +333,8 @@ export interface TabLifecycleCallbacks extends LifecycleCallbacks {
  *       <!-- Nested Tab System -->
  *       <div data-yai-tabs data-behavior="slide-up" data-nav="left">
  *         <nav data-controller>
- *           <button data-tab-action="open" data-open="nested1" data-default>Nested 1</button>
- *           <button data-tab-action="open" data-open="nested2">Nested 2</button>
+ *           <button data-open="nested1" data-default>Nested 1</button>
+ *           <button data-open="nested2">Nested 2</button>
  *         </nav>
  *         <div data-content>
  *           <div data-tab="nested1">Nested content 1</div>
@@ -351,7 +350,6 @@ export interface TabLifecycleCallbacks extends LifecycleCallbacks {
  * **Dynamic Content with Delays:**
  * ```html
  * <button
- *   data-tab-action="open"
  *   data-open="dynamic"
  *   data-url="api/content.html"
  *   data-delay="1000"          <!-- Wait 1s before fetching -->
@@ -369,8 +367,8 @@ export interface TabLifecycleCallbacks extends LifecycleCallbacks {
  * <div data-yai-tabs data-ref-path="main-tabs" data-history-mode="replace">
  *   <!-- Navigation buttons with original IDs for hash routing -->
  *   <nav data-controller>
- *     <button data-tab-action="open" data-open="dashboard">Dashboard</button>
- *     <button data-tab-action="open" data-open="settings">Settings</button>
+ *     <button data-open="dashboard">Dashboard</button>
+ *     <button data-open="settings">Settings</button>
  *   </nav>
  *   <!-- Content panels -->
  *   <div data-content>
@@ -855,7 +853,7 @@ export declare class YaiTabs extends YaiCore {
 export default YaiTabs;
 
 // Re-export base types for convenience
-export { HookContext, LifecycleCallbacks, YaiCore, YaiCoreConfig } from './yai-core.js';
+export {HookContext, LifecycleCallbacks, YaiCore, YaiCoreConfig} from './yai-core.js';
 
 /**
  * 🎯 **Quick Start Guide**
@@ -864,8 +862,8 @@ export { HookContext, LifecycleCallbacks, YaiCore, YaiCoreConfig } from './yai-c
  *    ```html
  *    <div data-yai-tabs>
  *      <nav data-controller>
- *        <button data-tab-action="open" data-open="1" data-default>Tab 1</button>
- *        <button data-tab-action="open" data-open="2">Tab 2</button>
+ *        <button data-open="1" data-default>Tab 1</button>
+ *        <button data-open="2">Tab 2</button>
  *      </nav>
  *      <div data-content>
  *        <div data-tab="1">Content 1</div>

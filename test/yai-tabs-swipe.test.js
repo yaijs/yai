@@ -53,6 +53,29 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
     tabs.destroy();
   });
 
+  it('keeps the default delegated listener footprint stable as markup is injected', () => {
+    document.body.innerHTML = '<div id="injected"></div>';
+    const tabs = new YaiTabs({autoFocus: false});
+    const toggle = new YaiToggle();
+    const countListeners = () => [...tabs.events.eventListeners.values()].reduce((counts, listener) => {
+      const location = listener.element === window ? 'window' : 'body';
+      counts[location] ??= {};
+      counts[location][listener.eventType] = (counts[location][listener.eventType] || 0) + 1;
+      return counts;
+    }, {});
+
+    expect(countListeners()).toEqual({window: {hashchange: 1}, body: {click: 1, keydown: 1}});
+    document.querySelector('#injected').innerHTML = `${Array.from({length: 10}, (_, index) => `
+      <div data-yai-toggle><button data-click="toggleTarget" data-toggle-target=".details-${index}" data-toggle-target-class="!hidden">Toggle</button><div class="details-${index} hidden"></div></div>`).join('')}
+      ${Array.from({length: 5}, (_, index) => `<div data-yai-tabs><nav data-controller><button data-tab-action="open" data-open="one">Tab ${index}</button></nav><div data-content><section data-tab="one"></section></div></div>`).join('')}`;
+
+    document.querySelector('[data-yai-toggle] button').click();
+    expect(document.querySelector('.details-0').classList.contains('hidden')).toBe(false);
+    expect(countListeners()).toEqual({window: {hashchange: 1}, body: {click: 1, keydown: 1}});
+    toggle.destroy();
+    tabs.destroy();
+  });
+
   it('initializes injected containers only within the supplied scope', () => {
     document.body.innerHTML = `<div id="host"></div><div id="outside" data-yai-tabs></div>`;
     const tabs = new YaiTabs({autoFocus: false});
@@ -99,6 +122,98 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
     tabs._executeHook('contentReady', {target: button, content, container: button.closest('[data-yai-tabs]')});
 
     expect(setTimeoutSpy).not.toHaveBeenCalled();
+    tabs.destroy();
+  });
+
+  it('uses data-open as the default open trigger without data-tab-action', () => {
+    document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button data-open="one" data-default>One</button><button data-open="two">Two</button></nav><div data-content><section data-tab="one"></section><section data-tab="two"></section></div></div>`;
+    const tabs = new YaiTabs({autoFocus: false});
+    const secondButton = document.querySelector('[data-open="two"]');
+
+    secondButton.click();
+
+    expect(secondButton.classList.contains('active')).toBe(true);
+    expect(document.querySelector('[data-tab="two"]').classList.contains('active')).toBe(true);
+    tabs.destroy();
+  });
+
+  it('leaves data-open metadata for an external data-handler router', () => {
+    document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button data-open="one" data-default>One</button></nav><div data-content><section data-tab="one"><button id="remote" data-open="one" data-handler="remoteClick">Load more</button></section></div></div>`;
+    const tabs = new YaiTabs({autoFocus: false});
+    const remote = document.querySelector('#remote');
+    const event = new MouseEvent('click', {bubbles: true});
+    const stopPropagation = vi.spyOn(event, 'stopPropagation');
+    const openTab = vi.spyOn(tabs, 'openTab');
+
+    tabs.handleEventProxy(event, remote, remote.closest('[data-yai-tabs]'));
+
+    expect(stopPropagation).not.toHaveBeenCalled();
+    expect(openTab).not.toHaveBeenCalled();
+    tabs.destroy();
+  });
+
+  it('uses only a visible native autofocus target from activated content', () => {
+    document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button data-open="one" data-default>One</button></nav><div data-content><section data-tab="one"><input id="visible-autofocus" autofocus><div data-yai-tabs><nav data-controller><button data-open="nested">Nested</button></nav><div data-content><section data-tab="nested"><input id="hidden-autofocus" autofocus></section></div></div></section></div></div>`;
+    const tabs = new YaiTabs({autoFocus: false});
+    const content = document.querySelector('[data-tab="one"]');
+
+    expect(tabs._getVisibleAutofocusTarget(content)).toBe(document.querySelector('#visible-autofocus'));
+    tabs.destroy();
+  });
+
+  it('finishes a drag on the panel where it started after the pointer leaves its component', () => {
+    document.body.innerHTML = `<div id="start-tabs" data-yai-tabs data-swipe><nav data-controller><button data-open="one" class="active">One</button></nav><div data-content><section id="start-panel" data-tab="one" class="active"><div id="start-target"></div></section></div></div><div id="outside-tabs" data-yai-tabs data-swipe><nav data-controller><button data-open="two" class="active">Two</button></nav><div data-content><section id="outside-panel" data-tab="two" class="active"><div id="outside-target"></div></section></div></div>`;
+    const swipe = new YaiTabsSwipe({axis: 'horizontal', threshold: {desktop: 10, mobile: 10}});
+    const startTarget = document.querySelector('#start-target');
+    const outsideTarget = document.querySelector('#outside-target');
+    const switchTab = vi.spyOn(swipe, 'switchToRelativeTab').mockReturnValue(true);
+
+    swipe.mouseIsDown('mouse', {target: startTarget, clientX: 0, clientY: 0}, startTarget);
+    swipe.mouseIsMoving('mouse', {target: outsideTarget, clientX: 30, clientY: 0}, outsideTarget);
+    swipe.mouseGoesUp('mouse', {target: outsideTarget, clientX: 30, clientY: 0}, outsideTarget);
+
+    expect(switchTab).toHaveBeenCalledWith(document.querySelector('#start-tabs'), -1);
+    expect(swipe.swipeState.activePanel).toBeNull();
+  });
+
+  it('uses the window recovery watcher when mouseup lands outside body', () => {
+    document.body.innerHTML = `<div data-yai-tabs data-swipe><nav data-controller><button data-open="one" class="active">One</button></nav><div data-content><section id="panel" data-tab="one" class="active"><div id="target"></div></section></div></div>`;
+    const tabs = new YaiTabs({
+      autoFocus: false,
+      events: {enableSwipe: {config: {axis: 'horizontal', threshold: {desktop: 10, mobile: 10}}}},
+    });
+    const target = document.querySelector('#target');
+    const panel = target.closest('[data-tab]');
+    const switchTab = vi.spyOn(tabs.swipe, 'switchToRelativeTab').mockReturnValue(true);
+
+    target.dispatchEvent(new MouseEvent('mousedown', {bubbles: true, clientX: 10, clientY: 10}));
+    target.dispatchEvent(new MouseEvent('mousemove', {bubbles: true, clientX: 50, clientY: 10}));
+    document.documentElement.dispatchEvent(new MouseEvent('mouseup', {bubbles: true, clientX: 50, clientY: 10}));
+
+    expect(switchTab).toHaveBeenCalledOnce();
+    expect(panel.classList.contains('dragging')).toBe(false);
+    expect(panel.style.transform).toBe('');
+    expect(tabs.swipe.isDragging()).toBe(false);
+    expect([...tabs.events.eventListeners.values()]).toEqual(expect.arrayContaining([
+      expect.objectContaining({element: window, eventType: 'mouseup'}),
+      expect.objectContaining({element: window, eventType: 'blur'}),
+    ]));
+    tabs.destroy();
+  });
+
+  it('cancels a drag when the browser window loses focus', () => {
+    document.body.innerHTML = `<div data-yai-tabs data-swipe><nav data-controller><button data-open="one" data-default>One</button></nav><div data-content><section id="panel" data-tab="one"><div id="target"></div></section></div></div>`;
+    const tabs = new YaiTabs({autoFocus: false, events: {enableSwipe: true}});
+    const target = document.querySelector('#target');
+    const panel = target.closest('[data-tab]');
+
+    target.dispatchEvent(new MouseEvent('mousedown', {bubbles: true, clientX: 10, clientY: 10}));
+    target.dispatchEvent(new MouseEvent('mousemove', {bubbles: true, clientX: 50, clientY: 10}));
+    window.dispatchEvent(new Event('blur'));
+
+    expect(panel.classList.contains('dragging')).toBe(false);
+    expect(panel.style.transform).toBe('');
+    expect(tabs.swipe.isDragging()).toBe(false);
     tabs.destroy();
   });
 });

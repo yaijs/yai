@@ -6,7 +6,7 @@
  *
  * @example
  * ```javascript
- * import { YaiTabs, YaiTabsSwipe, YaiToggle, YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/bundle/dist/yai-bundle.js';
+ * import { YaiTabs, YaiTabsSwipe, YaiToggle, YaiUtil, YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/bundle/dist/yai-bundle.js';
  *
  * // Or use window.YaiJS for script tags
  * const {YaiTabs, YEH} = window.YaiJS;
@@ -14,14 +14,15 @@
  *
  * Bundle Strategy:
  * - yai-bundle-core.js: Minimal (YEH, YaiCore, YaiTabs)
- * - yai-bundle.js: Recommended (adds YaiTabsSwipe, YaiViewport, YaiToggle) ← You are here
- * - yai-bundle-full.js: Everything (adds YaiAutoSwitch, YaiSearchAndClick)
+ * - yai-bundle.js: Recommended (adds YaiTabsSwipe, YaiViewport, YaiToggle, YaiUtil) ← You are here
+ * - yai-bundle-full.js: Everything (adds YaiOnDemand)
  */
 
 export { YEH } from '@yaijs/yeh';
 export { YaiTabs } from '../tabs/yai-tabs.js';
 export { YaiTabsSwipe } from '../utils/yai-tabs-swipe.js';
 export { YaiToggle } from '../utils/yai-toggle.js';
+export * as YaiUtil from '../utils/yai-util.js';
 export { YaiViewport } from '../utils/yai-viewport.js';
 export { YaiCore } from '../yai-core.js';
 
@@ -33,6 +34,7 @@ declare global {
             YaiTabs: typeof import('../tabs/yai-tabs.js').YaiTabs;
             YaiTabsSwipe: typeof import('../utils/yai-tabs-swipe.js').YaiTabsSwipe;
             YaiToggle: typeof import('../utils/yai-toggle.js').YaiToggle;
+            YaiUtil: typeof import('../utils/yai-util.js');
             YaiViewport: typeof import('../utils/yai-viewport.js').YaiViewport;
         };
     }

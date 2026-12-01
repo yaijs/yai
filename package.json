@@ -1,6 +1,6 @@
 {
   "name": "@yaijs/core",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "description": "Advanced web components with YEH (Yai Event Hub) - the world's first DOM Event Scoping System. Everything you need in one package.",
   "type": "module",
   "main": "./dist/yai-bundle.js",
@@ -22,6 +22,32 @@
       "types": "./dist/yai-bundle-full.d.ts",
       "default": "./dist/yai-bundle-full.js"
     },
+    "./browser/core": {
+      "types": "./dist/yai-bundle-core.d.ts",
+      "default": "./dist/browser/yai-bundle-core.js"
+    },
+    "./browser/core/min": {
+      "types": "./dist/yai-bundle-core.d.ts",
+      "default": "./dist/browser/yai-bundle-core.min.js"
+    },
+    "./browser": {
+      "types": "./dist/yai-bundle.d.ts",
+      "default": "./dist/browser/yai-bundle.js"
+    },
+    "./browser/min": {
+      "types": "./dist/yai-bundle.d.ts",
+      "default": "./dist/browser/yai-bundle.min.js"
+    },
+    "./browser/full": {
+      "types": "./dist/yai-bundle-full.d.ts",
+      "default": "./dist/browser/yai-bundle-full.js"
+    },
+    "./browser/full/min": {
+      "types": "./dist/yai-bundle-full.d.ts",
+      "default": "./dist/browser/yai-bundle-full.min.js"
+    },
+    "./browser/yai-tabs.css": "./dist/browser/yai-tabs.css",
+    "./browser/yai-tabs.min.css": "./dist/browser/yai-tabs.min.css",
     "./core": {
       "types": "./yai-core.d.ts",
       "default": "./yai-core.js"
@@ -97,6 +123,7 @@
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
     "test:coverage:ui": "vitest --ui --coverage",
+    "build:browser": "node scripts/build-browser-bundles.mjs",
     "demo": "echo \"Open docs/examples/index.html in browser for the live examples catalogue\""
   },
   "keywords": [

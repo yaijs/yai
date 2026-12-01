@@ -45,9 +45,9 @@ Build **complete single-page applications** using YaiTabs as your **router, stat
 
         <!-- Main navigation -->
         <nav data-controller>
-            <button data-tab-action="open" data-open="home" data-default>Home</button>
-            <button data-tab-action="open" data-open="about">About</button>
-            <button data-tab-action="open" data-open="settings">Settings</button>
+            <button data-open="home" data-default>Home</button>
+            <button data-open="about">About</button>
+            <button data-open="settings">Settings</button>
         </nav>
 
         <!-- Main content (each tab is a "page") -->
@@ -60,8 +60,8 @@ Build **complete single-page applications** using YaiTabs as your **router, stat
                 <!-- Nested tabs inherit parent's event listeners -->
                 <div data-yai-tabs-lazy data-theme="minimal" data-ref-path="section">
                     <nav data-controller>
-                        <button data-tab-action="open" data-open="1" data-default>Section A</button>
-                        <button data-tab-action="open" data-open="2">Section B</button>
+                        <button data-open="1" data-default>Section A</button>
+                        <button data-open="2">Section B</button>
                     </nav>
                     <div data-content>
                         <div data-tab="1">

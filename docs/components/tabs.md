@@ -79,8 +79,8 @@ The examples further below will build up on this quick start.
     <!-- Default Tab Markup -->
     <div data-yai-tabs data-theme="default">
         <nav data-controller>
-            <button data-tab-action="open" data-open="1">Tab 1</button>
-            <button data-tab-action="open" data-open="2">Tab 2</button>
+            <button data-open="1">Tab 1</button>
+            <button data-open="2">Tab 2</button>
         </nav>
         <div data-content>
             <div data-tab="1">Content 1</div>
@@ -170,7 +170,7 @@ const tabs = new YaiTabs({
 | `autoDisambiguate` | `boolean` | `false` | Automatically make identical `data-open`/`data-tab` values unique to prevent cross-contamination |
 | `lazyNestedComponents` | `boolean` | `true` | On init, marks nested tab components as lazy with `data-yai-tabs-lazy` |
 | `events.setListener` | `object` | See example | Define which events to listen for and on which selectors |
-| `events.actionableAttributes` | `array` | `['data-tab-action']` | Override auto generated attributes that trigger event hooks (e.g., `data-click`, `data-input`) |
+| `events.actionableAttributes` | `array` | `['data-tab-action', 'data-open']` | Override action attributes. `data-open` opens its matching panel; standard event attributes such as `data-click` are generated automatically. |
 | `events.customAttributes` | `array` | `[]` | Add any attributes to auto generated whitelist attributes |
 
 ---
@@ -233,7 +233,7 @@ Style tab buttons with data-variant:
 
 ```html
 <nav data-controller data-variant="primary">
-    <button data-tab-action="open" data-open="1">Important</button>
+    <button data-open="1">Important</button>
 </nav>
 ```
 
@@ -305,8 +305,7 @@ Check the CSS for all available variables: [tabs/yai-tabs.css](https://cdn.jsdel
 
 ### Buttons
 ```html
-<button data-tab-action="open"
-        data-open="1"
+<button data-open="1"
         data-default
         data-url="/content.html"
         data-url-refresh
@@ -316,8 +315,8 @@ Check the CSS for all available variables: [tabs/yai-tabs.css](https://cdn.jsdel
 
 | Attribute | Values | Description |
 |-----------|--------|-------------|
-| `data-tab-action` | `open` | Required action type |
-| `data-open` | string/number | Target panel ID |
+| `data-open` | string/number | Target panel ID and the default open trigger |
+| `data-tab-action` | `open` | Optional legacy or explicit action override |
 | `data-default` | – | Initially active tab |
 | `data-inview-default` | – | Initially active tab alternate for nested tabs |
 | `data-url` | URL | Dynamic content source |
