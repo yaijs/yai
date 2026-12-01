@@ -5,6 +5,7 @@ import {YaiTabs} from '../dist/yai-bundle.js';
 
 describe('YaiTabsSwipe lifecycle hooks', () => {
   afterEach(() => {
+    vi.clearAllTimers();
     vi.useRealTimers();
     vi.restoreAllMocks();
     document.body.replaceChildren();
