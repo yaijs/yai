@@ -1,3 +1,80 @@
+# YaiJS v1.5.3 Release Notes
+
+## Nested URL routing that restores completely
+
+Hash routing now survives successive `data-url` loads. A saved route can open
+an outer catalogue panel, a URL-loaded nested hub, and a still deeper tab in
+order after reload:
+
+```text
+#examples=examples&examples-sandbox=hooks&hooks-hub=markup
+```
+
+Hash targets are applied to newly injected markup before that component's
+default tab is initialized. Deferred defaults are initialized directly instead
+of simulated as user clicks, so they cannot discard hash entries for deeper
+content that has not arrived yet.
+
+## Reliable nested component initialization
+
+- Dynamically injected nested Tabs retain their default-button and visibility
+  metadata during lightweight initialization.
+- Post-load default initialization correctly finds buttons in their direct
+  `[data-controller]`, rather than searching inside `[data-content]`.
+- These fixes apply at every nesting depth and cover both static nested markup
+  and components fetched through `data-url`.
+
+## Event handling and runtime hardening
+
+- YEH normalizes text-node event targets before closest-scope routing.
+- Per-element debouncing reuses its wrapper and delivers the latest event.
+- Event registrations retain distinct handlers/configuration on the same
+  element and event type.
+- Selective `preventDefault` and `stopPropagation` policies are honoured per
+  registration; Tabs claims only events it handles.
+- URL validation rejects protocol-relative external URLs, content-loading hooks
+  no longer run twice, and viewport scroll direction uses the prior scroll
+  position.
+- Swipe safely handles non-element event targets and completes/cancels gestures
+  that leave the original component or browser window.
+
+## Browser bundles
+
+- The Standard bundle exports `YaiOnDemand` alongside Tabs, Toggle, Util,
+  Viewport, and YEH.
+- Browser builds ship only Core and Standard artifacts. The former Full entry
+  remains a compatibility alias instead of a duplicate bundle.
+- Browser JavaScript and minified Tabs CSS include `.gz` artifacts for accurate
+  transfer-size inspection.
+
+## Examples and documentation
+
+- The central examples catalogue now includes a nested, left-navigation
+  Examples hub and an on-demand Hooks recipe.
+- YEH documentation now defines the body/window delegation contract: listener
+  count follows configured event types and scopes, never component count.
+- Fetched fragments remain markup only; the active Hooks panel dynamically
+  imports its small module through `YaiOnDemand`.
+- Catalogue content separates normal copy from full-width card-grid bands, so
+  future examples can use their own Tabs themes without catalogue CSS leaking
+  into them.
+- Legacy standalone demo URLs point to the canonical example workspace.
+- Removed duplicate standalone InputUtils and Toggle HTML demos, plus the
+  obsolete YaiWorker planning/review archive.
+
+## Verification
+
+- `npm test -- --pool forks --reporter dot`: **218 passed, 5 skipped**.
+- `npm run build:browser`: completed successfully.
+
+## Upgrade
+
+```bash
+npm install @yaijs/core@1.5.3
+```
+
+---
+
 # YaiJS v1.4.1 Release Notes
 
 ## YaiToggle in the default bundle

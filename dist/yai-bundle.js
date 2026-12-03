@@ -13,10 +13,11 @@
  *
  * Bundle Strategy:
  * - yai-bundle-core.js: Minimal (YEH, YaiCore, YaiTabs)
- * - yai-bundle.js: Recommended (adds YaiTabsSwipe, YaiViewport, YaiToggle, YaiUtil) ← You are here
- * - yai-bundle-full.js: Everything (adds YaiOnDemand)
+ * - yai-bundle.js: Recommended (adds YaiTabsSwipe, YaiViewport, YaiToggle,
+ *   YaiUtil, and YaiOnDemand) ← You are here
  */
 import {YaiTabs} from '../tabs/yai-tabs.js';
+import {YaiOnDemand} from '../utils/yai-on-demand.js';
 import {YaiTabsSwipe} from '../utils/yai-tabs-swipe.js';
 import {YaiToggle} from '../utils/yai-toggle.js';
 import * as YaiUtil from '../utils/yai-util.js';
@@ -26,4 +27,4 @@ import {YEH} from '../yeh/yeh.js';
 
 YaiTabs.registerSwipe(YaiTabsSwipe);
 
-export {YaiCore, YaiTabs, YaiTabsSwipe, YaiToggle, YaiUtil, YaiViewport, YEH};
+export {YaiCore, YaiOnDemand, YaiTabs, YaiTabsSwipe, YaiToggle, YaiUtil, YaiViewport, YEH};

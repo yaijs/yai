@@ -13,8 +13,9 @@ interface AddEventListenerOptions {
  * YEH (Yai Event Hub) - DOM event delegation with closest-match DOM resolution.
  *
  * Each DOM event is delivered to one closest registered handler, not broadcast to every
- * matching handler. `stopPropagation` defaults to true; set it to false when parent DOM
- * listeners must observe the event.
+ * matching handler. Prefer `stopPropagationEvents` to select the event types that should
+ * stop bubbling. The legacy `stopPropagation` boolean remains available for all-or-nothing
+ * behavior.
  *
  * ⚡ **Key Features:**
  * - Advanced multi-handler event delegation system
@@ -255,6 +256,19 @@ export interface EventConfig {
     handler?: string;
 
     /**
+     * Override whether this registration prevents the browser's default action.
+     * Takes precedence over the instance-level `autoPreventDefault` list.
+     */
+    preventDefault?: boolean;
+
+    /**
+     * Override whether this registration stops event propagation.
+     * Takes precedence over the instance-level `stopPropagationEvents` policy and
+     * legacy `stopPropagation` fallback.
+     */
+    stopPropagation?: boolean;
+
+    /**
      * **Throttle delay** in milliseconds (optional)
      *
      * Runs once at the leading edge by default and, at most, once more at the end
@@ -355,8 +369,15 @@ export interface EventConfig {
  * };
  * ```
  */
+export interface ExpandedEventMapping {
+    /** Selector or already-resolved element to receive the native listener. */
+    element: string | Element;
+    /** Events routed from this element. */
+    events: (string | EventConfig)[];
+}
+
 export interface EventMapping {
-    [selector: string]: (string | EventConfig)[];
+    [selector: string]: (string | EventConfig)[] | ExpandedEventMapping;
 }
 
 /**
@@ -428,6 +449,17 @@ export interface HandlerConfig {
     handlerPrefix?: string;
     /** Events that should use smart target resolution */
     targetResolutionEvents?: string[] | null;
+    /**
+     * Event types whose handled events should stop bubbling. When supplied, this precise
+     * allow-list takes precedence over the legacy `stopPropagation` boolean. Use `[]` to
+     * allow every handled event to bubble.
+     */
+    stopPropagationEvents?: string[] | null;
+    /**
+     * Legacy all-or-nothing propagation fallback (default: true). Used only when
+     * `stopPropagationEvents` is `null` or omitted; prefer `stopPropagationEvents` for new code.
+     */
+    stopPropagation?: boolean;
     /** Enable DOM distance caching for performance (default: true) */
     enableDistanceCache?: boolean;
     /** Enable actionable target system (default: true) */

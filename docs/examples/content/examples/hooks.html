@@ -1,0 +1,61 @@
+<div data-yai-tabs data-theme="default" data-ref-path="hooks-hub">
+  <nav data-controller>
+    <button data-open="result" data-default>Result</button>
+    <button data-open="markup">Markup</button>
+  </nav>
+  <div data-content>
+    <div data-tab="result">
+
+      <article data-hooks-example>
+        <h2>Event Hub hooks</h2>
+        <p>This panel was fetched with <code>data-url</code>. Its JavaScript module is loaded only now, through <code>data-yai-on-demand="catalogue.hooks"</code>.</p>
+        <form class="hook-controls" data-submit="saveExample">
+          <button type="button" data-click="showMessage">Run click hook</button>
+          <label>Try input hook <input data-input="search" name="search" placeholder="Type here"></label>
+          <button type="submit">Submit</button>
+        </form>
+        <output class="hook-output" aria-live="polite">Open this panel to mount its module.</output>
+      </article>
+
+    </div>
+    <div data-tab="markup" data-swipe-ignore>
+      Will follow soon...
+    </div>
+  </div>
+</div>
+
+<style>
+  [data-ref-path="hooks-hub"] {
+    min-height: 100%;
+  }
+  .hook-output {
+    display: block;
+    margin-top: .75rem;
+    min-height: 3rem;
+    padding: .8rem 1rem;
+    border: 1px solid var(--yai-tabs-color-surface);
+    border-radius: .5rem;
+    color: var(--yai-tabs-color-text-muted);
+    background: var(--yai-tabs-color-background);
+  }
+  .hook-controls {
+    display: grid;
+    gap: .75rem;
+    max-width: 32rem;
+  }
+  .hook-controls input,
+  .hook-controls button {
+    border: 1px solid var(--yai-tabs-color-surface);
+    border-radius: .45rem;
+    padding: .6rem .75rem;
+    color: inherit;
+    background: var(--yai-tabs-color-surface);
+    font: inherit;
+  }
+  .hook-controls button {
+    cursor: pointer;
+  }
+  code {
+    color: #867a94;
+  }
+</style>

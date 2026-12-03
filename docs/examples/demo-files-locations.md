@@ -14,12 +14,10 @@ This source inventory informed the examples-only organisation. The copies now li
 
 | Current path | Purpose | Proposed canonical location | Legacy page strategy |
 | --- | --- | --- | --- |
-| `tabs/Example.html` | Main YaiTabs demo: nested components, dynamic content, styling, YEH patterns | `docs/examples/yai-tabs/overview/index.html` | Source remains unchanged |
-| `tabs/Benchmark.html` | Recursive YaiTabs stress test | `docs/examples/yai-tabs/benchmark/index.html` | Source remains unchanged |
-| `worker/Example.html` | YaiWorker self-calibrating progress demo | `docs/examples/yai-worker/index.html` | Source remains unchanged |
-| `yeh/RadioActive-YEH.html` | YEH reactivity demonstration | `docs/examples/yeh/radioactive/index.html` | Source remains unchanged |
-| `docs/utilities/yai-input-utils.html` | YaiInputUtils interactive demo | `docs/examples/yai-input-utils/index.html` | Source remains unchanged |
-| `docs/utilities/yai-toggle/yai-toggle.html` | YaiToggle interactive demo | `docs/examples/yai-toggle/index.html` | Source remains unchanged |
+| `tabs/Example.html` | Main YaiTabs demo: nested components, dynamic content, styling, YEH patterns | `docs/examples/yai-tabs/overview/index.html` | Legacy page now links here |
+| `tabs/Benchmark.html` | Recursive YaiTabs stress test | `docs/examples/yai-tabs/benchmark/index.html` | Legacy page now links here |
+| `worker/Example.html` | YaiWorker self-calibrating progress demo | `docs/examples/yai-worker/index.html` | Legacy page now links here |
+| `yeh/RadioActive-YEH.html` | YEH reactivity demonstration | `docs/examples/yeh/radioactive/index.html` | Legacy page now links here |
 | `docs/utilities/yai-on-demand/README.md` | YaiOnDemand usage guide | `docs/examples/yai-on-demand/index.html` | Focused runnable demo |
 
 ## Runtime fixtures — do not turn into link placeholders
@@ -29,6 +27,7 @@ These documents are loaded as HTML content by YaiTabs. They are part of the tabs
 | Current path | Role | Recommended destination/strategy |
 | --- | --- | --- |
 | `tabs/dynamic/basic-yai-tabs.html` | Small dynamically fetched tabs fragment | Keep its URL, or serve a real redirect that preserves fetched HTML semantics |
+| `docs/examples/yai-tabs/fixtures/basic-yai-tabs-nested.html` | Four-level nested Tabs response used by the overview's copy-paste demonstration | Keep as a real `data-url` response |
 | `tabs/dynamic/dynamic-content-1.html` | Dynamic content fixture | Keep stable with the tabs demo fixtures |
 | `tabs/dynamic/dynamic-content-2.html` | Dynamic content fixture | Keep stable with the tabs demo fixtures |
 | `tabs/dynamic/dynamic-content-3.html` | Dynamic content fixture | Keep stable with the tabs demo fixtures |
@@ -42,6 +41,10 @@ The examples copies now live in `docs/examples/yai-tabs/fixtures/`. Their explic
 ```text
 docs/examples/
 ├── index.html                       # catalogue application
+├── content/
+│   ├── examples.html                 # nested category for compact experiments
+│   └── examples/hooks.html           # markup-only, fetched Hooks example
+├── modules/hooks-example.js          # imported on demand by the Hooks panel
 ├── yai-tabs/
 │   ├── overview/index.html
 │   ├── benchmark/index.html

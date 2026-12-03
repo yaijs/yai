@@ -1,6 +1,6 @@
 # YaiJS
 
-**Advanced web components with YEH (Yai Event Hub) - Enterprise-grade tabs with efficient event delegation**
+**Advanced web components with YEH (Yai Event Hub) — production-ready Tabs with efficient event delegation**
 
 Build deeply nested, event-heavy interfaces with constant-time listener delegation and zero manual lifecycle handling. Everything you need in one package.
 
@@ -12,11 +12,11 @@ Build deeply nested, event-heavy interfaces with constant-time listener delegati
 
 ## Why YaiJS?
 
-- **DRY Event Delegation** – One `handleEvent` dispatcher routes every event type across selected elements—zero duplicate bindings even across nested or dynamically injected components
+- **DRY Event Delegation** – Listener ownership is feature-scoped (`body` / `window`), never component-scoped: configured event types determine the count, while nested and injected components resolve their scope at event time
 - **Event Orchestration** – Declaratively configure multi-target routing, per-event debouncing, touch/mouse adaptation, and passive listeners in one unified `events` map
 - **YEH Integrated** – Event hub included directly in `@yaijs/core` package
-- **Enterprise Tabs** – Feature-complete with accessibility, dynamic loading, routing, animations
-- **Pure ESM** – Works from `file://`, CDN, or bundler with zero build required
+- **Production Tabs** – Feature-complete with accessibility, dynamic loading, routing, and animations
+- **Pure ESM** – Works from `file://` with local assets, from a CDN while online, or through a bundler with zero framework runtime
 - **Event Hub Pattern** – Turn any tab into a complete application event system
 
 ### Copy-Paste Composability (Zero Re-Init)
@@ -24,8 +24,8 @@ Build deeply nested, event-heavy interfaces with constant-time listener delegati
 Traditional UI libraries bind state and listeners to DOM instances at startup—so copying, injecting, or nesting one component inside another breaks outer selectors or requires manual re-initialization.
 
 Because YaiJS is completely stateless and resolves scope dynamically at interaction time via `YEH`, **any component is pure portable HTML**:
-- Nest `YaiTabs` inside `YaiTabs` (or inside `YaiToggle` accordions) arbitrarily deep by simply pasting markup.
-- Inject raw HTML fragments via `innerHTML`, `data-url`, IndexedDB, or even sanitized RSS feeds—everything works the instant it enters the DOM with **zero lifecycle hooks or re-mounting**.
+- Nest `YaiTabs` inside `YaiTabs` (or inside [YaiToggle](https://yaijs.github.io/yai/docs/examples/yai-toggle/) accordions) arbitrarily deep by simply pasting markup.
+- Inject raw HTML fragments via `innerHTML`, `data-url`, IndexedDB, or even sanitized RSS feeds—everything works the instant it enters the DOM with **zero lifecycle hooks or re-mounting**. There is no root-scoped listener to recreate: `body` delegation resolves the owning component when the event occurs.
 
 ---
 
@@ -44,9 +44,9 @@ into another mega-demo.
 
 YaiJS isn't just for small components—it powers full-scale production applications.
 
-The privacy-focused browser speed dial and new-tab extension **Speedtab** completely migrated its core architectural foundation from VueJS to YaiJS[cite: 3, 4]. Instead of relying on a heavy runtime framework, Speedtab utilizes YaiJS and its integrated event hub (YEH) to orchestrate its entire reactive application shell.
+The privacy-focused browser speed dial and new-tab extension **Speedtab** completely migrated its core architectural foundation from VueJS to YaiJS. Instead of relying on a heavy runtime framework, Speedtab uses YaiJS and its integrated event hub (YEH) to orchestrate its reactive application shell.
 
-By switching to a stateless, attribute-driven architecture, Speedtab handles modular layouts, global navigation routing, and infinite nested notes on a minimal event footprint—drastically reducing extension weight, slashing boot times, and eliminating memory overhead[cite: 3, 4, 5].
+By switching to a stateless, attribute-driven architecture, Speedtab handles modular layouts, global navigation routing, and infinite nested notes on a minimal event footprint.
 
 - **Extension Store:** [Speedtab Speed Dial on Chrome Web Store](https://chromewebstore.google.com/detail/speedtab/adkjbdepojalajhfkoobiedddlnoamff)
 - **GitHub Repository:** [5ElementsDesign/Speedtab](https://github.com/5ElementsDesign/Speedtab)
@@ -57,19 +57,20 @@ By switching to a stateless, attribute-driven architecture, Speedtab handles mod
 
 ### CDN (No Build Required)
 
-[YaiTabs Live Demo On JSFiddle](https://jsfiddle.net/ha40njk9/)
+[YaiTabs Live Demo On JSFiddle](https://jsfiddle.net/gztuxsv5/)
 
 ```html
 <!DOCTYPE html>
 <html>
 <head>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@yaijs/core@latest/tabs/yai-tabs.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@yaijs/core@1.5.3/dist/browser/yai-tabs.css">
 </head>
 <body>
+
   <div data-yai-tabs data-theme="default">
     <nav data-controller>
-      <button data-tab-action="open" data-open="1">Tab 1</button>
-      <button data-tab-action="open" data-open="2">Tab 2</button>
+      <button data-open="1" data-default>Tab 1</button>
+      <button data-open="2">Tab 2</button>
     </nav>
     <div data-content>
       <div data-tab="1">Content 1</div>
@@ -78,12 +79,16 @@ By switching to a stateless, attribute-driven architecture, Speedtab handles mod
   </div>
 
   <script type="module">
-    import { YaiTabs } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle.js';
+    import { YaiTabs } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.5.3/dist/browser/yai-bundle-core.js';
     new YaiTabs();
   </script>
 </body>
 </html>
 ```
+
+> This CDN example needs an internet connection. For offline `file://` use,
+> copy the browser bundle and CSS beside the page and import them locally, for
+> example `./yai-bundle-core.js`.
 
 ### NPM Installation
 
@@ -102,7 +107,8 @@ const tabs = new YaiTabs({
 // Or extend YEH directly for custom event orchestration
 class AppBus extends YEH {
     constructor() {
-        super({ '#app': ['click', 'input', 'change'] });
+        // App-wide delegation: dynamically injected components work immediately.
+        super({ body: ['click', 'input', 'change'] });
     }
 }
 ```
@@ -132,7 +138,7 @@ class AppBus extends YEH {
 - Hash-based routing with state preservation
 - Dynamic content loading via `data-url` with abort controllers
 - Touch/swipe navigation (YaiTabsSwipe)
-- Built-in hooks: `tabOpened`, `tabReady`, `eventClick`, `eventInput`, etc.
+- Built-in hooks: `tabClicked`, `eventClick`, `eventInput`, etc.; `yai.tabs.tabReady` is available as a DOM `CustomEvent`
 
 ### Utilities
 
@@ -142,21 +148,24 @@ class AppBus extends YEH {
 - **YaiTabsSwipe** – Circular navigation, nested ascend/descend, axis locking
 - **YaiViewport** – Observer-free visibility tracking with throttled events ([Demo →](https://jsfiddle.net/cmp5zynh/))
 - **YaiAutoSwitch** – Automated tab cycling for demos; available by direct import
-- **YaiToggle** – Declarative toggles, accordions, and content swaps with no init scan ([Guide →](https://yaijs.github.io/yai/docs/utilities/yai-toggle/))
+- **YaiToggle** – Declarative toggles, accordions, and content swaps ([Demo →](https://yaijs.github.io/yai/docs/examples/yai-toggle/))
 - **YaiUtil** – Small DOM helpers for declarative UI work; available from the Standard and Full bundles
-- **YaiOnDemand** – Explicit activation-time callbacks for Tabs and Toggle content, with no observer or startup scan ([Guide →](https://yaijs.github.io/yai/docs/utilities/yai-on-demand/README.md))
+- **YaiOnDemand** – Explicit activation-time callbacks for Tabs and Toggle content ([Demo →](https://yaijs.github.io/yai/docs/examples/yai-on-demand/))
 
 ---
 
 ### Browser bundles
 
-The regular `dist/yai-bundle*.js` entry modules remain readable and tree-shakeable. Run `npm run build:browser` before a release to create independent, single-file browser ESM bundles in `dist/browser/`. Each Core, Standard, and Full variant is emitted in readable and `.min.js` form, alongside matching `yai-tabs.css` and `yai-tabs.min.css`. The directory is regenerated on every build.
+The regular `dist/yai-bundle*.js` entry modules remain readable and tree-shakeable. Run `npm run build:browser` before a release to create independent, single-file Core and Standard browser ESM bundles in `dist/browser/`. Each is emitted in readable, `.min.js`, and precompressed `.min.js.gz` form, alongside matching `yai-tabs.css`, `yai-tabs.min.css`, and `yai-tabs.min.css.gz`. The directory is regenerated on every build.
 
 ---
 
 ## Event Hub & Hooks
 
-YaiTabs doubles as an application event hub. Add any event type and get automatic hooks:
+YaiTabs doubles as an application event hub. Add an event type, then opt a target into
+its hook with `data-{event}`. Tab buttons use the dedicated `tabClicked` lifecycle hook:
+
+[Hooks Live Demo On JSFiddle](https://jsfiddle.net/j7h419tv/)
 
 ```javascript
 const tabs = new YaiTabs({
@@ -168,7 +177,7 @@ const tabs = new YaiTabs({
     }
 });
 
-// All events are automatically available as hooks
+// eventClick fires for targets that declare data-click.
 tabs.hook('eventClick', ({ event, target, container, action }) => {
     console.log('Click action:', action); // Extracted from data-click
 });
@@ -177,8 +186,43 @@ tabs.hook('eventInput', ({ event, target, container, action }) => {
     console.log('Input action:', action); // Extracted from data-input
 });
 
-tabs.hook('tabOpened', ({ detail }) => {
-    console.log('Tab opened:', detail.id);
+tabs.hook('tabClicked', ({ target, container }) => {
+    console.log('Tab clicked:', target.dataset.open);
+});
+```
+
+```html
+<div data-tab="1">
+    <button type="button" data-click="save">Save</button>
+    <input data-input="filter" placeholder="Filter results">
+</div>
+```
+
+`yai.tabs.tabReady` is a namespaced DOM `CustomEvent`, rather than an internal hook:
+
+```js
+document.addEventListener('yai.tabs.tabReady', ({detail}) => {
+    console.log('Tab ready:', detail.id);
+});
+```
+
+For selective form interception, put `data-submit` on the form and prevent the
+default action inside its hook. `autoPreventDefault: ['submit']` is intentionally
+global: it prevents every registered submit event, whether or not the form has a
+data attribute.
+
+```html
+<form data-submit="saveProfile">
+    <button type="submit">Save</button>
+</form>
+```
+
+```js
+tabs.hook('eventSubmit', ({event, action}) => {
+    // `body` receives every submit; only declared forms opt into interception.
+    if (!action) return;
+    event.preventDefault();
+    saveProfile();
 });
 ```
 
@@ -186,9 +230,9 @@ tabs.hook('tabOpened', ({ detail }) => {
 
 ```javascript
 tabs
-    .hook('tabOpened', (ctx) => trackAnalytics(ctx))
-    .hook('tabOpened', (ctx) => updateUI(ctx))
-    .hook('tabOpened', (ctx) => loadContent(ctx));
+    .hook('tabClicked', (ctx) => trackAnalytics(ctx))
+    .hook('tabClicked', (ctx) => updateUI(ctx))
+    .hook('tabClicked', (ctx) => loadContent(ctx));
 ```
 
 ---
@@ -198,7 +242,7 @@ tabs
 - **[Documentation Hub](https://yaijs.github.io/yai/docs/)** – Complete framework documentation
 - **[YaiTabs Guide](https://yaijs.github.io/yai/docs/components/tabs.html)** – Component reference with examples
 - **[Utilities Overview](https://yaijs.github.io/yai/docs/utilities/overview.html)** – YaiTabsSwipe, YaiViewport utilities
-- **[YaiWorker Overview](https://yaijs.github.io/yai/docs/worker/)** - Ultra-lightweight WebWorker manager
+- **[YaiWorker Reference](https://github.com/yaijs/yai/blob/main/docs/worker/README.md)** – Ultra-lightweight WebWorker manager
 - **[YEH Event Hub](https://yaijs.github.io/yai/docs/yeh/)** – Event system foundation
 
 ---
@@ -215,7 +259,7 @@ tabs
 
 ## Browser Support
 
-- **Modern ES Modules:** Opera 48+, Chrome 61+, Firefox 60+, Safari 11+, Edge 16+
+- **Modern ES Modules:** Use a current evergreen browser. Individual features such as `AbortController` require newer versions than the original ESM baseline.
 - **Tested:** Safari 15.6 (macOS 2015), Chrome 106 (Android), Opera/Chrome/Brave/Firefox (Ubuntu 24.04)
 - **Legacy:** Use bundler with polyfills for older browsers
 

@@ -14,12 +14,13 @@
  *
  * Bundle Strategy:
  * - yai-bundle-core.js: Minimal (YEH, YaiCore, YaiTabs)
- * - yai-bundle.js: Recommended (adds YaiTabsSwipe, YaiViewport, YaiToggle, YaiUtil) ← You are here
- * - yai-bundle-full.js: Everything (adds YaiOnDemand)
+ * - yai-bundle.js: Recommended (adds YaiTabsSwipe, YaiViewport, YaiToggle,
+ *   YaiUtil, and YaiOnDemand) ← You are here
  */
 
 export { YEH } from '@yaijs/yeh';
 export { YaiTabs } from '../tabs/yai-tabs.js';
+export { YaiOnDemand } from '../utils/yai-on-demand.js';
 export { YaiTabsSwipe } from '../utils/yai-tabs-swipe.js';
 export { YaiToggle } from '../utils/yai-toggle.js';
 export * as YaiUtil from '../utils/yai-util.js';
@@ -32,6 +33,7 @@ declare global {
             YEH: typeof YEH;
             YaiCore: typeof import('../yai-core.js').YaiCore;
             YaiTabs: typeof import('../tabs/yai-tabs.js').YaiTabs;
+            YaiOnDemand: typeof import('../utils/yai-on-demand.js').YaiOnDemand;
             YaiTabsSwipe: typeof import('../utils/yai-tabs-swipe.js').YaiTabsSwipe;
             YaiToggle: typeof import('../utils/yai-toggle.js').YaiToggle;
             YaiUtil: typeof import('../utils/yai-util.js');

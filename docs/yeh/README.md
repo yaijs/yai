@@ -8,6 +8,72 @@ YEH is fundamentally designed around **event delegation** - using a single liste
 
 ---
 
+## DRY Event Delegation: listeners belong to scopes, not components
+
+> **Delegation scope is `body` or `window`, not the component. Components are
+> event-time targets, not listener owners.**
+
+Traditional delegated UI code commonly attaches one listener to every component
+root. YaiTabs instead configures a small set of native event types once on the
+appropriate global scope: `body` receives component interaction events, while
+`window` receives browser-level routing and swipe recovery events. When an event
+arrives, YEH resolves the closest relevant component from the live DOM.
+
+The listener count is therefore a function of configured **event type × scope**
+pairs, not the number of roots, nested levels, buttons, or loaded fragments:
+
+```text
+native registrations = configured window events + configured body events
+```
+
+Adding a component, injecting nested Tabs, or loading HTML through `data-url`
+does not add a native listener. Late-injected markup works immediately because
+there is no root-scoped listener that had to exist during initialization.
+
+The count changes only through an explicit listener API call such as
+`addEvent()`, `on()`, or `subscribe()`—never as a side effect of rendering.
+That makes a listener count a contract to test, not merely a leak diagnostic.
+
+See the [nested Tabs example](../examples/yai-tabs/overview/) for a compact
+four-level markup fragment loaded after initialization; every level is handled
+by the same configured delegation scopes.
+
+<details>
+<summary>Verify it yourself (Chrome/Edge/Brave DevTools)</summary>
+
+In Chrome, Edge, or Brave DevTools console
+(`getEventListeners` is a DevTools utility, not a standard browser API):
+
+```js
+// Count listeners on every element, grouped by event type.
+let total = 0;
+const rows = [];
+for (const el of [window, ...document.querySelectorAll("*")]) {
+  const listeners = getEventListeners(el);
+  const entries = Object.entries(listeners);
+  if (!entries.length) continue;
+  const name = el === window ? "window"
+    : el.tagName.toLowerCase()
+      + (el.id ? "#" + el.id : "")
+      + (typeof el.className === "string" && el.className
+          ? "." + el.className.split(" ").join(".")
+          : el.className?.baseVal
+            ? "." + el.className.baseVal.split(" ").join(".")
+            : "");
+  const count = entries.reduce((n, [, arr]) => n + arr.length, 0);
+  total += count;
+  rows.push({ name, count, entries });
+}
+rows.sort((a, b) => b.count - a.count).forEach(({ name, count, entries }) => {
+  console.log(`${name}: ${count}`);
+  entries.forEach(([type, arr]) => console.log(`  ${type}: ${arr.length}`));
+});
+console.log(`Total: ${total} across ${rows.length} elements`);
+```
+</details>
+
+---
+
 ## ✨ Core Features
 
 **Built for developers who value speed and simplicity:**
@@ -16,7 +82,7 @@ YEH is perfect for **quick prototyping**, **experimental projects**, and **produ
 
 **Technical Features:**
 
-- **Event Delegation** - One listener handles dynamic elements with scope-based routing
+- **Event Delegation** - Configured scopes handle dynamic elements with event-time routing
 - **Auto Target Resolution** - Handles nested elements correctly (e.g., SVGs in buttons)
 - **Throttle & Debounce** - Built-in performance controls
 - **Dynamic Listeners** - Add/remove events at runtime
@@ -30,7 +96,7 @@ YEH is perfect for **quick prototyping**, **experimental projects**, and **produ
 - **Works on `file://`** - No server needed, perfect for local experiments
 - **Copy-paste ready** - Full examples that actually run
 - **Framework agnostic** - Use with React, Vue, Vanilla, or anything
-- **5KB minified** - Lightweight enough for quick prototypes, solid enough for production
+- **Small, direct ESM source** - Import YEH alone when an application does not need the component bundles
 
 ---
 
@@ -53,11 +119,12 @@ Using the CDN Demo below obviously requires a internet connection, but the demo 
   </div>
 
   <script type="module">
-    import { YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.1.2/yeh/yeh.min.js';
+    import { YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.5.3/yeh/yeh.js';
 
     class MyHandler extends YEH {
       constructor() {
-        super({ '#app': ['click'] }); // Falls back to handleClick()
+        // App-wide scope: late-injected components need no re-initialization.
+        super({ body: ['click'] }); // Falls back to handleClick()
       }
 
       handleClick(event, target, container) {
@@ -81,7 +148,7 @@ Using the CDN Demo below obviously requires a internet connection, but the demo 
 
 > **💡 Universal Delegation Pattern**
 >
-> One listener on parent + `custom-selector` = handles unlimited elements within the parent
+> One listener on scope + `custom-selector` = handles unlimited elements within the parent
 
 ---
 
@@ -91,10 +158,14 @@ Using the CDN Demo below obviously requires a internet connection, but the demo 
 
 ```html
 <script type="module"> // Standalone version
-  import { YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.1.2/yeh/yeh.min.js';
-  new YEH({ '#app': ['click'] });
+  import { YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.5.3/yeh/yeh.js';
+  new YEH({ body: ['click'] });
 </script>
 ```
+
+Use a narrower scope such as `'#widget'` only when an embedded widget should
+intentionally ignore the rest of the page. App-wide YaiTabs-style delegation
+uses `body` and resolves the owning component when each event occurs.
 
 ### NPM (Build Tools)
 
@@ -124,12 +195,29 @@ Pass a third argument to the constructor to enable advanced features:
 | `methods`              | `object`  | `null`  | External method map for organizing handlers by event type.                 |
 | `enableGlobalFallback` | `boolean` | `false` | Fallback to global `window` functions when no method is found.             |
 | `methodsFirst`         | `boolean` | `false` | Check `methods` object before class methods during handler resolution.     |
-| `passiveEvents`        | `array`   | auto    | Override default passive events (scroll, touch, wheel, pointer).           |
+| `passiveEvents`        | `array`   | built-in list | Override passive event types. Defaults include scroll, touch, wheel, pointer movement, resize, orientation, load, and unload events. |
 | `abortController`      | `boolean` | `false` | Enable `AbortController` support for programmatic listener removal.        |
-| `enableDistanceCache`  | `boolean` | `true`  | Cache DOM distance calculations for performance (multi-handler scenarios). |
+| `enableDistanceCache`  | `boolean` | `false` | Cache DOM distance calculations for performance (multi-handler scenarios). |
 | `autoTargetResolution` | `boolean` | `false` | Automatically resolve event targets for nested elements (e.g., SVG icons). |
+| `stopPropagationEvents` | `array` | `null` | Event types YEH should stop after handling. An explicit list takes precedence over the legacy boolean. |
+| `stopPropagation` | `boolean` | `true` | Legacy all-or-nothing fallback. Prefer `stopPropagationEvents` in new code. |
 
 **Example:** `new YEH(events, aliases, { enableStats: true });`
+
+For composable delegated layers, choose propagation deliberately:
+
+```js
+new YEH(events, aliases, {
+  // Stop only click events claimed by this hub. Other handled events continue bubbling.
+  stopPropagationEvents: ['click']
+});
+```
+
+Per-registration `stopPropagation: true | false` takes precedence over this list.
+YEH itself defaults to `stopPropagation: true`; YaiTabs overrides that default
+to `false` so sibling utilities outside a Tabs component still receive events.
+Use `stopPropagationEvents: ['click']` when a hub should stop only the event
+types it deliberately claims.
 
 ---
 
@@ -139,7 +227,7 @@ Pass a third argument to the constructor to enable advanced features:
 
 ```javascript
 new YEH(
-  { '#app': ['click', { type: 'input', debounce: 300 }] }, // Event mapping
+  { body: ['click', { type: 'input', debounce: 300 }] }, // Event mapping
   { click: { save: 'handleSave' } }, // Aliases (optional, event type scoped)
   { enableStats: true } // Config (optional)
 );
@@ -156,7 +244,7 @@ handler.on('user-login', (event) => console.log(event.detail));
 handler.emit('init-complete', { loaded: true }, document);
 
 // Hook system (zero-cost, no DOM listener)
-handler.hook('eventclick', (target) => console.log('clicked', target));
+handler.hook('eventClick', ({target}) => console.log('clicked', target));
 
 // Chain operations
 handler.on('ready', 'init')
@@ -191,13 +279,16 @@ YEH's event delegation enables powerful declarative patterns where HTML configur
 
 [Try it live on JSFiddle](https://jsfiddle.net/hb9t3gam/)
 
+<details>
+<summary>Example Class</summary>
+
 ```javascript
-import { YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.1.2/yeh/yeh.min.js';
+import { YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.5.3/yeh/yeh.js';
 
 class App extends YEH {
   constructor() {
     super(
-      { '#app': ['click'] },
+      { body: ['click'] },
       {},
       { autoTargetResolution: true }
     );
@@ -282,6 +373,7 @@ class App extends YEH {
 // Initialize the app
 new App();
 ```
+</details>
 
 #### Usage Examples
 
@@ -389,13 +481,13 @@ collapseAll() {
   this.button.textContent = 'Expand All';
 }
 
-// Worst case: 2 controller for each togglable; exponentially worsening
+// Worst case: N methods for N toggle types; every new type needs another method.
 ```
 
 **After (Declarative):**
 ```html
 <!-- One button to handle them all -->
-<button data-click="toggleTarget"
+<button data-action="toggleTarget"
         data-target=".item"
         data-target-all
         data-toggle-class="collapsed"
@@ -417,7 +509,8 @@ collapseAll() {
 
 **Opera** | **Chrome** | **Firefox** | **Safari** | **Edge** - Latest versions of DEC 2025
 
-*Works with legacy browsers via Webpack + Babel.*
+*Older browser targets can be transpiled with a bundler such as Webpack + Babel;
+required polyfills depend on the chosen target and are not a tested compatibility promise.*
 
 ---
 
@@ -432,9 +525,9 @@ collapseAll() {
 - Quick prototyping, dev-friendly setup in minutes
 
 ### ❌ Not Needed
-- Static pages with 2-3 buttons
+- Static pages with 2-3 buttons when native handlers are already clearer
 - Simple click handlers only
-- Already using a framework with built-in event delegation
+- Already using a framework event model that covers the same runtime delegation needs
 - Need IE11 support without transpilation
 
 ---
@@ -450,8 +543,8 @@ Stress test with X nesting levels demonstrating efficient event delegation
 **[RadioActive YEH Demo](https://yaijs.github.io/yai/docs/examples/yeh/radioactive/)**
 Delegated event-routing and actionable-target examples
 
-**[php-ymap Demo](https://github.com/yaijs/php-ymap)**
-A interactive IMAP client demo build on YEH, using 4 event listener for the whole demo:
+**[php-ymap Demo](https://php-ymap.vercel.app)**
+A interactive IMAP client demo build on YEH, using 4 event listeners for the whole demo:
   - Many "toggle more" buttons
   - LocalStorage for credentials - add/load/remove
   - Mail fetching

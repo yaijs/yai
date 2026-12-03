@@ -1,0 +1,38 @@
+<div data-yai-tabs
+  data-swipe
+  data-swipe-axis="both"
+  data-nav="left"
+  data-ref-path="examples-sandbox"
+  data-theme="default"
+  data-color-scheme="light"
+  data-color-accent="dark"
+  data-color-variant="dark">
+  <nav data-controller aria-label="Focused examples">
+    <button data-open="overview" data-default>Examples hub</button>
+    <button data-open="hooks" data-url="./content/examples/hooks.html" data-min-loading="250">Hooks</button>
+    <button data-open="about">How it works</button>
+  </nav>
+  <div data-content>
+    <section data-tab="overview">
+      <article>
+        <h2>Copy-paste patterns</h2>
+        <hr>
+        <p>Each entry demonstrates one useful YaiJS capability in a small, runnable form. Open an example, inspect its markup and module, then adapt the pattern directly in your own page.</p>
+      </article>
+    </section>
+    <section data-tab="hooks" data-yai-on-demand="catalogue.hooks" data-spaceless></section>
+    <section data-tab="about">
+      <div class="note">Fetched HTML is markup only: embedded scripts do not run. The catalogue registers <code>catalogue.hooks</code> in its main module; this panel requests that <code>YaiOnDemand</code> callback only after its HTML has loaded and become active, then the callback dynamically imports the example module.</div>
+    </section>
+  </div>
+</div>
+
+<style>
+  [data-ref-path="examples-sandbox"] {
+    min-height: 50vh;
+  }
+
+  [data-ref-path="examples-sandbox"]>nav[data-controller] {
+    padding: 8px;
+  }
+</style>

@@ -92,6 +92,24 @@ describe('YEH (Yai Event Hub)', () => {
 
       expect(yeh.eventHandlerMap.has('input')).toBe(true);
     });
+
+    it('validates and registers expanded {element, events} mappings', () => {
+      const handler = vi.fn();
+      container.innerHTML = '<button class="test-button">Test</button>';
+      const yeh = new YEH({
+        buttonRule: {
+          element: '.test-button',
+          events: [{type: 'click', handler: 'handleClick'}]
+        }
+      }, {}, {
+        enableConfigValidation: true,
+        methods: {handleClick: handler}
+      });
+
+      container.querySelector('.test-button').click();
+      expect(handler).toHaveBeenCalledOnce();
+      yeh.destroy();
+    });
   });
 
   describe('Distance Calculation', () => {
@@ -423,6 +441,29 @@ describe('YEH (Yai Event Hub)', () => {
 
       expect(actionableTarget).toBeNull();
     });
+
+    it('normalizes text-node event targets before resolving an actionable element', () => {
+      const handler = vi.fn();
+      container.innerHTML = '<div class="wrapper"><button data-action="open">Open</button></div>';
+      const button = container.querySelector('button');
+      const textNode = button.firstChild;
+      const yeh = new YEH({
+        '.wrapper': [{type: 'click', handler}]
+      }, {}, {
+        autoTargetResolution: true,
+        actionableAttributes: ['data-action']
+      });
+
+      yeh.handleEvent({
+        type: 'click',
+        target: textNode,
+        cancelable: true,
+        preventDefault: vi.fn(),
+        stopPropagation: vi.fn()
+      });
+
+      expect(handler).toHaveBeenCalledWith(expect.anything(), button, container.querySelector('.wrapper'));
+    });
   });
 
   describe('Throttle & Debounce', () => {
@@ -488,6 +529,22 @@ describe('YEH (Yai Event Hub)', () => {
       vi.advanceTimersByTime(20);
 
       expect(handler).toHaveBeenCalledTimes(2);
+      vi.useRealTimers();
+    });
+
+    it('passes the latest event to a per-element debounced handler', () => {
+      vi.useFakeTimers();
+      const handler = vi.fn();
+      container.innerHTML = '<input class="input">';
+      new YEH({body: [{type: 'input', handler, debounce: 20}]});
+      const input = container.querySelector('.input');
+
+      input.dispatchEvent(new CustomEvent('input', {bubbles: true, detail: 'first'}));
+      input.dispatchEvent(new CustomEvent('input', {bubbles: true, detail: 'latest'}));
+      vi.advanceTimersByTime(20);
+
+      expect(handler).toHaveBeenCalledOnce();
+      expect(handler.mock.calls[0][0].detail).toBe('latest');
       vi.useRealTimers();
     });
 
@@ -575,7 +632,7 @@ describe('YEH (Yai Event Hub)', () => {
 
   describe('Auto preventDefault', () => {
     // Note: Form submit tests are skipped due to happy-dom limitations
-    // Feature verified working in real browser (see yai-input-utils.html)
+    // Feature verified working in the real-browser InputUtils example.
     it.skip('should auto preventDefault for globally configured events', () => {
       return new Promise((resolve) => {
         let handlerCalled = false;
@@ -938,9 +995,10 @@ describe('YEH (Yai Event Hub)', () => {
   });
 
   describe('Handler failure contract', () => {
-    const createEvent = (target) => ({
-      type: 'click',
+    const createEvent = (target, type = 'click') => ({
+      type,
       target,
+      cancelable: true,
       preventDefault: vi.fn(),
       stopPropagation: vi.fn()
     });
@@ -978,6 +1036,76 @@ describe('YEH (Yai Event Hub)', () => {
       expect(() => yeh.handleEvent(afterEvent)).toThrow('after failed');
       expect(handler).toHaveBeenCalledOnce();
       expect(afterEvent.stopPropagation).toHaveBeenCalledOnce();
+    });
+
+    it('allows a registration to override propagation policy', () => {
+      container.innerHTML = '<button class="action">Run</button>';
+      const target = container.querySelector('.action');
+
+      const allowPropagation = new YEH({
+        '.action': [{type: 'click', handler: () => {}, stopPropagation: false}]
+      });
+      const allowedEvent = createEvent(target);
+      allowPropagation.handleEvent(allowedEvent);
+      expect(allowedEvent.stopPropagation).not.toHaveBeenCalled();
+
+      const stopPropagation = new YEH({
+        '.action': [{type: 'click', handler: () => {}, stopPropagation: true}]
+      }, {}, {stopPropagation: false});
+      const stoppedEvent = createEvent(target);
+      stopPropagation.handleEvent(stoppedEvent);
+      expect(stoppedEvent.stopPropagation).toHaveBeenCalledOnce();
+    });
+
+    it('uses stopPropagationEvents as a precise event-type policy', () => {
+      container.innerHTML = '<button class="action">Run</button>';
+      const target = container.querySelector('.action');
+      const yeh = new YEH({
+        '.action': [
+          {type: 'click', handler: () => {}},
+          {type: 'input', handler: () => {}},
+          {type: 'keydown', handler: () => {}, stopPropagation: true}
+        ]
+      }, {}, {
+        stopPropagation: false,
+        stopPropagationEvents: ['click']
+      });
+
+      const clickEvent = createEvent(target, 'click');
+      const inputEvent = createEvent(target, 'input');
+      const keydownEvent = createEvent(target, 'keydown');
+      yeh.handleEvent(clickEvent);
+      yeh.handleEvent(inputEvent);
+      yeh.handleEvent(keydownEvent);
+
+      expect(clickEvent.stopPropagation).toHaveBeenCalledOnce();
+      expect(inputEvent.stopPropagation).not.toHaveBeenCalled();
+      expect(keydownEvent.stopPropagation).toHaveBeenCalledOnce();
+    });
+
+    it('keeps the legacy boolean fallback when no event-type policy is supplied', () => {
+      container.innerHTML = '<button class="action">Run</button>';
+      const target = container.querySelector('.action');
+      const yeh = new YEH({
+        '.action': [{type: 'input', handler: () => {}}]
+      });
+      const event = createEvent(target, 'input');
+
+      yeh.handleEvent(event);
+
+      expect(event.stopPropagation).toHaveBeenCalledOnce();
+    });
+
+    it('passes a handler return value as afterHandleEvent.result', () => {
+      container.innerHTML = '<button class="action">Run</button>';
+      const after = vi.fn();
+      const result = {handled: true};
+      const yeh = new YEH({'.action': [{type: 'click', handler: () => result}]});
+      yeh.hook('afterHandleEvent', after);
+
+      yeh.handleEvent(createEvent(container.querySelector('.action')));
+
+      expect(after).toHaveBeenCalledWith(expect.objectContaining({result}), yeh);
     });
   });
 

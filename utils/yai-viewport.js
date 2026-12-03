@@ -129,7 +129,7 @@ class YaiViewport extends YEH {
     }
 
     handleScroll(event) {
-        this._scrollDirection = window.scrollY >= this._lastScrollEndY ? 'down' : 'up';
+        this._scrollDirection = window.scrollY >= this._lastScrollY ? 'down' : 'up';
         this._updateViewportState();
         this._executeHook('afterScroll', { event, scrollY: window.scrollY });
         // Fallback for scrollend

@@ -223,7 +223,7 @@ import { YaiTabs } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/ya
 import { YaiTabs, YaiTabsSwipe, YaiToggle, YaiViewport } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle.js';
 
 // Full - YaiCore, YaiTabs, YaiTabsSwipe, YaiViewport, YaiAutoSwitch, YaiSearchAndClick, YEH
-import { YaiTabs, YaiTabsSwipe, YaiViewport } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle-full.js';
+import { YaiTabs, YaiTabsSwipe, YaiViewport } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle.js';
 
 // Individual utility imports
 import { YaiToggle } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/utils/yai-toggle.js';

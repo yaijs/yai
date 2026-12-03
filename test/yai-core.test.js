@@ -76,6 +76,33 @@ describe('YaiCore', () => {
     });
   });
 
+  describe('Dynamic content safety', () => {
+    it('rejects protocol-relative URLs while allowing root-relative URLs', () => {
+      const core = new YaiCore();
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      expect(core._validateUrl('/content/panel.html')).toBe(true);
+      expect(core._validateUrl('//example.com/panel.html')).toBe(false);
+
+      warn.mockRestore();
+    });
+
+    it('runs contentLoaded once after a successful dynamic load', async () => {
+      const contentLoaded = vi.fn();
+      const core = new YaiCore({callable: {contentLoaded}});
+      container.innerHTML = '<section id="content"></section>';
+      const target = document.createElement('button');
+      const fetchMock = vi.fn().mockResolvedValue({ok: true, text: async () => '<p>Loaded</p>'});
+      vi.stubGlobal('fetch', fetchMock);
+
+      await core._loadContent('/content/panel.html', '#content', container, false, target);
+
+      expect(fetchMock).toHaveBeenCalledOnce();
+      expect(contentLoaded).toHaveBeenCalledOnce();
+      vi.unstubAllGlobals();
+    });
+  });
+
   describe('Security - Prototype Pollution Protection', () => {
     it('should reject __proto__ in config', () => {
       const maliciousConfig = JSON.parse('{"__proto__": {"polluted": true}}');

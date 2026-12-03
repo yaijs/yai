@@ -94,6 +94,29 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
     tabs.destroy();
   });
 
+  it('restores a hash route through successive URL-loaded tab components', async () => {
+    window.history.replaceState(null, '', '#examples=examples&examples-sandbox=hooks&hooks-hub=markup');
+    document.body.innerHTML = `<main data-yai-tabs data-ref-path="examples"><nav data-controller><button data-open="examples" data-url="/examples.html" data-default>Examples</button></nav><div data-content><section data-tab="examples"></section></div></main>`;
+    vi.stubGlobal('fetch', vi.fn(url => Promise.resolve({
+      ok: true,
+      text: async () => url === '/examples.html'
+        ? `<div data-yai-tabs data-ref-path="examples-sandbox"><nav data-controller><button data-open="overview" data-default>Hub</button><button data-open="hooks" data-url="/hooks.html">Hooks</button></nav><div data-content><section data-tab="overview"></section><section data-tab="hooks"></section></div></div>`
+        : `<div data-yai-tabs data-ref-path="hooks-hub"><nav data-controller><button data-open="result" data-default>Result</button><button data-open="markup">Markup</button></nav><div data-content><section data-tab="result"></section><section data-tab="markup"></section></div></div>`,
+    })));
+    const tabs = new YaiTabs({autoFocus: false});
+
+    try {
+      await new Promise(resolve => setTimeout(resolve, 80));
+
+      expect(document.querySelector('[data-ref-path="examples-sandbox"] [data-open="hooks"]').classList.contains('active')).toBe(true);
+      expect(document.querySelector('[data-ref-path="hooks-hub"] [data-open="markup"]').classList.contains('active')).toBe(true);
+      expect(window.location.hash).toBe('#examples=examples&examples-sandbox=hooks&hooks-hub=markup');
+    } finally {
+      tabs.destroy();
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  });
+
   it('does not block a standalone utility outside the delegated Tabs scope', () => {
     document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button data-tab-action="open" data-open="one" data-default>One</button></nav><div data-content><section data-tab="one"></section></div></div><div data-yai-toggle><button data-click="toggleTarget" data-toggle-target=".details" data-toggle-target-class="!hidden">Toggle</button><div class="details hidden">Details</div></div>`;
     const tabs = new YaiTabs({autoFocus: false});
@@ -189,6 +212,47 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
     tabs.destroy();
   });
 
+  it('routes opted-in event hooks and the tabClicked lifecycle hook', () => {
+    document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button data-open="one" data-default>One</button><button data-open="two">Two</button></nav><div data-content><section data-tab="one"><button id="action" data-click="save">Save</button><input id="input" data-input="filter"></section><section data-tab="two"></section></div></div>`;
+    const tabs = new YaiTabs({
+      autoFocus: false,
+      events: {
+        setListener: {
+          window: [{type: 'hashchange', debounce: 500}],
+          body: ['click', 'keydown', 'input']
+        }
+      }
+    });
+    const clickHook = vi.fn();
+    const inputHook = vi.fn();
+    const tabHook = vi.fn();
+    tabs.hook('eventClick', clickHook);
+    tabs.hook('eventInput', inputHook);
+    tabs.hook('tabClicked', tabHook);
+
+    document.querySelector('#action').click();
+    document.querySelector('#input').dispatchEvent(new Event('input', {bubbles: true}));
+    document.querySelector('[data-open="two"]').click();
+
+    expect(clickHook).toHaveBeenCalledWith(expect.objectContaining({action: 'save'}), tabs);
+    expect(inputHook).toHaveBeenCalledWith(expect.objectContaining({action: 'filter'}), tabs);
+    expect(inputHook.mock.calls[0][0].container).toBe(document.querySelector('[data-yai-tabs]'));
+    expect(tabHook).toHaveBeenCalledWith(expect.objectContaining({target: expect.objectContaining({dataset: expect.objectContaining({open: 'two'})})}), tabs);
+    tabs.destroy();
+  });
+
+  it('warns when an explicit tab action has no matching method', () => {
+    document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button id="invalid" data-tab-action="notAMethod">Invalid</button></nav><div data-content></div></div>`;
+    const tabs = new YaiTabs({autoFocus: false});
+    const target = document.querySelector('#invalid');
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    tabs.handleEventProxy(new MouseEvent('click', {bubbles: true}), target, target.closest('[data-yai-tabs]'));
+
+    expect(warning).toHaveBeenCalledWith('YaiTabs: data-tab-action="notAMethod" has no matching method');
+    tabs.destroy();
+  });
+
   it('leaves data-open metadata for an external data-handler router', () => {
     document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button data-open="one" data-default>One</button></nav><div data-content><section data-tab="one"><button id="remote" data-open="one" data-handler="remoteClick">Load more</button></section></div></div>`;
     const tabs = new YaiTabs({autoFocus: false});
@@ -201,6 +265,54 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
 
     expect(stopPropagation).not.toHaveBeenCalled();
     expect(openTab).not.toHaveBeenCalled();
+    tabs.destroy();
+  });
+
+  it('lets plain content clicks bubble but claims actionable tab clicks', () => {
+    document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button id="tab" data-open="one" data-default>One</button></nav><div data-content><section data-tab="one"><span id="plain">Plain content</span></section></div></div>`;
+    const tabs = new YaiTabs({autoFocus: false});
+    const plain = document.querySelector('#plain');
+    const tab = document.querySelector('[data-open="one"]');
+    const plainEvent = new MouseEvent('click', {bubbles: true});
+    const tabEvent = new MouseEvent('click', {bubbles: true});
+    const plainStop = vi.spyOn(plainEvent, 'stopPropagation');
+    const tabStop = vi.spyOn(tabEvent, 'stopPropagation');
+
+    tabs.handleEventProxy(plainEvent, plain, plain.closest('[data-yai-tabs]'));
+    tabs.handleEventProxy(tabEvent, tab, tab.closest('[data-yai-tabs]'));
+
+    expect(plainStop).not.toHaveBeenCalled();
+    expect(tabStop).toHaveBeenCalledOnce();
+    tabs.destroy();
+  });
+
+  it('lets unrelated and non-tab navigation keys bubble', () => {
+    document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button data-open="one" data-default>One</button></nav><div data-content><section data-tab="one"><input id="field"></section></div></div>`;
+    const tabs = new YaiTabs({autoFocus: false});
+    const field = document.querySelector('#field');
+    const letter = new KeyboardEvent('keydown', {key: 'a', bubbles: true});
+    const arrow = new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true});
+    const letterStop = vi.spyOn(letter, 'stopPropagation');
+    const arrowStop = vi.spyOn(arrow, 'stopPropagation');
+
+    tabs.handleKeydown(letter, field, field.closest('[data-yai-tabs]'));
+    tabs.handleKeydown(arrow, field, field.closest('[data-yai-tabs]'));
+
+    expect(letterStop).not.toHaveBeenCalled();
+    expect(arrowStop).not.toHaveBeenCalled();
+    tabs.destroy();
+  });
+
+  it('includes the pressed key when an eventKeydown hook claims it', () => {
+    document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button data-open="one" data-default>One</button></nav><div data-content><section data-tab="one"><input id="field"></section></div></div>`;
+    const tabs = new YaiTabs({autoFocus: false});
+    const field = document.querySelector('#field');
+    const hook = vi.fn();
+    tabs.hook('eventKeydown', hook);
+
+    tabs.handleKeydown(new KeyboardEvent('keydown', {key: 'x', bubbles: true}), field, field.closest('[data-yai-tabs]'));
+
+    expect(hook).toHaveBeenCalledWith(expect.objectContaining({key: 'x', event: expect.objectContaining({key: 'x'})}), tabs);
     tabs.destroy();
   });
 
@@ -217,6 +329,17 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
 
     expect(switchTab).toHaveBeenCalledWith(document.querySelector('#start-tabs'), -1);
     expect(swipe.swipeState.activePanel).toBeNull();
+  });
+
+  it('resolves Text-node gesture targets through their parent element', () => {
+    document.body.innerHTML = `<div data-yai-tabs data-swipe><nav data-controller><button data-open="one" class="active">One</button></nav><div data-content><section data-tab="one" class="active">Panel text</section></div></div>`;
+    const swipe = new YaiTabsSwipe();
+    const text = document.querySelector('[data-tab]').firstChild;
+
+    expect(text.nodeType).toBe(Node.TEXT_NODE);
+    expect(swipe.getTabsContainer(text)).toBe(document.querySelector('[data-yai-tabs]'));
+    expect(swipe.getTabsPanel(text)).toBe(document.querySelector('[data-tab]'));
+    expect(swipe.shouldIgnoreSwype({target: text})).toBe(false);
   });
 
   it('uses the window recovery watcher when mouseup lands outside body', () => {
@@ -252,7 +375,11 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
 
     target.dispatchEvent(new MouseEvent('mousedown', {bubbles: true, clientX: 10, clientY: 10}));
     target.dispatchEvent(new MouseEvent('mousemove', {bubbles: true, clientX: 50, clientY: 10}));
-    window.dispatchEvent(new Event('blur'));
+    // happy-dom does not assign window as the target of this synthetic blur,
+    // while browsers do. Model the browser event received by the global watcher.
+    const blur = new Event('blur');
+    Object.defineProperty(blur, 'target', {value: window});
+    window.dispatchEvent(blur);
 
     expect(panel.classList.contains('dragging')).toBe(false);
     expect(panel.style.transform).toBe('');

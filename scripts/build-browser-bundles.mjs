@@ -1,14 +1,16 @@
 import {dirname, resolve} from 'node:path';
 import {readFile, rm, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
+import {gzip as gzipCallback, constants as zlibConstants} from 'node:zlib';
+import {promisify} from 'node:util';
 import {build, transformWithEsbuild} from 'vite';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = resolve(root, 'dist/browser');
+const gzip = promisify(gzipCallback);
 const bundles = [
     {entry: 'dist/yai-bundle-core.js', fileName: 'yai-bundle-core.js'},
     {entry: 'dist/yai-bundle.js', fileName: 'yai-bundle.js'},
-    {entry: 'dist/yai-bundle-full.js', fileName: 'yai-bundle-full.js'},
 ];
 
 const buildBundle = ({entry, fileName}) => build({
@@ -37,7 +39,11 @@ const minifyBundle = async ({fileName}) => {
         sourcePath,
         {loader: 'js', format: 'esm', target: 'esnext', minify: true, legalComments: 'none'}
     );
-    await writeFile(resolve(outDir, fileName.replace('.js', '.min.js')), result.code);
+    const minFileName = fileName.replace('.js', '.min.js');
+    await writeFile(resolve(outDir, minFileName), result.code);
+    const compressed = await gzip(result.code, {level: zlibConstants.Z_BEST_COMPRESSION});
+    await writeFile(resolve(outDir, `${minFileName}.gz`), compressed);
+    console.log(`${minFileName}.gz ${(compressed.length / 1024).toFixed(2)} kB`);
 };
 
 const buildStyles = async () => {
@@ -50,6 +56,9 @@ const buildStyles = async () => {
     );
     await writeFile(resolve(outDir, 'yai-tabs.css'), source);
     await writeFile(resolve(outDir, 'yai-tabs.min.css'), result.code);
+    const compressed = await gzip(result.code, {level: zlibConstants.Z_BEST_COMPRESSION});
+    await writeFile(resolve(outDir, 'yai-tabs.min.css.gz'), compressed);
+    console.log(`yai-tabs.min.css.gz ${(compressed.length / 1024).toFixed(2)} kB`);
 };
 
 await rm(outDir, {recursive: true, force: true});

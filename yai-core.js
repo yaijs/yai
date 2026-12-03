@@ -323,8 +323,15 @@ class YaiCore {
                     const [event, target, container] = args;
                     const context = this;
                     const action = target.dataset[eventType] || null;
+                    // A delegated listener commonly lives on body. Components
+                    // should still expose their nearest root as hook scope.
+                    const componentContainer = this.config.rootSelector
+                        ? this.events?.findClosest(target, this.config.rootSelector) || container
+                        : container;
 
-                    this._executeHook(`event${this._capitalize(eventType)}`, { event, target, container, action, context });
+                    this._executeHook(`event${this._capitalize(eventType)}`, {
+                        event, target, container: componentContainer, action, context
+                    });
                 };
             }
         });
@@ -899,9 +906,6 @@ class YaiCore {
             // Execute contentReady hook (perfect timing for animations)
             this._executeHook('contentReady', { html, url, targetSelector, container, append, target, content });
 
-            // Remove loading state (always cleanup, regardless of view status)
-            this._executeHook('contentLoaded', { container: content, isLoading: false, target });
-
             // Execute afterLoad hook
             this._executeHook('afterLoad', { html, url, targetSelector, container, append, target, content });
 
@@ -929,7 +933,7 @@ class YaiCore {
             // Reset content height after dynamic content settles
             this._resetContentHeight(container);
 
-            // Execute error cleanup hooks
+            // Execute terminal cleanup hook exactly once for success, failure, or abort.
             this._executeHook('contentLoaded', { container: content, isLoading: false, target });
 
             // Clean up fetch controller
@@ -1103,7 +1107,12 @@ class YaiCore {
             return false;
         }
 
-        // Allow relative paths and absolute URLs with safe schemes
+        if (url.startsWith('//')) {
+            console.warn(`${this.config.dispatchName}: Protocol-relative URLs are not supported:`, url);
+            return false;
+        }
+
+        // Allow relative paths and absolute URLs with safe schemes.
         if (url.startsWith('/') || url.startsWith('./') || url.startsWith('../') ||
             url.startsWith('#') || url.startsWith('?')) {
             return true;

@@ -9,8 +9,7 @@ This document explains the different bundle files available in `@yaijs/core` and
 | Bundle File | Size | Includes | Use Case |
 |-------------|------|----------|----------|
 | **yai-bundle-core.js** | Minimal | YaiCore + YaiTabs + YEH | Basic tabs functionality |
-| **yai-bundle.js** | Recommended | + YaiTabsSwipe + YaiViewport + YaiToggle | Most projects (common UI interactions) |
-| **yai-bundle-full.js** | Complete | + YaiAutoSwitch + YaiSearchAndClick + YaiOnDemand | Testing, demos, and every helper |
+| **yai-bundle.js** | Recommended | + YaiTabsSwipe + YaiViewport + YaiToggle + YaiUtil + YaiOnDemand | Most projects and reusable browser capabilities |
 
 ---
 
@@ -47,6 +46,8 @@ import { YaiTabs, YEH } from '@yaijs/core/bundle-core';
 - `YaiTabsSwipe` - Touch/swipe navigation with gesture support
 - `YaiViewport` - Viewport visibility tracking
 - `YaiToggle` - Declarative toggles and accordion behavior
+- `YaiUtil` - Small DOM helpers shared by declarative utilities
+- `YaiOnDemand` - Explicit activation-time callbacks for Tabs and Toggle content
 
 **When to use:**
 - **Recommended for most projects**
@@ -56,39 +57,14 @@ import { YaiTabs, YEH } from '@yaijs/core/bundle-core';
 
 **CDN Import:**
 ```javascript
-import { YaiTabs, YaiTabsSwipe, YaiToggle, YaiViewport, YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle.js';
+import { YaiOnDemand, YaiTabs, YaiTabsSwipe, YaiToggle, YaiViewport, YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle.js';
 ```
 
 **NPM Import:**
 ```javascript
-import { YaiTabs, YaiTabsSwipe, YaiToggle, YaiViewport, YEH } from '@yaijs/core';
+import { YaiOnDemand, YaiTabs, YaiTabsSwipe, YaiToggle, YaiViewport, YEH } from '@yaijs/core';
 // or
 import { YaiTabs, YaiTabsSwipe, YaiToggle, YaiViewport } from '@yaijs/core/bundle';
-```
-
----
-
-### yai-bundle-full.js (Complete)
-
-**Components:**
-- Everything from `yai-bundle.js`
-- `YaiAutoSwitch` - Automated tab cycling for demos
-- `YaiSearchAndClick` - Automated testing utility
-
-**When to use:**
-- Building interactive demos or presentations
-- Need automated tab switching for showcases
-- Creating automated test scenarios
-- Development/testing environments
-
-**CDN Import:**
-```javascript
-import { YaiTabs, YaiTabsSwipe, YaiViewport, YaiAutoSwitch } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle-full.js';
-```
-
-**NPM Import:**
-```javascript
-import { YaiTabs, YaiTabsSwipe, YaiViewport, YaiAutoSwitch } from '@yaijs/core/bundle-full';
 ```
 
 ---
@@ -143,7 +119,7 @@ The package provides clean export paths:
     ".": "./dist/yai-bundle.js",
     "./bundle": "./dist/yai-bundle.js",
     "./bundle-core": "./dist/yai-bundle-core.js",
-    "./bundle-full": "./dist/yai-bundle-full.js",
+    "./bundle-full": "./dist/yai-bundle.js",
     "./yeh": "./yeh/yeh.js"
   }
 }
@@ -162,12 +138,10 @@ The package provides clean export paths:
 - ✅ Building modern web applications (recommended)
 - ✅ Need mobile/touch support
 - ✅ Want viewport-based features
-- ✅ Need declarative toggles or accordions
+- ✅ Need declarative toggles, accordions, or activation-time callbacks
 
-**Choose `yai-bundle-full.js` if:**
-- ✅ Building demos or presentations
-- ✅ Need automated testing utilities
-- ❌ Don't care about extra ~10KB for automation tools
+`yai-bundle-full.js` and `@yaijs/core/bundle-full` remain compatibility aliases for
+the recommended bundle. New code should use `yai-bundle.js` or `@yaijs/core/bundle`.
 
 ---
 

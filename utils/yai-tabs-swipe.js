@@ -152,24 +152,26 @@ class YaiTabsSwipe {
 
     /**
      * Get the closest tabs container element
-     * @param {HTMLElement} target - Starting element
+     * @param {EventTarget|null} target - Starting event target
      * @returns {HTMLElement|null} The [data-yai-tabs] container or null
      * @private
      */
     getTabsContainer(target) {
-        const container = target.closest('[data-yai-tabs][data-swipe]');
+        const element = this._getElementTarget(target);
+        const container = element?.closest('[data-yai-tabs][data-swipe]');
         // Check if container has active tab instead of relying on container class
         return container && container.querySelector('[data-open].active') ? container : null;
     }
 
     /**
      * Get the active tab panel or closest tab panel
-     * @param {HTMLElement} target - Starting element
+     * @param {EventTarget|null} target - Starting event target
      * @returns {HTMLElement|null} The active [data-tab] panel or null
      * @private
      */
     getTabsPanel(target) {
-        const container = target.closest('[data-yai-tabs][data-swipe]');
+        const element = this._getElementTarget(target);
+        const container = element?.closest('[data-yai-tabs][data-swipe]');
         if (!container) return null;
 
         // Check if this container has active navigation (buttons with active class)
@@ -188,7 +190,8 @@ class YaiTabsSwipe {
      * @private
      */
     shouldIgnoreSwype(event) {
-        const target = event.target;
+        const target = this._getElementTarget(event.target);
+        if (!target) return true;
 
         if (target.matches('[data-open]')) return true;
 
@@ -206,6 +209,11 @@ class YaiTabsSwipe {
         }
 
         return false;
+    }
+
+    /** Normalize event targets such as Text nodes to their owning element. */
+    _getElementTarget(target) {
+        return typeof target?.closest === 'function' ? target : target?.parentElement || null;
     }
 
     /**
@@ -368,7 +376,6 @@ class YaiTabsSwipe {
                             this._pendingTimeout = setTimeout(() => {
                                 // Validate element still exists and is valid
                                 if (targetTab && document.contains(targetTab)) {
-                                    console.log('[YaiTabsSwipe] Delay complete, switching tab');
                                     targetTab.click();
                                     this.clearSelection();
                                 }

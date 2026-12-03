@@ -1336,7 +1336,7 @@
       <div data-yai-tabs data-theme="default" data-nav="top" data-behavior="blur" data-history-mode="replace" data-ref-path="main-tabs">
         <!-- Tab controller -->
         <nav data-controller data-align="left">
-          <button data-open="1">Overview</button>
+          <button data-open="1" data-default>Overview</button>
           <button data-open="2">Performance</button>
           <button data-open="3">Accessibility & Nesting</button>
         </nav>
@@ -1360,6 +1360,8 @@
                 <nav data-controller>
                   <button data-open="markup" data-default>Basic Markup</button>
                   <button data-open="result" data-url="../fixtures/basic-yai-tabs.html" data-delay="500" data-post-delay="500" data-append="true">Result</button>
+                  <button data-open="unusual-markup">Unusual Markup</button>
+                  <button data-open="unusual-result" data-url="../fixtures/basic-yai-tabs-nested.html" data-delay="500" data-post-delay="500" data-append="true">Unusual Result</button>
                 </nav>
                 <div data-content>
                   <div data-tab="markup" data-spaceless>
@@ -1378,7 +1380,87 @@
                   </div>
                   <div data-tab="result">
                     <div>
-                      <p>Loads via AJAX: <a href="../fixtures/basic-yai-tabs.html" target="_blank">../fixtures/basic-yai-tabs.html</a>.</p>
+                      <p>Loaded via AJAX: <a href="../fixtures/basic-yai-tabs.html" target="_blank">../fixtures/basic-yai-tabs.html</a>.</p>
+                    </div>
+                  </div>
+                  <div data-tab="unusual-markup" data-spaceless>
+<pre class="hljs">
+<span class="hljs-comment">&lt;!--
+  Root component
+  - Level 1
+--&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-yai-tabs</span> <span class="hljs-attr">data-color-scheme</span>=<span class="hljs-string">&quot;dark&quot;</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">nav</span> <span class="hljs-attr">data-controller</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">data-open</span>=<span class="hljs-string">&quot;1&quot;</span> <span class="hljs-attr">data-default</span>&gt;</span>Tab A.1<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">data-open</span>=<span class="hljs-string">&quot;2&quot;</span>&gt;</span>Nested tabs 1<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">nav</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-content</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-tab</span>=<span class="hljs-string">&quot;1&quot;</span>&gt;</span>Content A.1<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-tab</span>=<span class="hljs-string">&quot;2&quot;</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Nested tabs 1<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+
+      <span class="hljs-comment">&lt;!--
+        Nested component
+        - Level 2
+      --&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-yai-tabs</span> <span class="hljs-attr">data-color-scheme</span>=<span class="hljs-string">&quot;light&quot;</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">nav</span> <span class="hljs-attr">data-controller</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">data-open</span>=<span class="hljs-string">&quot;1&quot;</span>&gt;</span>Nested tabs 2<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">data-open</span>=<span class="hljs-string">&quot;2&quot;</span> <span class="hljs-attr">data-default</span>&gt;</span>Tab B.2<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">nav</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-content</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-tab</span>=<span class="hljs-string">&quot;1&quot;</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Nested tabs 2<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+
+            <span class="hljs-comment">&lt;!--
+              Nested component
+              - Level 3
+            --&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-yai-tabs</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">nav</span> <span class="hljs-attr">data-controller</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">data-open</span>=<span class="hljs-string">&quot;1&quot;</span> <span class="hljs-attr">data-default</span>&gt;</span>Tab C.3<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">data-open</span>=<span class="hljs-string">&quot;2&quot;</span>&gt;</span>Nested tabs 3<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">data-open</span>=<span class="hljs-string">&quot;3&quot;</span>&gt;</span>About<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+              <span class="hljs-tag">&lt;/<span class="hljs-name">nav</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-content</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-tab</span>=<span class="hljs-string">&quot;1&quot;</span>&gt;</span>Content C.3<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-tab</span>=<span class="hljs-string">&quot;2&quot;</span>&gt;</span>
+                  <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Nested tabs 3<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+
+                  <span class="hljs-comment">&lt;!--
+                    Nested component
+                    - Level 4
+                  --&gt;</span>
+                  <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-yai-tabs</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">nav</span> <span class="hljs-attr">data-controller</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">data-open</span>=<span class="hljs-string">&quot;1&quot;</span> <span class="hljs-attr">data-default</span>&gt;</span>Tab D.4<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">data-open</span>=<span class="hljs-string">&quot;2&quot;</span>&gt;</span>Nested tabs 4<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+                    <span class="hljs-tag">&lt;/<span class="hljs-name">nav</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-content</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-tab</span>=<span class="hljs-string">&quot;1&quot;</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Content D.4<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-tab</span>=<span class="hljs-string">&quot;2&quot;</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Nested tabs 4<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+
+                        * Copy the whole example and paste here
+                      <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+                    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+                  <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-tab</span>=<span class="hljs-string">&quot;3&quot;</span>&gt;</span>Nested tab components<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+              <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+          <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-tab</span>=<span class="hljs-string">&quot;2&quot;</span>&gt;</span>Content B.2<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+</pre>
+                  </div>
+                  <div data-tab="unusual-result">
+                    <div>
+                      <p>Loaded via AJAX: <a href="../fixtures/basic-yai-tabs-nested.html" target="_blank">../fixtures/basic-yai-tabs-nested.html</a>.</p>
                     </div>
                   </div>
                 </div>
@@ -3139,7 +3221,7 @@
     YaiTabs,
     YaiTabsSwipe,
     YaiViewport,
-  } from '../../../../dist/yai-bundle-full.js';
+  } from '../../../../dist/yai-bundle.js';
 
   import YaiTabsAnalyzer   from '../../../../utils/debug/yai-tabs-analyzer.js';
   import YaiAutoSwitch     from '../../../../utils/yai-auto-switch.js';
@@ -3950,8 +4032,6 @@
     }
 
     remoteClick(target, event, container) {
-
-
       try {
         // Find the appropriate tab container
         const tabContainer = target.closest('[data-yai-tabs]');

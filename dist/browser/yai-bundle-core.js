@@ -21,6 +21,7 @@ const _YEH = class _YEH {
       enableConfigValidation: false,
       enableHandlerValidation: false,
       stopPropagation: true,
+      stopPropagationEvents: null,
       enableDistanceCache: false,
       autoPreventDefault: [],
       callable: {},
@@ -69,6 +70,7 @@ const _YEH = class _YEH {
     this.abortController = this.config.abortController ? new AbortController() : null;
     this.autoTargetResolution = this.config.autoTargetResolution;
     this.targetResolutionEvents = this.config.targetResolutionEvents || ["click", "touchstart", "touchend", "mousedown", "mouseup"];
+    this.stopPropagationEvents = Array.isArray(this.config.stopPropagationEvents) ? new Set(this.config.stopPropagationEvents) : null;
     this.distanceCache = /* @__PURE__ */ new WeakMap();
     this.enableDistanceCache = this.config.enableDistanceCache;
     this.actionableConfig = {
@@ -87,11 +89,13 @@ const _YEH = class _YEH {
   handleEvent(event) {
     const handlers = this.eventHandlerMap.get(event.type);
     if (!handlers || handlers.length === 0) return;
+    const eventTarget = this._normalizeEventTarget(event.target || event.currentTarget);
+    if (!eventTarget) return;
     this.checkUserInteraction(event);
     let closestHandler = null;
     let closestDistance = Infinity;
     for (const handlerInfo of handlers) {
-      const distance = this.calculateDistanceWithCache(event.target, handlerInfo.element);
+      const distance = this.calculateDistanceWithCache(eventTarget, handlerInfo.element);
       if (distance !== Infinity && distance < closestDistance) {
         closestDistance = distance;
         closestHandler = handlerInfo;
@@ -100,41 +104,36 @@ const _YEH = class _YEH {
     if (closestHandler) {
       const handler = this.resolveHandler(closestHandler.handler, event.type);
       if (handler) {
-        let resolvedTarget = event.target;
+        let resolvedTarget = eventTarget;
         if (this.autoTargetResolution && this.targetResolutionEvents.includes(event.type)) {
-          const actionableTarget = this.findActionableTarget(event.target, closestHandler.element);
+          const actionableTarget = this.findActionableTarget(eventTarget, closestHandler.element);
           if (actionableTarget) {
             resolvedTarget = actionableTarget;
           } else if (this.actionableConfig.enabled) {
             return;
           }
         }
-        const actualClosestElement = this.findClosest(event.target, closestHandler.selector);
+        const actualClosestElement = this.findClosest(eventTarget, closestHandler.selector);
         let result2;
+        const eventConfig = closestHandler.config;
+        const hookPayload = {
+          event,
+          target: resolvedTarget,
+          element: actualClosestElement,
+          eventType: event.type,
+          handler: closestHandler.handler
+        };
         try {
-          this._executeHook("beforeHandleEvent", {
-            event,
-            target: resolvedTarget,
-            element: actualClosestElement,
-            eventType: event.type,
-            handler: closestHandler.handler
-          });
+          this._executeHook("beforeHandleEvent", hookPayload);
           result2 = handler.call(this, event, resolvedTarget, actualClosestElement);
-          this._executeHook("afterHandleEvent", {
-            event,
-            target: resolvedTarget,
-            element: actualClosestElement,
-            eventType: event.type,
-            handler: closestHandler.handler,
-            result: result2
-          });
+          this._executeHook("afterHandleEvent", { ...hookPayload, result: result2 });
         } finally {
-          const eventConfig = closestHandler.config;
           const shouldPreventDefault = typeof eventConfig === "object" && eventConfig.preventDefault !== void 0 ? eventConfig.preventDefault : this.config.autoPreventDefault.includes(event.type);
-          if (shouldPreventDefault) {
+          const shouldStopPropagation = typeof eventConfig === "object" && eventConfig.stopPropagation !== void 0 ? eventConfig.stopPropagation : this.stopPropagationEvents ? this.stopPropagationEvents.has(event.type) : this.config.stopPropagation !== false;
+          if (shouldPreventDefault && event.cancelable) {
             event.preventDefault();
           }
-          if (this.config.stopPropagation !== false) {
+          if (shouldStopPropagation) {
             event.stopPropagation();
           }
         }
@@ -288,7 +287,18 @@ const _YEH = class _YEH {
       throw new Error(`YEH: Selector must be a non-empty string, got: ${typeof selector}`);
     }
     if (!Array.isArray(config)) {
-      throw new Error(`YEH: Config for selector "${selector}" must be an array, got: ${typeof config}`);
+      if (!config || typeof config !== "object" || !Array.isArray(config.events)) {
+        throw new Error(`YEH: Config for selector "${selector}" must be an event array or {element, events} mapping`);
+      }
+      const element = config.element;
+      const validElement = typeof element === "string" && element.trim() || element && typeof element.addEventListener === "function";
+      if (!validElement) {
+        throw new Error(`YEH: Expanded mapping "${selector}" must provide a non-empty selector or Element in "element"`);
+      }
+      config.events.forEach((eventConfig, index) => {
+        this.validateEventConfig(typeof element === "string" ? element : selector, eventConfig, index);
+      });
+      return;
     }
     if (config.length === 0) {
       throw new Error(`YEH: Config for selector "${selector}" cannot be empty`);
@@ -430,11 +440,11 @@ const _YEH = class _YEH {
             handleEvent: (event) => {
               if (!__privateMethod(this, _YEH_instances, claimNativeEvent_fn).call(this, event)) return;
               let elementId = null;
-              const target = event.target;
+              const target = this._normalizeEventTarget(event.target);
               if (target && target.dataset) {
                 elementId = target.dataset.yehDid || target.id || target.getAttribute("name");
               }
-              if (!elementId && target && typeof target === "object") {
+              if (!elementId && target && (typeof target === "object" || typeof target === "function")) {
                 elementId = this.elementIds.get(target);
                 if (!elementId) {
                   elementId = `element-${++this.nextElementId}`;
@@ -443,12 +453,19 @@ const _YEH = class _YEH {
               }
               const debounceKey = `${registration.id}-${elementId || "target"}-debounce`;
               registration.timerKeys.add(debounceKey);
-              this.debounce(
-                () => this.handleEvent(event),
-                eventConfig.debounce,
-                debounceKey,
-                options
-              ).call(this);
+              const canCacheByTarget = target && (typeof target === "object" || typeof target === "function");
+              let debounced = canCacheByTarget ? registration.debounceHandlers.get(target) : registration.fallbackDebounceHandler;
+              if (!debounced) {
+                debounced = this.debounce(
+                  (latestEvent) => this.handleEvent(latestEvent),
+                  eventConfig.debounce,
+                  debounceKey,
+                  options
+                );
+                if (canCacheByTarget) registration.debounceHandlers.set(target, debounced);
+                else registration.fallbackDebounceHandler = debounced;
+              }
+              debounced(event);
             }
           };
         } else {
@@ -474,8 +491,10 @@ const _YEH = class _YEH {
    * Uses configurable actionable patterns for maximum flexibility
    */
   findActionableTarget(target, boundary) {
-    if (!this.actionableConfig.enabled) return target;
-    let current = target;
+    const normalizedTarget = this._normalizeEventTarget(target);
+    if (!normalizedTarget) return null;
+    if (!this.actionableConfig.enabled) return normalizedTarget;
+    let current = normalizedTarget;
     while (current && current !== boundary && current !== document) {
       for (const attr of this.actionableConfig.attributes) {
         if (current.hasAttribute(attr)) {
@@ -519,10 +538,12 @@ const _YEH = class _YEH {
   findClosest(element, selector) {
     if (selector === "document") return document;
     if (selector === "window") return window;
-    if (element.closest) {
-      return element.closest(selector);
+    const normalizedElement = this._normalizeEventTarget(element);
+    if (!normalizedElement) return null;
+    if (normalizedElement.closest) {
+      return normalizedElement.closest(selector);
     }
-    let current = element;
+    let current = normalizedElement;
     const isIdSelector = selector.startsWith("#");
     const isClassSelector = selector.startsWith(".");
     const cleanSelector = selector.slice(1);
@@ -537,6 +558,17 @@ const _YEH = class _YEH {
       current = current.parentElement;
     }
     return null;
+  }
+  /**
+   * Convert non-Element event targets (notably Text nodes) to their owning
+   * element without changing document/window targets used by global listeners.
+   * @private
+   */
+  _normalizeEventTarget(target) {
+    if (!target || target === document || target === window || typeof target.closest === "function") {
+      return target || null;
+    }
+    return target.parentElement || null;
   }
   /**
    * Resolve method name using event-type specific aliases
@@ -679,7 +711,9 @@ const _YEH = class _YEH {
       handlerMethodName,
       handler: null,
       options: null,
-      timerKeys: /* @__PURE__ */ new Set()
+      timerKeys: /* @__PURE__ */ new Set(),
+      debounceHandlers: /* @__PURE__ */ new WeakMap(),
+      fallbackDebounceHandler: null
     };
     const options = this.getEventOptions(eventConfig);
     const handler = this.createWrappedHandler(eventConfig, registration, eventType);
@@ -1391,10 +1425,18 @@ class YaiCore {
           options.methods[eventType] = {};
         }
         options.methods[eventType][methodName] = (...args) => {
+          var _a;
           const [event, target, container] = args;
           const context = this;
           const action = target.dataset[eventType] || null;
-          this._executeHook(`event${this._capitalize(eventType)}`, { event, target, container, action, context });
+          const componentContainer = this.config.rootSelector ? ((_a = this.events) == null ? void 0 : _a.findClosest(target, this.config.rootSelector)) || container : container;
+          this._executeHook(`event${this._capitalize(eventType)}`, {
+            event,
+            target,
+            container: componentContainer,
+            action,
+            context
+          });
         };
       }
     });
@@ -1821,7 +1863,6 @@ class YaiCore {
       }
       this._postProcessContent(content);
       this._executeHook("contentReady", { html, url, targetSelector, container, append, target, content });
-      this._executeHook("contentLoaded", { container: content, isLoading: false, target });
       this._executeHook("afterLoad", { html, url, targetSelector, container, append, target, content });
       this.yaiEmit("contentLoaded", { url, targetSelector, container, append });
     } catch (error) {
@@ -1983,6 +2024,10 @@ class YaiCore {
     url = url.trim();
     if (this._isDangerousUrl(url)) {
       console.warn(`${this.config.dispatchName}: Blocked potentially dangerous URL scheme:`, url);
+      return false;
+    }
+    if (url.startsWith("//")) {
+      console.warn(`${this.config.dispatchName}: Protocol-relative URLs are not supported:`, url);
       return false;
     }
     if (url.startsWith("/") || url.startsWith("./") || url.startsWith("../") || url.startsWith("#") || url.startsWith("?")) {
@@ -2377,8 +2422,9 @@ class YaiTabs extends YaiCore {
         }, 250);
       }
     }).hook("tabSwitching", ({ action }) => {
+      var _a, _b;
       if (action === "switching") {
-        document.activeElement.blur();
+        (_b = (_a = document.activeElement) == null ? void 0 : _a.blur) == null ? void 0 : _b.call(_a);
       }
     }).hook("contentReady", ({ event, content, target, url, container }) => {
       if (target) {
@@ -2614,6 +2660,8 @@ class YaiTabs extends YaiCore {
         index: rootContainers.length + index,
         // Continue index from root containers
         nestingLevel: this._calculateNestingLevel(container),
+        defaultButton: this.find(":scope > [data-controller] [data-default]", container),
+        isVisible: this.isContainerVisible(container),
         isRoot: false
       };
     });
@@ -2684,30 +2732,38 @@ class YaiTabs extends YaiCore {
    * Universal event proxy - properly routes events to handlers or hooks
    */
   handleEventProxy(event, target, container) {
-    var _a;
-    if (["keydown", "hashchange"].includes(event.type)) return;
-    const tabContainer = (_a = target == null ? void 0 : target.closest) == null ? void 0 : _a.call(target, this.config.rootSelector);
+    if (event.type !== "click") return;
+    const tabContainer = this.events.findClosest(target, this.config.rootSelector);
     if (!tabContainer) return;
     const hasExternalAction = !target.dataset.tabAction && Boolean(target.dataset.handler || target.dataset.action);
     if (hasExternalAction) return;
-    event.stopPropagation();
     const customEvent = this._isCustomEvent(target);
-    if (customEvent) {
-      const tabAction = target.dataset.tabAction || (target.hasAttribute("data-open") ? "open" : null);
-      if (tabAction && typeof this[tabAction] === "function") {
-        this._executeHook("tabClicked", { target, event, container: tabContainer });
-        return this[tabAction](target, event, tabContainer);
+    if (!customEvent) return;
+    event.stopPropagation();
+    const tabAction = target.dataset.tabAction || (target.hasAttribute("data-open") ? "open" : null);
+    if (tabAction) {
+      const method = this[tabAction];
+      if (typeof method !== "function") {
+        console.warn(`YaiTabs: data-tab-action="${tabAction}" has no matching method`);
+        return;
       }
-      const action = target.dataset[event.type];
-      if (action) {
-        this._executeHook(`event${this._capitalize(event.type)}`, {
-          event,
-          target,
-          container,
-          action,
-          context: this
-        });
-      }
+      this._executeHook("tabClicked", {
+        event,
+        target,
+        container: tabContainer,
+        context: this
+      });
+      return method.call(this, target, event, tabContainer);
+    }
+    const action = target.dataset[event.type];
+    if (action) {
+      this._executeHook(`event${this._capitalize(event.type)}`, {
+        event,
+        target,
+        container: tabContainer,
+        action,
+        context: this
+      });
     }
   }
   /**
@@ -2772,18 +2828,19 @@ class YaiTabs extends YaiCore {
    * handlers are fun, but they have their limitations, for example here.
    */
   handleKeydown(event, target, container) {
-    var _a, _b;
-    container = (_a = target == null ? void 0 : target.closest) == null ? void 0 : _a.call(target, this.config.rootSelector);
+    var _a;
+    container = this.events.findClosest(target, this.config.rootSelector);
     if (!container) return;
-    event.stopPropagation();
     if (!["Escape", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) {
-      if ((_b = this.config.callable) == null ? void 0 : _b.eventKeydown) {
+      if ((_a = this.config.callable) == null ? void 0 : _a.eventKeydown) {
+        event.stopPropagation();
         const action = target.dataset[event.type] || null;
-        this._executeHook("eventKeydown", { event, target, container, action, context: this });
+        this._executeHook("eventKeydown", { event, target, container, action, key: event.key, context: this });
       }
       return;
     }
     if (event.key === "Escape") {
+      event.stopPropagation();
       event.preventDefault();
       const parentTabContainer = container.closest("[data-tab]");
       if (parentTabContainer) {
@@ -2800,6 +2857,7 @@ class YaiTabs extends YaiCore {
       return;
     }
     if (!target.dataset.open) return;
+    event.stopPropagation();
     event.preventDefault();
     const buttons = Array.from(this.findAll(":scope > [data-controller] [data-open]", container));
     const currentIndex = buttons.indexOf(target);
@@ -2873,6 +2931,7 @@ class YaiTabs extends YaiCore {
     if (!this._hasAccessibilityEnabled(container)) return;
     const hiddenElements = this.findAll('[aria-hidden="true"]', container);
     hiddenElements.forEach((hidden) => {
+      var _a, _b;
       if (hidden.contains(document.activeElement)) {
         const visibleTabButton = this.find(
           ":scope > [data-controller] [data-open]:not([aria-hidden])",
@@ -2881,7 +2940,7 @@ class YaiTabs extends YaiCore {
         if (visibleTabButton) {
           this.yaiFocus(visibleTabButton);
         } else {
-          document.activeElement.blur();
+          (_b = (_a = document.activeElement) == null ? void 0 : _a.blur) == null ? void 0 : _b.call(_a);
         }
       }
     });
@@ -3283,10 +3342,16 @@ class YaiTabs extends YaiCore {
   /**
    * Process hash before initialization to override data-default attributes
    */
-  processHashBeforeInit() {
+  processHashBeforeInit(rootElement = document) {
     const hashParams = this.parseHash();
+    const findRouteContainer = (refPath) => {
+      var _a, _b;
+      const selector = `${this.config.rootSelector}[data-ref-path="${refPath}"]`;
+      if ((_a = rootElement == null ? void 0 : rootElement.matches) == null ? void 0 : _a.call(rootElement, selector)) return rootElement;
+      return ((_b = rootElement == null ? void 0 : rootElement.querySelector) == null ? void 0 : _b.call(rootElement, selector)) || null;
+    };
     Object.keys(hashParams).forEach((refPath) => {
-      const container = this.$(`${this.config.rootSelector}[data-ref-path="${refPath}"]`);
+      const container = findRouteContainer(refPath);
       if (container) {
         const defaultElements = container.querySelectorAll("[data-default]");
         defaultElements.forEach((element) => {
@@ -3295,7 +3360,7 @@ class YaiTabs extends YaiCore {
       }
     });
     for (const [refPath, tabId] of Object.entries(hashParams)) {
-      const container = this.$(`${this.config.rootSelector}[data-ref-path="${refPath}"]`);
+      const container = findRouteContainer(refPath);
       if (!container) continue;
       const hashTarget = this.find(`button[${this.tabOpenAttribute}="${tabId}"]`, container);
       if (hashTarget) {
@@ -3517,10 +3582,11 @@ class YaiTabs extends YaiCore {
     if (this.config.lazyNestedComponents) {
       this._activateLazyComponents(content);
     }
-    this.initializeAllContainers(content);
     if (this.config.autoDisambiguate) {
       this._autoDisambiguateIds(content);
     }
+    this.processHashBeforeInit(content);
+    this.initializeAllContainers(content);
   }
   /**
    * Override YaiCore post-processing to initialize nested tab components
@@ -3536,13 +3602,14 @@ class YaiTabs extends YaiCore {
    */
   _activateDefaultTabs(container) {
     const defaultButtons = container.querySelectorAll(`
-            [data-content] button[data-default]:not(.active),
-            [data-content] button[data-inview-default]:not(.active)
+            ${this.config.rootSelector} > [data-controller] [data-default]:not(.active),
+            ${this.config.rootSelector} > [data-controller] [data-inview-default]:not(.active)
         `);
     setTimeout(() => {
       defaultButtons.forEach((button) => {
         if (!button.classList.contains("active") && this.isElementVisible(button)) {
-          this.simulateClick(button);
+          const tabContainer = button.closest(this.config.rootSelector);
+          if (tabContainer) this.openTab(button, null, tabContainer, true);
         }
       });
     }, 20);

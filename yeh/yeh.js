@@ -2,8 +2,9 @@
 
 /**
  * YEH (Yai Event Hub) - Lightweight DOM event router with closest-match resolution.
- * Each DOM event is delivered to one closest registered handler. By default it then stops
- * propagation; use `stopPropagation: false` when surrounding DOM listeners must observe it.
+ * Each DOM event is delivered to one closest registered handler. Configure
+ * `stopPropagationEvents` to stop only selected event types, or use the legacy
+ * `stopPropagation` boolean when an instance needs all-or-nothing behavior.
  */
 class YEH {
     constructor(eventMapping = {}, aliases = {}, config = {}) {
@@ -19,6 +20,7 @@ class YEH {
             enableConfigValidation: false,
             enableHandlerValidation: false,
             stopPropagation: true,
+            stopPropagationEvents: null,
             enableDistanceCache: false,
             autoPreventDefault: [],
             callable: {},
@@ -56,6 +58,11 @@ class YEH {
         this.abortController = this.config.abortController ? new AbortController() : null;
         this.autoTargetResolution = this.config.autoTargetResolution;
         this.targetResolutionEvents = this.config.targetResolutionEvents || ['click', 'touchstart', 'touchend', 'mousedown', 'mouseup'];
+        // An explicit list is a precise propagation policy. `null` retains the
+        // historical boolean behavior for existing YEH configurations.
+        this.stopPropagationEvents = Array.isArray(this.config.stopPropagationEvents)
+            ? new Set(this.config.stopPropagationEvents)
+            : null;
 
         // DOM Distance Cache for performance optimization
         this.distanceCache = new WeakMap();
@@ -81,6 +88,11 @@ class YEH {
         const handlers = this.eventHandlerMap.get(event.type);
         if (!handlers || handlers.length === 0) return;
 
+        // Browser events can originate from Text nodes. Public handlers receive
+        // the actionable owning element, while document/window targets stay intact.
+        const eventTarget = this._normalizeEventTarget(event.target || event.currentTarget);
+        if (!eventTarget) return;
+
         this.checkUserInteraction(event);
 
         // Find the closest handler by checking which element is closest to event.target
@@ -88,7 +100,7 @@ class YEH {
         let closestDistance = Infinity;
 
         for (const handlerInfo of handlers) {
-            const distance = this.calculateDistanceWithCache(event.target, handlerInfo.element);
+            const distance = this.calculateDistanceWithCache(eventTarget, handlerInfo.element);
 
             if (distance !== Infinity && distance < closestDistance) {
                 closestDistance = distance;
@@ -100,9 +112,9 @@ class YEH {
             const handler = this.resolveHandler(closestHandler.handler, event.type);
             if (handler) {
                 // Use smart target resolution for problematic events if enabled
-                let resolvedTarget = event.target;
+                let resolvedTarget = eventTarget;
                 if (this.autoTargetResolution && this.targetResolutionEvents.includes(event.type)) {
-                    const actionableTarget = this.findActionableTarget(event.target, closestHandler.element);
+                    const actionableTarget = this.findActionableTarget(eventTarget, closestHandler.element);
 
                     if (actionableTarget) {
                         resolvedTarget = actionableTarget;
@@ -111,45 +123,45 @@ class YEH {
                     }
                 }
                 // Find the actual closest matching element for this event target
-                const actualClosestElement = this.findClosest(event.target, closestHandler.selector);
+                const actualClosestElement = this.findClosest(eventTarget, closestHandler.selector);
 
                 let result;
+                const eventConfig = closestHandler.config;
+                const hookPayload = {
+                    event,
+                    target: resolvedTarget,
+                    element: actualClosestElement,
+                    eventType: event.type,
+                    handler: closestHandler.handler
+                };
 
                 try {
                     // Before hooks may reject the operation by throwing.
-                    this._executeHook('beforeHandleEvent', {
-                        event,
-                        target: resolvedTarget,
-                        element: actualClosestElement,
-                        eventType: event.type,
-                        handler: closestHandler.handler
-                    });
+                    this._executeHook('beforeHandleEvent', hookPayload);
 
                     // Call the actual handler. Exceptions deliberately propagate to callers.
                     result = handler.call(this, event, resolvedTarget, actualClosestElement);
 
                     // After hooks observe successful handlers only; a failed handler has no result.
-                    this._executeHook('afterHandleEvent', {
-                        event,
-                        target: resolvedTarget,
-                        element: actualClosestElement,
-                        eventType: event.type,
-                        handler: closestHandler.handler,
-                        result
-                    });
+                    this._executeHook('afterHandleEvent', {...hookPayload, result});
+
                 } finally {
                     // These event-level guarantees must not depend on user handler success.
                     // The finally block preserves, rather than swallows, any original exception.
-                    const eventConfig = closestHandler.config;
                     const shouldPreventDefault = typeof eventConfig === 'object' && eventConfig.preventDefault !== undefined
                         ? eventConfig.preventDefault
                         : this.config.autoPreventDefault.includes(event.type);
+                    const shouldStopPropagation = typeof eventConfig === 'object' && eventConfig.stopPropagation !== undefined
+                        ? eventConfig.stopPropagation
+                        : this.stopPropagationEvents
+                            ? this.stopPropagationEvents.has(event.type)
+                            : this.config.stopPropagation !== false;
 
-                    if (shouldPreventDefault) {
+                    if (shouldPreventDefault && event.cancelable) {
                         event.preventDefault();
                     }
 
-                    if (this.config.stopPropagation !== false) {
+                    if (shouldStopPropagation) {
                         event.stopPropagation();
                     }
                 }
@@ -334,7 +346,19 @@ class YEH {
         }
 
         if (!Array.isArray(config)) {
-            throw new Error(`YEH: Config for selector "${selector}" must be an array, got: ${typeof config}`);
+            if (!config || typeof config !== 'object' || !Array.isArray(config.events)) {
+                throw new Error(`YEH: Config for selector "${selector}" must be an event array or {element, events} mapping`);
+            }
+            const element = config.element;
+            const validElement = (typeof element === 'string' && element.trim()) ||
+                (element && typeof element.addEventListener === 'function');
+            if (!validElement) {
+                throw new Error(`YEH: Expanded mapping "${selector}" must provide a non-empty selector or Element in "element"`);
+            }
+            config.events.forEach((eventConfig, index) => {
+                this.validateEventConfig(typeof element === 'string' ? element : selector, eventConfig, index);
+            });
+            return;
         }
 
         if (config.length === 0) {
@@ -493,22 +517,22 @@ class YEH {
                     perElement: eventConfig.perElement !== false  // Default true for element isolation
                 };
 
-                // Per-element debounce: create dynamic key based on target
+                // Per-element debounce: keep one debounced wrapper per target.
                 if (options.perElement) {
                     handler = {
                         handleEvent: (event) => {
                             if (!this.#claimNativeEvent(event)) return;
-                            // Generate unique key per element using WeakMap-style approach
+                            // Generate a stable key for each target without retaining it strongly.
                             let elementId = null;
-                            const target = event.target;
+                            const target = this._normalizeEventTarget(event.target);
 
                             // Check if target is a DOM element with dataset property
                             if (target && target.dataset) {
                                 elementId = target.dataset.yehDid || target.id || target.getAttribute('name');
                             }
 
-                            // Fallback: use element itself as weak reference via Map
-                            if (!elementId && target && typeof target === 'object') {
+                            // Fallback: assign a stable identifier through a WeakMap.
+                            if (!elementId && target && (typeof target === 'object' || typeof target === 'function')) {
                                 elementId = this.elementIds.get(target);
                                 if (!elementId) {
                                     elementId = `element-${++this.nextElementId}`;
@@ -518,12 +542,21 @@ class YEH {
                             const debounceKey = `${registration.id}-${elementId || 'target'}-debounce`;
                             registration.timerKeys.add(debounceKey);
 
-                            this.debounce(
-                                () => this.handleEvent(event),
-                                eventConfig.debounce,
-                                debounceKey,
-                                options
-                            ).call(this);
+                            const canCacheByTarget = target && (typeof target === 'object' || typeof target === 'function');
+                            let debounced = canCacheByTarget
+                                ? registration.debounceHandlers.get(target)
+                                : registration.fallbackDebounceHandler;
+                            if (!debounced) {
+                                debounced = this.debounce(
+                                    (latestEvent) => this.handleEvent(latestEvent),
+                                    eventConfig.debounce,
+                                    debounceKey,
+                                    options
+                                );
+                                if (canCacheByTarget) registration.debounceHandlers.set(target, debounced);
+                                else registration.fallbackDebounceHandler = debounced;
+                            }
+                            debounced(event);
                         }
                     };
                 } else {
@@ -562,9 +595,11 @@ class YEH {
      * Uses configurable actionable patterns for maximum flexibility
      */
     findActionableTarget(target, boundary) { // Return if resolution is disabled
-        if (!this.actionableConfig.enabled) return target;
+        const normalizedTarget = this._normalizeEventTarget(target);
+        if (!normalizedTarget) return null;
+        if (!this.actionableConfig.enabled) return normalizedTarget;
 
-        let current = target;
+        let current = normalizedTarget;
 
         // Walk up the DOM tree until we hit the boundary element
         while (current && current !== boundary && current !== document) {
@@ -625,13 +660,16 @@ class YEH {
         if (selector === 'document') return document;
         if (selector === 'window') return window;
 
+        const normalizedElement = this._normalizeEventTarget(element);
+        if (!normalizedElement) return null;
+
         // Use native closest() if available (modern browsers)
-        if (element.closest) {
-            return element.closest(selector);
+        if (normalizedElement.closest) {
+            return normalizedElement.closest(selector);
         }
 
         // Fallback for older browsers (IE11, old Chrome/Firefox)
-        let current = element;
+        let current = normalizedElement;
 
         // Simple selector parsing for basic cases
         const isIdSelector = selector.startsWith('#');
@@ -651,6 +689,18 @@ class YEH {
         }
 
         return null;
+    }
+
+    /**
+     * Convert non-Element event targets (notably Text nodes) to their owning
+     * element without changing document/window targets used by global listeners.
+     * @private
+     */
+    _normalizeEventTarget(target) {
+        if (!target || target === document || target === window || typeof target.closest === 'function') {
+            return target || null;
+        }
+        return target.parentElement || null;
     }
 
     /**
@@ -844,7 +894,9 @@ class YEH {
             handlerMethodName,
             handler: null,
             options: null,
-            timerKeys: new Set()
+            timerKeys: new Set(),
+            debounceHandlers: new WeakMap(),
+            fallbackDebounceHandler: null
         };
         const options = this.getEventOptions(eventConfig);
         const handler = this.createWrappedHandler(eventConfig, registration, eventType);

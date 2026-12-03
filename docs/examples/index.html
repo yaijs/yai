@@ -24,9 +24,8 @@
   .eyebrow { margin-bottom: .6rem; color: var(--accent); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
   .eyebrow a { color: inherit; text-decoration: none; }
   .lede { max-width: 65ch; font-size: 1.2rem; }
-  /* Scoped palette: adjust this catalogue without changing any other Tabs instance. */
-  [data-content] hr { opacity: .2; }
-  [data-yai-tabs]  {
+  /* The catalogue is one explicit theme. Nested examples keep their own theme. */
+  main[data-yai-tabs][data-theme="catalogue"] {
     --yai-tabs-content-min-height: 74px;
     --yai-tabs-content-padding: 28px;
     --yai-tabs-content-inactive-background: #1a2840b0;
@@ -54,11 +53,7 @@
     background: var(--yai-tabs-color-background);
     box-shadow: var(--yai-tabs-shadow-medium);
   }
-  [data-ref-path="examples-tabs-nested"][data-yai-tabs] {
-    --yai-tabs-content-padding: 54px 38px;
-    --yai-tabs-content-min-height: 98px;
-  }
-  [data-yai-tabs] [data-controller] {
+  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] {
     --yai-tabs-color-accent: #1e293b;
     --yai-loader-color: var(--yai-tabs-color-accent);
     gap: .75rem;
@@ -66,17 +61,20 @@
     border-bottom: 1px solid var(--yai-tabs-color-surface-alt);
     background: var(--yai-tabs-nav-background);
   }
-  [data-yai-tabs] [data-controller] button { border: 0; border-radius: .5rem; padding: .6rem .85rem; color: var(--yai-tabs-color-text-muted); background: transparent; font: inherit; cursor: pointer; }
-  [data-yai-tabs] [data-controller] button:hover { --yai-tabs-color-text-muted: var(--yai-tabs-color-accent); }
-  [data-yai-tabs] [data-controller] button:hover,
-  [data-yai-tabs] [data-controller] button.active { color: var(--yai-tabs-color-accent-contrast); background: var(--yai-tabs-nav-button-active-background); }
-  [data-yai-tabs] a { color: var(--yai-tabs-color-accent); }
-  [data-content] [data-tab] .grid:not(:last-child), [data-content] [data-tab] .note:not(:last-child) { margin: var(--yai-tabs-content-elements-margin); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
-  .card { display: flex; flex-direction: column; gap: .75rem; min-height: 11rem; padding: 1.1rem; border: 1px solid var(--yai-tabs-color-surface-alt); border-radius: .75rem; background: var(--yai-tabs-color-surface-alt); }
-  .card h3 { margin: 0; } .card p { margin: 0; color: var(--yai-tabs-color-text-muted); line-height: 1.5; } .card a { margin-top: auto; font-weight: 700; }
-  .tag { align-self: flex-start; padding: 0 .65rem; border-radius: 8px; color: var(--yai-tabs-color-primary-contrast); background: var(--yai-tabs-color-primary); font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; display: inline-flex; align-items: center; min-height: 24px; }
-  .note { padding: 1rem; border-left: 3px solid var(--yai-tabs-color-accent); background: var(--yai-tabs-color-surface); }
+  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] button { border: 0; border-radius: .5rem; padding: .6rem .85rem; color: var(--yai-tabs-color-text-muted); background: transparent; font: inherit; cursor: pointer; }
+  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] button:hover { --yai-tabs-color-text-muted: var(--yai-tabs-color-accent); }
+  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] button:hover,
+  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] button.active { color: var(--yai-tabs-color-accent-contrast); background: var(--yai-tabs-nav-button-active-background); }
+  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > [data-content-fragment] { padding: var(--yai-tabs-content-padding); }
+  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > [data-content-fragment] hr { opacity: .2; }
+  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > [data-content-fragment] a { color: var(--yai-tabs-color-success); }
+  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > [data-content-fragment] > :last-child { margin-bottom: 0; }
+  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > [data-content-fragment] > .note:not(:last-child) { margin: var(--yai-tabs-content-elements-margin); }
+  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 18.75rem)); justify-content: center; gap: 1rem; padding: 1.25rem var(--yai-tabs-content-padding); border-block: 1px solid var(--yai-tabs-color-surface-alt); background: var(--yai-tabs-nav-background); }
+  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > .grid > .card { display: flex; flex-direction: column; gap: .75rem; min-height: 11rem; padding: 1.1rem; border: 1px solid var(--yai-tabs-color-surface-alt); border-radius: .75rem; background: var(--yai-tabs-color-surface-alt); }
+  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > .grid > .card h3 { margin: 0; } main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > .grid > .card p { margin: 0; color: var(--yai-tabs-color-text-muted); line-height: 1.5; } main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > .grid > .card a { margin-top: auto; font-weight: 700; }
+  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > .grid > .card .tag { align-self: flex-start; padding: 0 .65rem; border-radius: 8px; color: var(--yai-tabs-color-primary-contrast); background: var(--yai-tabs-color-primary); font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; display: inline-flex; align-items: center; min-height: 23px; }
+  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > [data-content-fragment] > .note { margin: 0; padding: 1rem; border-left: 3px solid var(--yai-tabs-color-accent); background: var(--yai-tabs-color-surface); }
   footer { margin-top: 1.5rem; color: var(--muted); font-size: .9rem; text-align: center; }
 </style>
 </head>
@@ -87,30 +85,44 @@
     <p class="lede">The catalogue is a small YaiTabs application itself: it dynamically loads focused examples for YaiTabs, YEH, YaiWorker, and utilities.</p>
   </header>
 
-  <main data-yai-tabs data-theme="default" data-color-scheme="dark" data-color-accent="dark" data-behavior="zoom" data-swipe data-ref-path="examples">
+  <main data-yai-tabs data-closable="false" data-theme="catalogue" data-color-scheme="dark" data-color-accent="dark" data-behavior="zoom" data-swipe data-ref-path="examples">
     <nav data-controller aria-label="Example categories">
       <button data-open="overview" data-url="./content/overview.html" data-default data-min-loading="100">Overview</button>
       <button data-open="tabs" data-url="./content/yai-tabs.html" data-min-loading="350">YaiTabs</button>
       <button data-open="yeh" data-url="./content/yeh.html" data-min-loading="350">YEH</button>
       <button data-open="utilities" data-url="./content/utilities.html" data-min-loading="350">Utilities</button>
       <button data-open="worker" data-url="./content/worker.html" data-min-loading="350">YaiWorker</button>
+      <button data-open="examples" data-url="./content/examples.html" data-min-loading="250">Examples</button>
     </nav>
     <div data-content>
-      <section data-tab="overview"></section>
-      <section data-tab="tabs"></section>
-      <section data-tab="yeh"></section>
-      <section data-tab="utilities"></section>
-      <section data-tab="worker"></section>
+      <section data-tab="overview" data-spaceless></section>
+      <section data-tab="tabs" data-spaceless></section>
+      <section data-tab="yeh" data-spaceless></section>
+      <section data-tab="utilities" data-spaceless></section>
+      <section data-tab="worker" data-spaceless></section>
+      <section data-tab="examples" data-spaceless></section>
     </div>
   </main>
 
   <footer><nav><a href="https://github.com/yaijs/yai">YAIJS on Github</a></nav></footer>
 
   <script type="module">
-    import { YaiTabs } from '../../dist/yai-bundle.js';
+    import { YaiOnDemand, YaiTabs } from '../../dist/yai-bundle.js';
+
+    YaiOnDemand.register('catalogue.hooks', async context => {
+      const {mountHooksExample} = await import('./modules/hooks-example.js');
+      mountHooksExample(context);
+    });
 
     const tabs = new YaiTabs({
       events: {
+        setListener: {
+          window: [{type: 'hashchange', debounce: 500}],
+          body: [
+            'click', 'keydown', 'submit',
+            { type: 'input', debounce: 300, perElement: true },
+          ],
+        },
         enableSwipe: {
           config: {
             boundaryBehavior: {

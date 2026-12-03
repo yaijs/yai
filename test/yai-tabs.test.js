@@ -287,6 +287,51 @@ describe('YaiTabs - Hash Routing', () => {
     expect(button.dataset.open).toBe('1aroot');
     expect(button.getAttribute('data-original-id')).toBe('1');
   });
+
+  it('applies saved routes at every available depth before URL-loaded components initialize', () => {
+    window.location.hash = '#examples=examples&examples-sandbox=hooks&hooks-hub=markup';
+    const loadedPanel = createMockContainer(`
+      <section>
+        <div data-yai-tabs data-ref-path="examples-sandbox">
+          <nav data-controller>
+            <button data-open="overview" data-default>Examples hub</button>
+            <button data-open="hooks">Hooks</button>
+          </nav>
+          <div data-content>
+            <section data-tab="overview"></section>
+            <section data-tab="hooks">
+              <div data-yai-tabs data-ref-path="hooks-hub">
+                <nav data-controller>
+                  <button data-open="result" data-default>Result</button>
+                  <button data-open="markup">Markup</button>
+                </nav>
+                <div data-content>
+                  <section data-tab="result"></section>
+                  <section data-tab="markup"></section>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    `).firstElementChild;
+    const context = {
+      config: {rootSelector: '[data-yai-tabs]'},
+      tabOpenAttribute: 'data-open',
+      routeMap: new Map(),
+      parseHash: () => ({examples: 'examples', 'examples-sandbox': 'hooks', 'hooks-hub': 'markup'}),
+      find: (selector, scope) => scope.querySelector(selector),
+    };
+
+    YaiTabs.prototype.processHashBeforeInit.call(context, loadedPanel);
+
+    expect(loadedPanel.querySelector('[data-open="overview"]').hasAttribute('data-default')).toBe(false);
+    expect(loadedPanel.querySelector('[data-open="hooks"]').hasAttribute('data-default')).toBe(true);
+    expect(loadedPanel.querySelector('[data-ref-path="hooks-hub"] [data-open="result"]').hasAttribute('data-default')).toBe(false);
+    expect(loadedPanel.querySelector('[data-ref-path="hooks-hub"] [data-open="markup"]').hasAttribute('data-default')).toBe(true);
+    expect(context.routeMap.get('examples-sandbox')).toBe('hooks');
+    expect(context.routeMap.get('hooks-hub')).toBe('markup');
+  });
 });
 
 describe('YaiTabs - ARIA Accessibility', () => {

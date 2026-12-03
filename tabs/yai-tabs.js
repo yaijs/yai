@@ -203,7 +203,7 @@ class YaiTabs extends YaiCore {
         })
         .hook('tabSwitching', ({ action }) => {
             if (action === 'switching') {
-                document.activeElement.blur();
+                document.activeElement?.blur?.();
             }
         })
         .hook('contentReady', ({ event, content, target, url, container }) => {
@@ -513,6 +513,8 @@ class YaiTabs extends YaiCore {
                 containerId,
                 index: rootContainers.length + index, // Continue index from root containers
                 nestingLevel: this._calculateNestingLevel(container),
+                defaultButton: this.find(':scope > [data-controller] [data-default]', container),
+                isVisible: this.isContainerVisible(container),
                 isRoot: false
             };
         });
@@ -614,11 +616,14 @@ class YaiTabs extends YaiCore {
      * Universal event proxy - properly routes events to handlers or hooks
      */
     handleEventProxy(event, target, container) {
-        if (['keydown', 'hashchange'].includes(event.type)) return;
+        // This proxy owns declarative click actions only. Other configured
+        // event types receive generated event{Type} handlers in YaiCore
+        // (keydown is routed to the dedicated keyboard navigation handler).
+        if (event.type !== 'click') return;
 
         // Body delegation deliberately reports body as YEH's matched element.
         // Resolve the component from the actionable target instead. (data-yai-tabs)
-        const tabContainer = target?.closest?.(this.config.rootSelector);
+        const tabContainer = this.events.findClosest(target, this.config.rootSelector);
         if (!tabContainer) return;
 
         // A consumer-level action may use data-open as metadata for a remote
@@ -628,34 +633,39 @@ class YaiTabs extends YaiCore {
             && Boolean(target.dataset.handler || target.dataset.action);
         if (hasExternalAction) return;
 
-        // Tabs owns its subtree. Do not let a document-level utility process
-        // the same action after a utility sharing this Tabs hub has handled it.
+        const customEvent = this._isCustomEvent(target);
+        if (!customEvent) return;
+
+        // Tabs is about to claim this actionable event. Stop propagation so no
+        // document-level router handles the same tab action after this proxy.
         event.stopPropagation();
 
-        const customEvent = this._isCustomEvent(target);
-        if (customEvent) {
-            // 1. Handle tab actions first (open/close) - Core functionality
-            // data-open is the normal Tabs contract. data-tab-action remains an
-            // optional explicit override for existing and enhanced markup.
-            const tabAction = target.dataset.tabAction
-                || (target.hasAttribute('data-open') ? 'open' : null);
+        // 1. Handle tab actions first (open/close) - Core functionality
+        // data-open is the normal Tabs contract. data-tab-action remains an
+        // optional explicit override for existing and enhanced markup.
+        const tabAction = target.dataset.tabAction
+            || (target.hasAttribute('data-open') ? 'open' : null);
 
-            if (tabAction && typeof this[tabAction] === 'function') {
-                this._executeHook('tabClicked', { target, event, container: tabContainer });
-                return this[tabAction](target, event, tabContainer);
+        if (tabAction) {
+            const method = this[tabAction];
+            if (typeof method !== 'function') {
+                console.warn(`YaiTabs: data-tab-action="${tabAction}" has no matching method`);
+                return;
             }
+            this._executeHook('tabClicked', {
+                event, target, container: tabContainer, context: this
+            });
+            return method.call(this, target, event, tabContainer);
+        }
 
-            // 2. Check for event-specific attribute (data-click, data-submit, etc.)
-            const action = target.dataset[event.type];
-            if (action) {
-                this._executeHook(`event${this._capitalize(event.type)}`, {
-                    event, target, container, action, context: this
-                });
-            }
+        // 2. Check for event-specific attribute (data-click, data-submit, etc.)
+        const action = target.dataset[event.type];
+        if (action) {
+            this._executeHook(`event${this._capitalize(event.type)}`, {
+                event, target, container: tabContainer, action, context: this
+            });
         }
     }
-
-
 
     /**
      * Handle hash change events
@@ -740,22 +750,24 @@ class YaiTabs extends YaiCore {
      */
     handleKeydown(event, target, container) {
         // See handleEventProxy(): native keyboard listeners are delegated from body.
-        container = target?.closest?.(this.config.rootSelector);
+        container = this.events.findClosest(target, this.config.rootSelector);
         if (!container) return;
-        event.stopPropagation();
 
         // Only handle specific keys
         if (!['Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
-            // Keys not used by YoiTabs, share it
+            // Keys not used by YaiTabs continue bubbling unless an explicit
+            // keydown hook has claimed them.
             if (this.config.callable?.eventKeydown) {
+                event.stopPropagation();
                 const action = target.dataset[event.type] || null;
-                this._executeHook('eventKeydown', { event, target, container, action, context: this });
+                this._executeHook('eventKeydown', { event, target, container, action, key: event.key, context: this });
             }
             return;
         }
 
         // Handle ESC key to go up component levels
         if (event.key === 'Escape') {
+            event.stopPropagation();
             event.preventDefault();
 
             // Find parent tab container
@@ -780,6 +792,7 @@ class YaiTabs extends YaiCore {
         // Only handle arrow keys on tab buttons
         if (!target.dataset.open) return;
 
+        event.stopPropagation();
         event.preventDefault();
 
         const buttons = Array.from(this.findAll(':scope > [data-controller] [data-open]', container));
@@ -875,7 +888,7 @@ class YaiTabs extends YaiCore {
                 if (visibleTabButton) {
                     this.yaiFocus(visibleTabButton);
                 } else {
-                    document.activeElement.blur();
+                    document.activeElement?.blur?.();
                 }
             }
         });
@@ -1405,12 +1418,19 @@ class YaiTabs extends YaiCore {
     /**
      * Process hash before initialization to override data-default attributes
      */
-    processHashBeforeInit() {
+    processHashBeforeInit(rootElement = document) {
         const hashParams = this.parseHash();
+        const findRouteContainer = refPath => {
+            const selector = `${this.config.rootSelector}[data-ref-path="${refPath}"]`;
+            if (rootElement?.matches?.(selector)) return rootElement;
+            return rootElement?.querySelector?.(selector) || null;
+        };
 
-        // Remove data-default attributes only from containers that participate in hash routing
+        // The initial document is available during construction, but URL-loaded
+        // nested components arrive later. Scope the lookup so their saved route
+        // can replace data-default before their own initialization runs.
         Object.keys(hashParams).forEach(refPath => {
-            const container = this.$(`${this.config.rootSelector}[data-ref-path="${refPath}"]`);
+            const container = findRouteContainer(refPath);
             if (container) {
                 const defaultElements = container.querySelectorAll('[data-default]');
                 defaultElements.forEach(element => {
@@ -1420,7 +1440,7 @@ class YaiTabs extends YaiCore {
         });
 
         for (const [refPath, tabId] of Object.entries(hashParams)) {
-            const container = this.$(`${this.config.rootSelector}[data-ref-path="${refPath}"]`);
+            const container = findRouteContainer(refPath);
             if (!container) continue;
 
             // Set hash target as new default (data-default attributes already cleared above)
@@ -1717,13 +1737,15 @@ class YaiTabs extends YaiCore {
             this._activateLazyComponents(content);
         }
 
-        // Initialize while content is still hidden
-        this.initializeAllContainers(content);
-
-        // Auto-disambiguate first (before initialization)
+        // Keep dynamically injected components in the same order as initial
+        // startup: disambiguate, apply a saved hash route, then initialize.
         if (this.config.autoDisambiguate) {
             this._autoDisambiguateIds(content);
         }
+        this.processHashBeforeInit(content);
+
+        // Initialize while content is still hidden.
+        this.initializeAllContainers(content);
     }
 
     /**
@@ -1745,14 +1767,18 @@ class YaiTabs extends YaiCore {
     _activateDefaultTabs(container) {
         // Find all data-default buttons within the provided scope that aren't active yet
         const defaultButtons = container.querySelectorAll(`
-            [data-content] button[data-default]:not(.active),
-            [data-content] button[data-inview-default]:not(.active)
+            ${this.config.rootSelector} > [data-controller] [data-default]:not(.active),
+            ${this.config.rootSelector} > [data-controller] [data-inview-default]:not(.active)
         `);
         // Small delay to ensure DOM is settled after initialization
         setTimeout(() => {
             defaultButtons.forEach(button => {
                 if (!button.classList.contains('active') && this.isElementVisible(button)) {
-                    this.simulateClick(button);
+                    // This is deferred initialization for injected markup, not a
+                    // user interaction. Calling openTab directly preserves hash
+                    // entries for deeper components whose markup has not arrived.
+                    const tabContainer = button.closest(this.config.rootSelector);
+                    if (tabContainer) this.openTab(button, null, tabContainer, true);
                 }
             });
         }, 20);
