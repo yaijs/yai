@@ -39,10 +39,12 @@ four-level markup fragment loaded after initialization; every level is handled
 by the same configured delegation scopes.
 
 <details>
-<summary>Verify it yourself (Chrome/Edge/Brave DevTools)</summary>
 
-In Chrome, Edge, or Brave DevTools console
-(`getEventListeners` is a DevTools utility, not a standard browser API):
+<summary>Verify it yourself (Chrome, Edge, or Brave DevTools)</summary>
+
+### Event listener counter
+
+`getEventListeners` is a DevTools utility, not a standard browser API — it works only in Chromium-based consoles. Run this to count listeners on every element, grouped by event type:
 
 ```js
 // Count listeners on every element, grouped by event type.
@@ -70,6 +72,7 @@ rows.sort((a, b) => b.count - a.count).forEach(({ name, count, entries }) => {
 });
 console.log(`Total: ${total} across ${rows.length} elements`);
 ```
+
 </details>
 
 ---
@@ -280,9 +283,13 @@ YEH's event delegation enables powerful declarative patterns where HTML configur
 [Try it live on JSFiddle](https://jsfiddle.net/hb9t3gam/)
 
 <details>
-<summary>Example Class</summary>
+
+<summary>Full implementation (copy-paste ready)</summary>
+
+### The `App` class
 
 ```javascript
+
 import { YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.5.3/yeh/yeh.js';
 
 class App extends YEH {
@@ -372,8 +379,11 @@ class App extends YEH {
 
 // Initialize the app
 new App();
+
 ```
+
 </details>
+
 
 #### Usage Examples
 
