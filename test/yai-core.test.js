@@ -579,27 +579,35 @@ describe('YaiCore', () => {
     });
 
     it('should emit processing events', () => {
-      const core = new YaiCore();
+      const core = new YaiCore({lifecycle: {domEvents: true}});
       core.createEventHandler({}, {});
 
       let startEmitted = false;
       let endEmitted = false;
 
-      document.addEventListener(`${core.config.dispatchName}.processingStart`, () => {
+      const onStart = () => {
         startEmitted = true;
-      });
+      };
 
-      document.addEventListener(`${core.config.dispatchName}.processingEnd`, () => {
+      const onEnd = () => {
         endEmitted = true;
-      });
+      };
+      document.addEventListener(`${core.config.dispatchName}.processingStart`, onStart);
+      document.addEventListener(`${core.config.dispatchName}.processingEnd`, onEnd);
 
       const mockContainer = document.createElement('div');
+      document.body.append(mockContainer);
 
       core._setProcessingState(mockContainer, true);
-      setTimeout(() => expect(startEmitted).toBe(true), 50);
+      expect(startEmitted).toBe(true);
 
       core._setProcessingState(mockContainer, false);
-      setTimeout(() => expect(endEmitted).toBe(true), 50);
+      expect(endEmitted).toBe(true);
+
+      document.removeEventListener(`${core.config.dispatchName}.processingStart`, onStart);
+      document.removeEventListener(`${core.config.dispatchName}.processingEnd`, onEnd);
+      mockContainer.remove();
+      core.destroy();
     });
   });
 
