@@ -4,7 +4,7 @@ All notable changes to YaiJS are documented here. This file follows the
 spirit of [Keep a Changelog](https://keepachangelog.com/) and uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.6.0] - 2026-12-05
 
 ### Added
 
@@ -106,5 +106,6 @@ See [GitHub Releases](https://github.com/yaijs/yai/releases) and
 [RELEASE_NOTES.md](./RELEASE_NOTES.md) for the release history before this
 changelog was introduced.
 
-[Unreleased]: https://github.com/yaijs/yai/compare/v1.5.3...HEAD
+[Unreleased]: https://github.com/yaijs/yai/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/yaijs/yai/releases/tag/v1.6.0
 [1.5.3]: https://github.com/yaijs/yai/releases/tag/v1.5.3

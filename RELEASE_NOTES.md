@@ -1,3 +1,63 @@
+# YaiJS v1.6.0 Release Notes
+
+## Page-wide event orchestration
+
+YaiTabs now treats native listeners as a page-level contract: configured event
+types live on `body` and `window`, while every static, nested, or AJAX-injected
+component resolves its scope at interaction time. Listener count therefore
+depends on configured event types and scopes, never on component count or
+nesting depth.
+
+`events.enableSwipe` configures swipe listeners and recovery handling from the
+Tabs instance. `events.sharedActions` lets page controllers reuse the same hub
+for their own `data-action` and `data-handler` controls.
+
+## Dynamic content and navigation
+
+- URL-backed Tabs support crawler-friendly `<a data-open>` controllers and use
+  `href` as the fallback remote URL when `data-url` is absent.
+- The examples catalogue accepts `?yaiq=` links and normalizes them into its
+  nested hash route before initialization.
+- Opt-in `data-abort-loading` adds a delegated cancel control for an active
+  remote request and restores the preceding panel when cancelled.
+- Lifecycle delivery is unified through `dispatchLifecycle()`: hooks receive
+  canonical payloads, with optional matching namespaced CustomEvents.
+
+## Resilience and composition
+
+- Swipe cleanup safely handles text-node targets and releases outside a
+  component or browser window; axis detection uses `data-nav` before lazy ARIA
+  metadata exists.
+- Sliding/swipe content owns its clipping boundary; root Tabs no longer impose
+  redundant overflow clipping.
+- Standalone YaiToggle works inside YaiTabs without sharing an event hub. When
+  shared and standalone routes coexist, one native event toggles once.
+- YaiViewport clears its pending scroll-end fallback timer on destruction.
+- YEH hardens text-node routing, per-element debounce, duplicate registration,
+  selective propagation, and protocol-relative URL handling.
+
+## Browser bundles and examples
+
+- Standard browser bundles expose YaiOnDemand, YaiTabs, YaiTabsSwipe,
+  YaiToggle, YaiUtil, YaiViewport, and YEH, with minified and gzip artifacts.
+- The examples catalogue, overview, benchmark, deep-tree profiler, and
+  multi-handler demo document the page-level delegation contract and current
+  stress-test setup.
+
+## Verification
+
+- 237 automated tests passed; 5 browser-environment tests remain skipped.
+- Normal and coverage test runs completed without uncaught errors.
+- Browser bundles and `npm pack --dry-run` completed successfully.
+
+## Upgrade
+
+```bash
+npm install @yaijs/core@1.6.0
+```
+
+---
+
 # YaiJS v1.5.3 Release Notes
 
 ## Nested URL routing that restores completely
