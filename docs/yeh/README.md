@@ -122,7 +122,7 @@ Using the CDN Demo below obviously requires a internet connection, but the demo 
   </div>
 
   <script type="module">
-    import { YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.5.3/yeh/yeh.js';
+    import { YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.6.0/yeh/yeh.js';
 
     class MyHandler extends YEH {
       constructor() {
@@ -161,7 +161,7 @@ Using the CDN Demo below obviously requires a internet connection, but the demo 
 
 ```html
 <script type="module"> // Standalone version
-  import { YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.5.3/yeh/yeh.js';
+  import { YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.6.0/yeh/yeh.js';
   new YEH({ body: ['click'] });
 </script>
 ```
@@ -290,7 +290,7 @@ YEH's event delegation enables powerful declarative patterns where HTML configur
 
 ```javascript
 
-import { YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.5.3/yeh/yeh.js';
+import { YEH } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.6.0/yeh/yeh.js';
 
 class App extends YEH {
   constructor() {

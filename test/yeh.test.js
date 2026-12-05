@@ -320,6 +320,16 @@ describe('YEH (Yai Event Hub)', () => {
       expect(count).toBe(3); // No callbacks called
     });
 
+    it('normalizes a configured single hook before unhooking it', () => {
+      const callback = vi.fn();
+      const yeh = new YEH({}, {}, {callable: {'test-hook': callback}});
+
+      yeh.unhook('test-hook', callback);
+      yeh._executeHook('test-hook');
+
+      expect(callback).not.toHaveBeenCalled();
+    });
+
     it('should clear all hooks for a specific event', () => {
       const yeh = new YEH();
       let called = false;

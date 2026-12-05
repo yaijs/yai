@@ -41,7 +41,7 @@ class YaiAutoSwitch {
     constructor(config = {}) {
         this.config = {
             target: '#tabs-component',              // Container selector
-            triggerSelector: 'nav[data-controller] button[data-action]', // Direct children only
+            triggerSelector: 'nav[data-controller] button[data-open]', // Tab openers in the current component
             initialTimeout: 750,                    // Delay before demo starts
             timeout: 1000,                          // Delay between triggers
             clickConfig: { bubbles: true, cancelable: true },

@@ -18,6 +18,28 @@ afterEach(() => {
 });
 
 describe('YaiToggle utilities', () => {
+    it('works inside YaiTabs without sharing an event hub', () => {
+        document.body.innerHTML = `
+            <div data-yai-tabs>
+                <nav data-controller><button data-open="one" data-default>One</button></nav>
+                <div data-content><section data-tab="one">
+                    <button id="toggle" data-click="toggleTarget" data-toggle-target="#details" data-toggle-target-attr="!hidden">Toggle</button>
+                    <div id="details" hidden>Details</div>
+                </section></div>
+            </div>
+        `;
+        const tabs = new YaiTabs({autoFocus: false});
+        const toggle = make();
+        const eventClick = vi.fn();
+        tabs.hook('eventClick', eventClick);
+
+        click(document.querySelector('#toggle'));
+
+        expect(document.querySelector('#details').hidden).toBe(false);
+        expect(eventClick).toHaveBeenCalledWith(expect.objectContaining({action: 'toggleTarget'}), tabs);
+        tabs.destroy();
+    });
+
     it('applies the shared token grammar to classes, attributes, and content', () => {
         const element = document.createElement('div');
         element.className = 'primary';

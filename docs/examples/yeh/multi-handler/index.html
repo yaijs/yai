@@ -10,6 +10,7 @@
 body { max-width: 70rem; margin: 0 auto; padding: 2rem 1rem; color: #e5edf7; background: #0f172a; }
 h1, h2 { line-height: 1.15; }
 h1 { margin: 0 0 .35rem; }
+h1 a { color: currentColor; text-decoration: none; }
 .lede, .muted { color: #b7c7db; }
 .stack { display: grid; gap: 1rem; }
 .scope { padding: 1.25rem; border: 2px solid var(--scope); border-radius: .8rem; background: color-mix(in srgb, var(--scope) 12%, #111b2e); }
@@ -26,7 +27,8 @@ button { cursor: pointer; } button:hover { background: #263a59; }
 input { min-width: min(100%, 20rem); }
 code { padding: .1rem .3rem; border-radius: .25rem; color: #c4f1ff; background: #17243a; }
 pre { overflow: auto; padding: 1rem; border-radius: .6rem; color: #cbd5e1; background: #09111f; }
-#log { min-height: 11rem; max-height: 10rem; overflow: auto; padding: .8rem; border: 1px solid #334155; border-radius: .6rem; background: #020617; font: .875rem/1.5 ui-monospace, monospace; }
+#log { position: sticky; bottom: 0; height: 6rem; overflow: auto; padding: .4rem .8rem; border: 1px solid #334155; border-radius: .4rem; background: #020617; font: .875rem / 1.5 ui-monospace, monospace; transition: all .2s ease-in-out .2s; }
+#log:hover { height: 340px; transition-delay: 1s; }
 .entry { padding: .2rem 0; border-bottom: 1px solid #17243a; } .entry:last-child { border: 0; }
 .timestamp { display: inline-block; min-width: 5.9rem; color: #718096; font-size: .78rem; }
 .entry strong { color: var(--entry-color, #e5edf7); }
@@ -34,12 +36,11 @@ pre { overflow: auto; padding: 1rem; border-radius: .6rem; color: #cbd5e1; backg
 </style>
 </head>
 <body>
-    <h1>YEH multi-handler orchestration</h1>
+    <h1><a href="./index.html">YEH multi-handler orchestration</a></h1>
     <p class="lede">One event type may have global and local layers. YEH delivers each native event to the closest matching scope; it does not run every ancestor handler.</p>
-
-    <div class="note">
-        Put transport-level events on <code>window</code>, <code>document</code>, or <code>body</code> at startup. Add a more-specific layer only where its scope needs distinct behavior. Apply debounce or throttle to the final action, not to competing routing layers.
-    </div>
+<div class="note">
+    Put transport-level events on <code>window</code>, <code>document</code>, or <code>body</code> at startup. Add a more-specific layer only where its scope needs distinct behavior. Apply debounce or throttle to the final action, not to competing routing layers.
+</div>
 
     <main id="app" class="scope">
         <span class="label">APP layer — registered at startup</span>

@@ -74,7 +74,6 @@
     --yai-tabs-form-input-elements-background: #fff;
 
     /* Brand Colors - Semantic color palette */
-    /* --yai-tabs-color-primary: #3a59ae; */
     --yai-tabs-color-primary: #3B37EC;
     --yai-tabs-color-primary-contrast: #ffffff;
 
@@ -115,7 +114,7 @@
         -1px 0 2px -1px var(--yai-tabs-shadow-subtle-color),
         1px 0 2px -1px var(--yai-tabs-shadow-subtle-color);
     --yai-tabs-shadow-medium:
-        0 4px 3px -1px var(--yai-tabs-shadow-medium-color),
+        0 1px 3px -1px var(--yai-tabs-shadow-medium-color),
         -1px 0 3px -1px var(--yai-tabs-shadow-medium-color),
         1px 0 3px -1px var(--yai-tabs-shadow-medium-color);
 
@@ -124,7 +123,6 @@
     --yai-tabs-shadow-nav-bottom: 0 -1px 5px 1px;
     --yai-tabs-shadow-nav-left: 2px 1px 6px 2px;
     --yai-tabs-shadow-nav-right: -2px 1px 5px 2px;
-    --yai-tabs-nav-button-transition: all var(--yai-transition-short) ease-in-out;
 
     /* Component-specific variables */
     --yai-tabs-nav-background: #e6e6e6;
@@ -195,17 +193,11 @@
     margin-top: 0;
     margin-bottom: 0;
     position: relative;
-    line-height: 1;
-}
-
-[data-yai-tabs][data-root] {
-    overflow: hidden;
 }
 
 [data-yai-tabs] [data-content] {
     position: relative;
     min-height: var(--yai-tabs-content-min-height);
-    will-change: transform, opacity;
 }
 
 [data-yai-tabs] [data-tab] {
@@ -218,6 +210,17 @@
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
+}
+
+/* A compositor hint helps shallow animated panels. At nesting level 20 the
+   token switches to `auto` and inherits through every deeper component, so a
+   recursive tree cannot reserve unbounded compositor layers. */
+[data-yai-tabs] > [data-content] > [data-tab] {
+    will-change: var(--yai-tabs-panel-will-change, transform, opacity);
+}
+
+[data-yai-tabs][data-nesting="20"] {
+    --yai-tabs-panel-will-change: auto;
 }
 
 [data-yai-tabs] [data-tab].active {
@@ -253,10 +256,13 @@
     cursor: pointer;
     font-weight: 600;
     text-transform: inherit;
-    line-height: 1;
-    transition: var(--yai-tabs-nav-button-transition);
+    transition: background-color var(--yai-transition-short) ease-in-out,
+        color var(--yai-transition-short) ease-in-out,
+        box-shadow var(--yai-transition-short) ease-in-out,
+        opacity var(--yai-transition-short) ease-in-out;
     font-size: var(--yai-tabs-button-font-size);
     user-select: var(--yai-tabs-button-user-select, none);
+    text-decoration: none;
 }
 
 [data-yai-tabs] [data-controller] [data-open]:focus {
@@ -336,6 +342,7 @@
     padding: 4px 8px;
     text-align: left;
     justify-content: left;
+    width: 100%;
 }
 
 [data-yai-tabs][data-nav="left"]>[data-controller] [data-open].active,
@@ -420,6 +427,7 @@
 [data-yai-tabs] .yp-0 { padding: var(--yai-tabs-padding-0, 0); }
 [data-yai-tabs] .ypb-0 { padding-bottom: var(--yai-tabs-padding-0, 0); }
 [data-yai-tabs] .ypt-0 { padding-top: var(--yai-tabs-padding-top-0, 0); }
+[data-yai-tabs] .ypx-0 { padding-left: var(--yai-tabs-padding-0, 0); padding-right: var(--yai-tabs-padding-0, 0); }
 [data-yai-tabs] .ym-0 { margin: var(--yai-tabs-margin-0, 0); }
 [data-yai-tabs] .ymb-0 { margin-bottom: var(--yai-tabs-margin-bottom-0, 0); }
 [data-yai-tabs] [data-spaceless] { padding: 0; }
@@ -498,50 +506,50 @@
     transition: transform 0.2s ease-in-out, opacity 0.3s ease-in, visibility 0s linear;
 }
 
-[data-behavior="fade"] > [data-content] [data-tab] {
+[data-behavior="fade"] > [data-content] > [data-tab] {
     transform: none;
     transition: opacity 0.2s ease-out, visibility 0s linear 0.5s;
 }
 
-[data-behavior="fade"] > [data-content] [data-tab].active {
+[data-behavior="fade"] > [data-content] > [data-tab].active {
     transform: translate(0);
     transition: opacity 0.3s ease-in-out, visibility 0s linear;
 }
 
-[data-behavior="blur"] > [data-content] [data-tab] {
+[data-behavior="blur"] > [data-content] > [data-tab] {
     filter: blur(5px);
     transform: none;
     transition: filter .35s ease-out, opacity 0.3s ease-out, visibility 0s linear 0.6s;
 }
 
-[data-behavior="blur"] > [data-content] [data-tab].active {
+[data-behavior="blur"] > [data-content] > [data-tab].active {
     filter: blur(0);
     transform: translate(0);
     transition: filter 0.25s ease-in, opacity 0.05s ease-in, visibility 0s linear;
 }
 
-[data-behavior="zoom"] > [data-content] [data-tab] {
+[data-behavior="zoom"] > [data-content] > [data-tab] {
     transform: scale(0.9);
     transition: transform 0.3s ease-in-out, opacity 0.3s ease-out, visibility 0.3s linear 0.6s;
 }
 
-[data-behavior="zoom"] > [data-content] [data-tab].active {
+[data-behavior="zoom"] > [data-content] > [data-tab].active {
     transform: scale(1);
     transition: transform 0.25s cubic-bezier(0.3, 0, 0.6, 1), opacity 0.2s ease-in, visibility 0s linear;
 }
 
-[data-behavior="flip"] > [data-content] [data-tab] {
+[data-behavior="flip"] > [data-content] > [data-tab] {
     transform: rotateY(-90deg);
     transform-origin: left center;
     transition: transform 0.4s ease-in-out, opacity 0.2s ease-in-out, visibility 0s linear 0.4s;
 }
 
-[data-behavior="flip"] > [data-content] [data-tab].active {
+[data-behavior="flip"] > [data-content] > [data-tab].active {
     transform: rotateY(0deg);
     transition: transform 0.5s cubic-bezier(0.4, 1.8, 0.2, 1), opacity 0.2s ease-in-out, visibility 0s linear;
 }
 
-[data-behavior="instant"] > [data-content] [data-tab] {
+[data-behavior="instant"] > [data-content] > [data-tab] {
     transition: none;
 }
 
@@ -643,13 +651,21 @@
     cursor: pointer;
     font-size: 1rem;
     font-weight: 500;
-    transition: var(--transition);
     color: var(--text-color);
     position: relative;
 }
-[data-theme="minimal"] [data-controller] [data-open],
+[data-theme="minimal"] [data-controller] [data-open] {
+    transition: background-color var(--yai-transition-short) ease-in-out,
+        color var(--yai-transition-short) ease-in-out,
+        border-color var(--yai-transition-short) ease-in-out,
+        box-shadow var(--yai-transition-short) ease-in-out,
+        transform var(--yai-transition-short) ease-in-out,
+        opacity var(--yai-transition-short) ease-in-out;
+}
 [data-theme="minimal"] [data-controller] [data-open].active:before {
-    transition: all var(--yai-transition-short) ease-in-out;
+    transition: opacity var(--yai-transition-short) ease-in-out,
+        background-color var(--yai-transition-short) ease-in-out,
+        transform var(--yai-transition-short) ease-in-out;
 }
 [data-theme="minimal"] [data-controller] [data-open].active {
     border-bottom-color: inherit;
@@ -1020,6 +1036,9 @@
 
 /**
 * YaiTabsSwipe - Orbital UI Navigation */
+[data-swipe] > [data-controller] {
+    z-index: 1001;
+}
 [data-swipe] [data-tab].dragging {
     cursor: grab;
     z-index: 1000;
@@ -1060,7 +1079,8 @@
     width: 100%;
 }
 
-button.yai-loading::after {
+[data-yai-tabs] [data-controller] [data-open].yai-loading::after,
+[data-yai-tabs] [data-content] button.yai-loading::after {
     --yai-tabs-loader-thickness: var(--yai-tabs-loader-button-thickness, 34px);
     top: 50%;
     left: 50%;
@@ -1085,6 +1105,30 @@ button.yai-loading::after {
     width: var(--yai-tabs-loader-content-size);
     height: var(--yai-tabs-loader-content-size);
     margin: calc(var(--yai-tabs-loader-content-size) / -2) calc(var(--yai-tabs-loader-content-size) / -2) 0 0;
+}
+
+/* Optional per-root cancellation control for a pending data-url request. */
+[data-yai-tabs].yai-has-abort-loading {
+    position: relative;
+}
+[data-yai-tabs] .yai-abort-loading {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 999;
+    padding: .45rem .7rem;
+    color: var(--yai-tabs-color-warning);
+    background: var(--yai-tabs-color-warning-contrast);
+    border: 1px solid var(--yai-tabs-color-warning);
+    border-radius: var(--yai-tabs-border-radius, .25rem);
+    box-shadow: var(--yai-tabs-shadow-subtle);
+    font: inherit;
+    cursor: pointer;
+}
+[data-yai-tabs] .yai-abort-loading:hover,
+[data-yai-tabs] .yai-abort-loading:focus-visible {
+    color: var(--yai-tabs-color-warning-contrast);
+    background: var(--yai-tabs-color-warning);
 }
 
 /**

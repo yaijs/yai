@@ -191,6 +191,8 @@ export interface YaiTabsConfig extends YaiCoreConfig {
     setListener?: Record<string, Array<string | { type: string; handler?: string; debounce?: number }>>;
     /** Extra actionable attributes passed to YEH. */
     customAttributes?: string[];
+    /** Route page-level `data-action` and `data-handler` controls through Tabs hooks. */
+    sharedActions?: boolean;
   };
   /** Default animation behavior when data-behavior is not specified */
   behavior?: AnimationBehavior;
@@ -289,11 +291,11 @@ export interface TabLifecycleCallbacks extends LifecycleCallbacks {
  * **Hook-Based Customization:**
  * ```typescript
  * const tabs = new YaiTabs()
- *   .hook('setLoading', ({ target, container }) => {
+ *   .hook('contentLoading', ({ target, container }) => {
  *     target?.classList.add('loading');
  *     target?.setAttribute('aria-busy', 'true');
  *   })
- *   .hook('removeLoading', ({ target, container }) => {
+ *   .hook('contentSettled', ({ target, container }) => {
  *     target?.classList.remove('loading');
  *     target?.setAttribute('aria-busy', 'false');
  *   })
@@ -492,11 +494,11 @@ export declare class YaiTabs extends YaiCore {
    * Manage loading states for tab buttons and containers with visual feedback.
    * Called automatically during content loading operations.
    *
-   * @param container - Container element to update
+   * @param content - Content panel to update
    * @param isLoading - Whether to show (true) or hide (false) loading state
    * @param target - Button element that triggered loading
    */
-  toggleLoading(container: Element, isLoading?: boolean, target?: Element | null): void;
+  toggleLoading(content: Element, isLoading?: boolean, target?: Element | null): void;
 
   /**
    * 🖱️ **Handle Click Events**

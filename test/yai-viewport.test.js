@@ -1,4 +1,4 @@
-import {afterEach, describe, expect, it} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 import {YaiViewport} from '../utils/yai-viewport.js';
 
 describe('YaiViewport scroll direction', () => {
@@ -22,5 +22,17 @@ describe('YaiViewport scroll direction', () => {
 
     clearTimeout(viewport._scrollEndTimer);
     viewport.destroy();
+  });
+
+  it('clears its pending scroll-end fallback during destroy', () => {
+    const viewport = new YaiViewport();
+    const timer = setTimeout(() => {}, 1000);
+    const clear = vi.spyOn(globalThis, 'clearTimeout');
+    viewport._scrollEndTimer = timer;
+
+    viewport.destroy();
+
+    expect(clear).toHaveBeenCalledWith(timer);
+    expect(viewport._scrollEndTimer).toBeNull();
   });
 });

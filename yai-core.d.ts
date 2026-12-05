@@ -51,8 +51,8 @@ import { EventMapping, HandlerConfig, YEH } from '../../yeh/yeh.js';
  *     active: 'active',
  *     isLoading: 'yai-loading'
  *   },
- *   callbacks: {
- *     setLoading: ({ target }) => target?.classList.add('loading'),
+ *   callable: {
+ *     contentLoading: ({ target }) => target?.classList.add('loading'),
  *     contentReady: ({ content }) => content?.classList.add('loaded')
  *   }
  * };
@@ -91,23 +91,29 @@ export interface YaiCoreConfig extends HandlerConfig {
   /** Base name for dispatched events (default: 'yai.component') */
   dispatchName?: string;
 
-  /** Standardized event names for consistent component communication */
-  emitable?: Record<string, string>;
+  /** Emit matching bubbling DOM CustomEvents in addition to local hooks (default: false) */
+  lifecycle?: {
+    domEvents?: boolean;
+  };
 
   /** Component lifecycle callback hooks for extensible behavior */
-  callbacks?: {
+  callable?: {
     /** Called when hash-based routing starts, for showing page loaders */
     routeLoading?: ((context: HookContext) => void | Promise<void>) | null;
     /** Called when hash-based routing completes, for hiding page loaders */
     routeLoaded?: ((context: HookContext) => void | Promise<void>) | null;
     /** Called when dynamic content fetch starts (show loading UI) */
     contentLoading?: ((context: HookContext) => void | Promise<void>) | null;
+    /** Called after fetched markup is injected while the loading state remains active */
+    contentPostLoading?: ((context: HookContext) => void | Promise<void>) | null;
     /** Called when dynamic content fetch completes (hide loading UI) */
     contentLoaded?: ((context: HookContext) => void | Promise<void>) | null;
     /** Called when content is ready for animation/display */
     contentReady?: ((context: HookContext) => void | Promise<void>) | null;
-    /** Called after all loading operations complete successfully */
-    afterLoad?: ((context: HookContext) => void | Promise<void>) | null;
+    /** Called when loading ends, including errors and aborts */
+    contentSettled?: ((context: HookContext) => void | Promise<void>) | null;
+    /** Called when dynamic content loading fails */
+    contentError?: ((context: HookContext) => void | Promise<void>) | null;
     /** Custom URL validation for dynamic content loading (default: built-in validation) */
     validateUrl?: ((url: string) => boolean) | null;
     /** Custom HTML sanitization for dynamic content (default: built-in sanitization) */
@@ -144,6 +150,8 @@ export interface YaiCoreConfig extends HandlerConfig {
  * ```
  */
 export interface HookContext {
+  /** Native event that initiated the lifecycle, when one exists. */
+  event?: Event | null;
   /** Main component container element */
   container?: Element;
   /** Button/element that triggered the action */
@@ -170,13 +178,15 @@ export interface HookContext {
  * - `routeLoading`: When hash-based routing starts (show page loader)
  * - `routeLoaded`: When hash-based routing completes (hide page loader)
  * - `contentLoading`: When dynamic content fetch starts
+ * - `contentPostLoading`: After fetched markup is injected while loading remains active
  * - `contentLoaded`: When dynamic content fetch completes
  * - `contentReady`: When content is ready for animation/display
- * - `afterLoad`: When all loading operations complete
+ * - `contentSettled`: When a dynamic content request ends, including errors and aborts
+ * - `contentError`: When dynamic content loading fails
  *
  * @example
  * ```typescript
- * const callbacks: LifecycleCallbacks = {
+ * const callable: LifecycleCallbacks = {
  *   routeLoading: ({ context }) => {
  *     // Show page loader during hash-based navigation
  *     document.getElementById('page-loader')?.classList.add('active');
@@ -198,7 +208,7 @@ export interface HookContext {
  *     content?.style.animation = 'fadeIn 0.3s ease-out';
  *   },
  *
- *   afterLoad: ({ container, url }) => {
+ *   contentSettled: ({ container, url }) => {
  *     console.log(`Content loaded from ${url} into:`, container);
  *     // Perfect for analytics, notifications, etc.
  *   }
@@ -212,12 +222,16 @@ export interface LifecycleCallbacks {
   routeLoaded?: (context: HookContext) => void | Promise<void>;
   /** Called when loading state should be applied to UI elements */
   contentLoading?: (context: HookContext) => void | Promise<void>;
+  /** Called after fetched markup is injected while loading remains active */
+  contentPostLoading?: (context: HookContext) => void | Promise<void>;
   /** Called when dynamic content fetch completes (hide loading UI) */
   contentLoaded?: (context: HookContext) => void | Promise<void>;
   /** Called when content is ready for animation/display (perfect timing for CSS transitions) */
   contentReady?: (context: HookContext) => void | Promise<void>;
-  /** Called after all loading operations complete successfully */
-  afterLoad?: (context: HookContext) => void | Promise<void>;
+  /** Called when a dynamic content request ends, including errors and aborts */
+  contentSettled?: (context: HookContext) => void | Promise<void>;
+  /** Called when dynamic content loading fails */
+  contentError?: (context: HookContext) => void | Promise<void>;
 }
 
 /**
@@ -249,8 +263,8 @@ export interface LifecycleCallbacks {
  *         active: 'my-active',
  *         isLoading: 'my-loading'
  *       },
- *       callbacks: {
- *         setLoading: ({ target }) => {
+ *       callable: {
+ *         contentLoading: ({ target }) => {
  *           target?.classList.add('loading');
  *         },
  *         contentReady: ({ content }) => {
@@ -281,12 +295,12 @@ export interface LifecycleCallbacks {
  * **Hook-Based Customization:**
  * ```typescript
  * const component = new YaiCore()
- *   .hook('setLoading', ({ target, container }) => {
+ *   .hook('contentLoading', ({ target, container }) => {
  *     // Custom loading state
  *     target?.setAttribute('aria-busy', 'true');
  *     container?.classList.add('component-loading');
  *   })
- *   .hook('removeLoading', ({ target, container }) => {
+ *   .hook('contentSettled', ({ target, container }) => {
  *     // Custom loading cleanup
  *     target?.setAttribute('aria-busy', 'false');
  *     container?.classList.remove('component-loading');
@@ -302,7 +316,7 @@ export interface LifecycleCallbacks {
  *
  *     console.log(`Content loaded from: ${url}`);
  *   })
- *   .hook('afterLoad', ({ container, content }) => {
+ *   .hook('contentSettled', ({ container, content }) => {
  *     // Post-load operations
  *     component._initializeNestedComponents(content);
  *   });
@@ -352,15 +366,10 @@ export interface LifecycleCallbacks {
  *     actionableTags: ['button', 'a', 'input']
  *   },
  *
- *   emitable: {
- *     beforeInit: 'component:before-init',
- *     afterInit: 'component:after-init',
- *     contentLoaded: 'component:content-loaded',
- *     error: 'component:error'
- *   },
+ *   lifecycle: { domEvents: true },
  *
- *   callbacks: {
- *     setLoading: async ({ target, container }) => {
+ *   callable: {
+ *     contentLoading: async ({ target, container }) => {
  *       // Async loading handler
  *       await animateLoading(target);
  *       container?.classList.add('loading-state');
@@ -429,7 +438,7 @@ export declare class YaiCore extends YEH {
    *   dynamicContent: true,
    *   autoAccessibility: true,
    *   errorPlaceholder: 'Loading failed',
-   *   callbacks: {
+   *   callable: {
    *     contentReady: ({ content }) => content?.classList.add('ready')
    *   }
    * });
@@ -567,29 +576,6 @@ export declare class YaiCore extends YEH {
    * ```
    */
   static generateId(prefix?: string): string;
-
-  /**
-   * 📡 **Get Base Emitable Events**
-   *
-   * Returns standardized event names for consistent component communication.
-   * Used as foundation for component-specific event systems.
-   *
-   * @returns Object with standardized event names
-   *
-   * @example
-   * ```typescript
-   * const baseEvents = YaiCore.getBaseEmitableEvents();
-   * // Returns:
-   * // {
-   * //   beforeInit: 'beforeInit',
-   * //   afterInit: 'afterInit',
-   * //   contentLoaded: 'contentLoaded',
-   * //   error: 'error',
-   * //   ...
-   * // }
-   * ```
-   */
-  static getBaseEmitableEvents(): Record<string, string>;
 
   // === DOM Query and Caching System ===
 
@@ -742,25 +728,11 @@ export declare class YaiCore extends YEH {
   resolveAlias(alias: string, eventType: string): string | null;
 
   /**
-   * 📡 **Dispatch Component Events**
-   *
-   * Dispatch standardized component events with rich payload data.
-   * Integrates with YEH's event system for consistent communication.
-   *
-   * @param eventName - Name of the event to dispatch
-   * @param data - Event payload data
-   * @param target - Target element for event dispatch
-   *
-   * @example
-   * ```typescript
-   * // Dispatch component lifecycle event
-   * this.dispatch('contentLoaded', {
-   *   url: 'content.html',
-   *   loadTime: 250
-   * }, container);
-   * ```
+   * Deliver one canonical lifecycle signal. Hooks always run synchronously;
+   * matching bubbling DOM CustomEvents are emitted only with
+   * `lifecycle.domEvents: true`.
    */
-  dispatch(eventName: string, data: any, target: Element): void;
+  dispatchLifecycle(name: string, details?: HookContext, target?: Element | Document): any;
 
   /**
    * 🖱️ **Simulate Click Events**
@@ -787,33 +759,6 @@ export declare class YaiCore extends YEH {
    */
   static simulateClickEvent(element: Element): void;
 
-  /**
-   * 📻 **Component Event Broadcasting**
-   *
-   * Broadcast component events using standardized naming and rich payload data.
-   * Creates CustomEvent with detailed information for external listeners.
-   *
-   * @param eventName - Type of event to broadcast
-   * @param details - Event payload data (default: {})
-   * @param target - Target element for event dispatch (default: document)
-   * @returns Created CustomEvent instance
-   *
-   * @example
-   * ```typescript
-   * // Broadcast component state change
-   * this.yaiEmit('stateChange', {
-   *   component: 'YaiTabs',
-   *   state: 'active',
-   *   tabId: 'tab-1'
-   * }, container);
-   *
-   * // Listen for events
-   * document.addEventListener('yai.component', (event) => {
-   *   console.log('Component event:', event.detail);
-   * });
-   * ```
-   */
-  yaiEmit(eventName: string, details?: any, target?: Element): CustomEvent;
 
   // === Processing State Management ===
 
@@ -928,6 +873,12 @@ export declare class YaiCore extends YEH {
   // === Dynamic Content Loading System ===
 
   /**
+   * Cancel the active dynamic-content request owned by a component root.
+   * Returns false when that root has no request in flight.
+   */
+  cancelContentLoad(container: Element): boolean;
+
+  /**
    * 🛑 **Cancel Fetch Operations**
    *
    * Cancel active fetch requests for a container to prevent memory leaks
@@ -942,7 +893,7 @@ export declare class YaiCore extends YEH {
    * await this._loadContent(newUrl, targetSelector, container);
    * ```
    */
-  protected _cancelFetch(container: Element): void;
+  protected _cancelFetch(container: Element): boolean;
 
   /**
    * 🌐 **Dynamic Content Loading**
@@ -997,7 +948,8 @@ export declare class YaiCore extends YEH {
     targetSelector: string,
     container: Element,
     append?: boolean,
-    target?: Element
+    target?: Element,
+    sourceEvent?: Event | null
   ): Promise<void>;
 
   /**
@@ -1027,7 +979,7 @@ export declare class YaiCore extends YEH {
    * ```typescript
    * // Custom validation via callback
    * const tabs = new YaiTabs({
-   *   callbacks: {
+   *   callable: {
    *     validateUrl: (url) => {
    *       return url.startsWith('/api/') || url.startsWith('https://trusted.com');
    *     }
@@ -1060,7 +1012,7 @@ export declare class YaiCore extends YEH {
    *
    * // Custom sanitization via callback
    * const tabs = new YaiTabs({
-   *   callbacks: {
+   *   callable: {
    *     sanitizeHtml: (html) => DOMPurify.sanitize(html)
    *   }
    * });
@@ -1162,7 +1114,7 @@ export declare class YaiCore extends YEH {
    * @example
    * ```typescript
    * component
-   *   .hook('setLoading', ({ target, isLoading }) => {
+   *   .hook('contentLoading', ({ target, isLoading }) => {
    *     target?.classList.toggle('loading', isLoading);
    *     target?.setAttribute('aria-busy', String(isLoading));
    *   })
@@ -1175,7 +1127,7 @@ export declare class YaiCore extends YEH {
    *       content?.classList.add('animate-in');
    *     });
    *   })
-   *   .hook('afterLoad', ({ container, content }) => {
+   *   .hook('contentSettled', ({ container, content }) => {
    *     // Initialize nested components
    *     this._initializeNestedComponents(content);
    *   });
@@ -1360,7 +1312,7 @@ export default YaiCore;
  * **2. Hook-Based Customization:**
  * ```typescript
  * const component = new YaiCore()
- *   .hook('setLoading', ({ target }) => target?.classList.add('loading'))
+ *   .hook('contentLoading', ({ target }) => target?.classList.add('loading'))
  *   .hook('contentReady', ({ content }) => content?.classList.add('ready'));
  * ```
  *

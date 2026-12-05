@@ -17,7 +17,6 @@ class MockYEH {
 class MockYaiCore {
   constructor(config) {
     this.config = config || {};
-    this.config.emitable = {};
     this.routeMap = new Map();
     this._domCache = new Map();
     this._cacheStats = { hits: 0, misses: 0, totalQueries: 0 };
@@ -25,7 +24,7 @@ class MockYaiCore {
   createEventHandler() {
     return new MockYEH({}, {}, {});
   }
-  yaiEmit() {}
+  dispatchLifecycle() {}
   find(selector, scope) {
     return (scope || document).querySelector(selector);
   }
@@ -295,7 +294,7 @@ describe('YaiTabs - Hash Routing', () => {
         <div data-yai-tabs data-ref-path="examples-sandbox">
           <nav data-controller>
             <button data-open="overview" data-default>Examples hub</button>
-            <button data-open="hooks">Hooks</button>
+            <a href="./examples/hooks.html" data-open="hooks">Hooks</a>
           </nav>
           <div data-content>
             <section data-tab="overview"></section>
@@ -303,7 +302,7 @@ describe('YaiTabs - Hash Routing', () => {
               <div data-yai-tabs data-ref-path="hooks-hub">
                 <nav data-controller>
                   <button data-open="result" data-default>Result</button>
-                  <button data-open="markup">Markup</button>
+                  <a href="./hooks/markup.html" data-open="markup">Markup</a>
                 </nav>
                 <div data-content>
                   <section data-tab="result"></section>
@@ -843,5 +842,28 @@ describe('YaiTabs - _cleanupSiblingContainers regression', () => {
     expect(tabs._cleanupSiblingBranchParameters).toHaveBeenCalledTimes(1);
     const [inactiveContainer] = tabs._cleanupSiblingBranchParameters.mock.calls[0];
     expect(inactiveContainer.dataset.refPath).toBe('styles-panel-2');
+  });
+
+  it('uses the containing panel when the active branch has a decorative wrapper', () => {
+    container.innerHTML = `
+      <div data-yai-tabs data-ref-path="styles" data-nesting="0">
+        <div data-content>
+          <div data-tab="1" class="active"><div class="wrapper">
+            <div data-yai-tabs data-ref-path="wrapped-active" data-nesting="1"></div>
+          </div></div>
+          <div data-tab="2">
+            <div data-yai-tabs data-ref-path="inactive-direct" data-nesting="1"></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const activeContainer = container.querySelector('[data-ref-path="wrapped-active"]');
+    const tabs = createTabsDouble();
+
+    tabs._cleanupSiblingContainers(activeContainer);
+
+    expect(tabs._cleanupSiblingBranchParameters).toHaveBeenCalledTimes(1);
+    expect(tabs._cleanupSiblingBranchParameters.mock.calls[0][0].dataset.refPath).toBe('inactive-direct');
   });
 });

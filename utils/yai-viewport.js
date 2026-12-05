@@ -631,6 +631,8 @@ class YaiViewport extends YEH {
      * Clean up
      */
     destroy() {
+        clearTimeout(this._scrollEndTimer);
+        this._scrollEndTimer = null;
         this._trackedElements.clear();
         this._positionGrid.clear();
         this._visibleRegions.clear();

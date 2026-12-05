@@ -66,6 +66,6 @@ This adds no native listener. Destroying `nestedToggle` removes only its hook an
 
 ## API and hooks
 
-`toggle.toggle(trigger, event, container, force)` flips a trigger or forces `true`/`false`. `beforeToggle` can return `false` to veto. `toggled` receives `{trigger, targets, scope, container, event, on, context}` after the DOM update. The component emits `yai.toggle.toggleOn`, `yai.toggle.toggleOff`, and `yai.toggle.toggle`.
+`toggle.toggle(trigger, event, container, force)` flips a trigger or forces `true`/`false`. `beforeToggle` can return `false` to veto. `toggled` receives `{trigger, targets, scope, container, event, on, context}` after the DOM update. Hooks always run locally; set `lifecycle: {domEvents: true}` to also receive the same payload as the bubbling `yai.toggle.toggled` `CustomEvent`.
 
 `utils/yai-util.js` also exports the small, independent helpers used by the component: `tokens`, `pair`, `classes`, `attrs`, `content`, `nodes`, and `createElement`.

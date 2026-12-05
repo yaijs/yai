@@ -56,23 +56,18 @@ describe('YaiCore', () => {
       expect(core.config.autoAccessibility).toBe(true); // default preserved
     });
 
-    it('should have base emitable events', () => {
+    it('disables DOM lifecycle events by default', () => {
       const core = new YaiCore();
 
-      expect(core.config.emitable.beforeInit).toBeDefined();
-      expect(core.config.emitable.afterInit).toBeDefined();
-      expect(core.config.emitable.contentLoaded).toBeDefined();
+      expect(core.config.lifecycle.domEvents).toBe(false);
     });
 
-    it('should merge custom emitable events', () => {
+    it('allows DOM lifecycle events to be enabled explicitly', () => {
       const core = new YaiCore({
-        emitable: {
-          customEvent: 'custom',
-        },
+        lifecycle: {domEvents: true},
       });
 
-      expect(core.config.emitable.beforeInit).toBeDefined(); // base preserved
-      expect(core.config.emitable.customEvent).toBe('custom'); // custom added
+      expect(core.config.lifecycle.domEvents).toBe(true);
     });
   });
 
@@ -99,6 +94,25 @@ describe('YaiCore', () => {
 
       expect(fetchMock).toHaveBeenCalledOnce();
       expect(contentLoaded).toHaveBeenCalledOnce();
+      vi.unstubAllGlobals();
+    });
+
+    it('settles a request cancelled during its pre-fetch delay', async () => {
+      const contentSettled = vi.fn();
+      const core = new YaiCore({callable: {contentSettled}});
+      container.innerHTML = '<section id="content"></section>';
+      const target = document.createElement('button');
+      target.setAttribute('data-delay', '1000');
+      const fetchMock = vi.fn();
+      vi.stubGlobal('fetch', fetchMock);
+
+      const loading = core._loadContent('/content/panel.html', '#content', container, false, target);
+      expect(core.cancelContentLoad(container)).toBe(true);
+      await loading;
+
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(contentSettled).toHaveBeenCalledWith(expect.objectContaining({aborted: true}), core);
+      expect(core._fetchControllers.has(container)).toBe(false);
       vi.unstubAllGlobals();
     });
   });
@@ -298,34 +312,32 @@ describe('YaiCore', () => {
   });
 
   describe('Event Emission', () => {
-    it('should emit standardized events', () => {
-      const core = new YaiCore();
-      core.createEventHandler({}, {});
-
-      let emitted = false;
-      const eventName = `${core.config.dispatchName}.beforeInit`;
-
-      document.addEventListener(eventName, () => {
-        emitted = true;
+    it('dispatches one lifecycle name to hooks and optional DOM events', () => {
+      const hook = vi.fn();
+      const core = new YaiCore({
+        callable: {beforeInit: hook},
+        lifecycle: {domEvents: true},
       });
+      const eventName = `${core.config.dispatchName}.beforeInit`;
+      let payload = null;
 
-      core.yaiEmit('beforeInit', { test: true });
+      document.addEventListener(eventName, event => { payload = event.detail; }, {once: true});
 
-      setTimeout(() => {
-        expect(emitted).toBe(true);
-      }, 50);
+      core.dispatchLifecycle('beforeInit', {test: true});
+
+      expect(hook).toHaveBeenCalledWith(expect.objectContaining({test: true, context: core}), core);
+      expect(payload).toBe(hook.mock.calls[0][0]);
     });
 
-    it('should warn on unknown event names', () => {
+    it('does not expose DOM lifecycle events unless explicitly enabled', () => {
       const core = new YaiCore();
-      core.createEventHandler({}, {});
+      const listener = vi.fn();
+      document.addEventListener(`${core.config.dispatchName}.beforeInit`, listener);
 
-      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      core.dispatchLifecycle('beforeInit');
 
-      core.yaiEmit('unknownEvent', {});
-
-      expect(warnSpy).toHaveBeenCalled();
-      warnSpy.mockRestore();
+      expect(listener).not.toHaveBeenCalled();
+      document.removeEventListener(`${core.config.dispatchName}.beforeInit`, listener);
     });
   });
 
@@ -335,10 +347,10 @@ describe('YaiCore', () => {
       const first = vi.fn(() => 'first');
       const second = vi.fn(() => 'second');
       const core = new YaiCore({
-        callable: {afterLoad: single, contentReady: [first, null, second]}
+        callable: {contentSettled: single, contentReady: [first, null, second]}
       });
 
-      expect(core._executeHook('afterLoad', {})).toBe('single');
+      expect(core._executeHook('contentSettled', {})).toBe('single');
       expect(core._executeHook('contentReady', {})).toEqual(['first', 'second']);
       expect(single).toHaveBeenCalledOnce();
       expect(first).toHaveBeenCalledOnce();
@@ -348,10 +360,10 @@ describe('YaiCore', () => {
     it('appends pre-hub hooks using the normalized callable shape', () => {
       const first = vi.fn();
       const second = vi.fn();
-      const core = new YaiCore({callable: {afterLoad: first}});
+      const core = new YaiCore({callable: {contentSettled: first}});
 
-      core.hook('afterLoad', second);
-      core._executeHook('afterLoad', {});
+      core.hook('contentSettled', second);
+      core._executeHook('contentSettled', {});
 
       expect(first).toHaveBeenCalledOnce();
       expect(second).toHaveBeenCalledOnce();
@@ -361,17 +373,40 @@ describe('YaiCore', () => {
       let hookCalled = false;
 
       const core = new YaiCore({
-        callbacks: {
-          afterLoad: (context) => {
+        callable: {
+          contentSettled: (context) => {
             hookCalled = true;
             return context;
           },
         },
       });
 
-      core._executeHook('afterLoad', { test: true });
+      core._executeHook('contentSettled', { test: true });
 
       expect(hookCalled).toBe(true);
+    });
+
+    it('rejects the removed callbacks alias', () => {
+      const hook = vi.fn();
+      expect(() => new YaiCore({callbacks: {contentReady: hook}}))
+        .toThrow('"callbacks" was removed; use "callable" instead.');
+    });
+
+    it('rejects retired lifecycle aliases', () => {
+      expect(() => new YaiCore({callable: {afterLoad: vi.fn()}}))
+        .toThrow('lifecycle hook "afterLoad" was removed');
+      expect(() => new YaiCore({callable: {loadingContent: vi.fn()}}))
+        .toThrow('lifecycle hook "loadingContent" was removed');
+    });
+
+    it('runs a single callable function after the event hub is created', () => {
+      const hook = vi.fn();
+      const core = new YaiCore({callable: {eventClick: hook}});
+      core.createEventHandler({body: ['click']}, {}, {});
+
+      core.dispatchLifecycle('eventClick', {});
+
+      expect(hook).toHaveBeenCalledOnce();
     });
 
     it('should pass context and instance to hooks', () => {
@@ -379,7 +414,7 @@ describe('YaiCore', () => {
       let receivedInstance = null;
 
       const core = new YaiCore({
-        callbacks: {
+        callable: {
           contentReady: (context, instance) => {
             receivedContext = context;
             receivedInstance = instance;
@@ -396,7 +431,7 @@ describe('YaiCore', () => {
 
     it('should return hook result', () => {
       const core = new YaiCore({
-        callbacks: {
+        callable: {
           sanitizeHtml: (context) => {
             return 'sanitized: ' + context.html;
           },
@@ -594,6 +629,7 @@ describe('YaiCore', () => {
 
       expect(aborted).toBe(true);
       expect(core._fetchControllers.has(mockContainer)).toBe(false);
+      expect(core.cancelContentLoad(mockContainer)).toBe(false);
     });
   });
 });

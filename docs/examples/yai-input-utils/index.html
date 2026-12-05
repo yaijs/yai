@@ -132,6 +132,9 @@ body.page-is-scrolled [data-click="scrollToTop"] { opacity: 1; transform: transl
       pageIsScrolled: () => {
         document.body.classList.toggle('page-is-scrolled', window.scrollY > 150)
       },
+      openExampleModal: (target, event) => {
+        console.log('Clicked:', target.dataset?.[event.type])
+      },
     };
 
     const appConfig = {

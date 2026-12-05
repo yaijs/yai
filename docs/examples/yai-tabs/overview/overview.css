@@ -20,8 +20,7 @@
   --yai-light-bg: var(--light-color);
   --yai-color: var(--text-color);
   --yai-color-link: rgb(37, 37, 246);
-  --yai-box-shadow: 0 2px 4px 1px rgba(0, 0, 0, .2);
-  --yai-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --yai-box-shadow: var(--yai-tabs-shadow-medium);
 }
 
 [data-color-scheme="light"] {
@@ -30,8 +29,10 @@
 
 [data-color-scheme="dark"] {
   --yai-color-link: rgb(84, 106, 207);
-  --yai-tabs-content-inactive-background: #202c40e6;
-  --yai-tabs-shadow-subtle: 0 0 4px 1px rgb(75 79 91 / 70%);
+  --yai-tabs-content-inactive-background: #1d2c41cc;
+  --yai-tabs-shadow-medium: 0 0 4px 1px rgba(75, 79, 91, .25);
+  --yai-tabs-shadow-subtle: var(--yai-tabs-shadow-medium);
+  --yai-tabs-shadow: var(--yai-tabs-shadow-medium);
 }
 
 /* YaiTabs theming examples - Minimal overrides */
@@ -78,9 +79,6 @@ article, aside, details, figcaption, figure,
 footer, header, hgroup, menu, nav, section {
   display: block;
 }
-body {
-  line-height: 1;
-}
 ol, ul {
   list-style: none;
 }
@@ -109,13 +107,12 @@ body {
   max-width: 1240px;
   line-height: 1.6;
   overflow-y: scroll;
-  font-family: var(--yai-font-family);
   font-size: 1rem;
   font-weight: normal;
   text-align: left;
   color: var(--yai-color);
   background-color: #e5e6ea;
-  font-family: 'Ubuntu', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: 'Ubuntu', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 body.y-max-width {
   width: 100%;
@@ -400,13 +397,16 @@ blockquote {
   margin: 0.5rem 1.5rem 0.5rem 0;
   padding: 0.5rem 1rem;
   border-left: 3px solid #3b75d8;
-  color: var(--text-color);
 }
 blockquote small {
-  margin-top: 0.5rem;
+  margin-top: 0.35rem;
   display: block;
   font-size: 14px;
-  color: #515961ee;
+  opacity: .6;
+}
+.enter-the-yatrix-section,
+.levelling-up-section {
+  color: var(--text-color);
 }
 .faq-item {
   margin-top: 1.5rem;
@@ -453,6 +453,9 @@ blockquote small {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+.y-w-100 {
+  width: 100%;
 }
 #deeplink-container pre a,
 #deeplink-container ul a {
@@ -599,7 +602,6 @@ body.autoswitch-running .start-auto-cycle-button {
 .text-muted {
   color: #676e9f;
 }
-
 .scroll-to-top-container,
 .scroll-to-top button,
 .scroll-to-top button:hover {
@@ -645,7 +647,6 @@ body.yvp-is-scrolled .scroll-to-top {
   opacity: .15;
   pointer-events: none;
 }
-
 .lazy-chunk { padding: 1rem 1.25rem; border: 1px dashed currentColor; margin: 0 0 .75rem; }
 .lazy-title { font: inherit; font-weight: 600; margin: 0 0 .25rem; }
 .lazy-note  { font-size: .9rem; opacity: .8; margin: .25rem 0 0; }
@@ -674,12 +675,9 @@ body.yvp-is-scrolled .scroll-to-top {
   font-weight: 600;
 }
 [data-yai-tabs] {
-  scroll-margin-top: 20px;
+  scroll-margin-top: 50px;
 }
-/** Highlight */
-[data-ref-path="event-hub"].tab-active > [data-content] [data-tab].active {
-  transition: all .2s ease-in-out;
-}
+
 .latest-event-container.tab-active > [data-content] > [data-tab].active {
   background-color: #9dfdd770;
   box-shadow: inset 0 0 8px 1px var(--yai-tabs-color-danger);
@@ -825,7 +823,6 @@ body.yvp-is-scrolled .scroll-to-top {
     --yai-scroll-behavior: auto;
   }
 }
-
 
 /*
   Misc styles
@@ -1111,8 +1108,6 @@ body.yvp-is-scrolled .scroll-to-top {
   left: 100%;
 }
 
-
-
 /* Event Delegation Note Styles */
 
 /* Architecture Section */
@@ -1355,12 +1350,6 @@ body.yvp-is-scrolled .scroll-to-top {
   background: var(--yai-tabs-color-background, #ffffff);
 }
 
-
-
-
-
-
-
 /* Yntro styles */
 
 .yai-intro {
@@ -1398,7 +1387,7 @@ body.yvp-is-scrolled .scroll-to-top {
 }
 .yai-highlights-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 1.5rem;
   padding: 1.5rem;
   margin-bottom: 0;
@@ -1532,6 +1521,8 @@ body.yvp-is-scrolled .scroll-to-top {
   --primary-color-fs: #1184d0;
   --secondary-color-fs: #2ecc71;
   --text-light-fs: #fff;
+
+  background: var(--yai-tabs-color-warning, #7c3aed);
 }
 .c-p-paradise {
   background: linear-gradient(135deg, var(--primary-color-fs), var(--secondary-color-fs));
@@ -1552,9 +1543,15 @@ body.yvp-is-scrolled .scroll-to-top {
 }
 .yai-final-showcase {
   box-shadow: var(--yai-box-shadow);
+  background: var(--yai-tabs-color-surface);
 }
 
-
+/* Overrides */
+.yai-orientation-hint {
+  --yai-tabs-nav-background: #fff;
+  --yai-tabs-color-text-muted: #333;
+  padding: 4px;
+}
 
 /* Swiper colored boxes */
 
@@ -1567,15 +1564,15 @@ body.yvp-is-scrolled .scroll-to-top {
   justify-content: center;
 }
 .yai-slidy {
-  margin: 1rem;
-  padding: 1rem;
+  margin: 0;
+  padding: 1rem 4rem;
   display: flex;
+  flex-direction: column;
+  gap: .5rem;
   justify-content: center;
   align-items: center;
   line-height: 1.6;
-}
-.yai-slidy p {
-  flex: 1 50%;
+  text-align: center;
 }
 .yai-slidy p small {
   font-size: 95%;
@@ -1584,7 +1581,15 @@ body.yvp-is-scrolled .scroll-to-top {
   pointer-events: none;
 }
 .yai-slidy:not(.auto-height) {
-  height: 160px;
+  --yai-tabs-content-min-height: 116px;
+  min-height: var(--yai-tabs-content-min-height);
+}
+.yai-slidy+.yai-slidy:first-of-type,
+.yai-slidy+.yai-slidy:not(:last-of-type) {
+  margin-bottom: var(--yai-tabs-padding-2);
+}
+.yai-slidy + .yai-slidy {
+  margin-top: var(--yai-tabs-padding-2);
 }
 [data-nav="left"]  > [data-content] > [data-tab] > .yai-slidy,
 [data-nav="right"] > [data-content] > [data-tab] > .yai-slidy { height: 100%; }
@@ -1598,13 +1603,17 @@ body.yvp-is-scrolled .scroll-to-top {
 @media (max-width: 740px) {
   .yai-slidy,
   [data-yai-tabs] .yai-slidy {
-      height: auto;
-      min-height: 120px;
+    height: auto;
+    min-height: 120px;
   }
 }
 .sliding-madness-section [data-nesting="2"][data-yai-tabs] .yp-1 {
   --yai-tabs-padding-1: .75rem 0;
 }
+[data-yai-tabs][data-swipe] {
+  --yai-tabs-content-padding: 24px;
+}
+
 .ynforcer-yntro {
   width: 100%;
 }
@@ -1612,8 +1621,9 @@ body.yvp-is-scrolled .scroll-to-top {
   margin-right: 10px;
   max-width: 240px;
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap:8px;
+  gap: 6px;
 }
 .ynforcer-controller {
   width: 100%;
@@ -1634,8 +1644,6 @@ body.yvp-is-scrolled .scroll-to-top {
   width: 100%;
   max-width: 100%;
 }
-
-
 
 /* Highlight.JS CSS  */
 

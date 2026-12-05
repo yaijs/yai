@@ -9,6 +9,10 @@ import {YaiOnDemand} from './yai-on-demand.js';
  * targets are derived on demand, so dynamically inserted markup needs no setup.
  */
 class YaiToggle extends YaiCore {
+    // A shared hub and a standalone instance may both observe the same native
+    // click. Claim it once so composition never turns one toggle into two.
+    static handledNativeEvents = new WeakSet();
+
     constructor(customConfig = {}) {
         const toggleConfig = {
             rootSelector: 'document',
@@ -21,7 +25,6 @@ class YaiToggle extends YaiCore {
             stashAttribute: 'data-toggle-content-off',
             autoAccessibility: true,
             dispatchName: 'yai.toggle',
-            emitable: {toggle: 'toggle', toggleOn: 'toggleOn', toggleOff: 'toggleOff'},
             events: {
                 autoTargetResolution: true,
                 actionableAttributes: ['data-click'],
@@ -52,8 +55,10 @@ class YaiToggle extends YaiCore {
 
     handleEventProxy(event, target, container) {
         const action = target?.dataset?.[event.type];
-        this._executeHook(`event${this._capitalize(event.type)}`, {event, target, container, action, context: this});
-        if (action === this.config.action) return this.toggle(target, event, container);
+        this.dispatchLifecycle(`event${this._capitalize(event.type)}`, {event, target, container, action});
+        if (action !== this.config.action || YaiToggle.handledNativeEvents.has(event)) return;
+        YaiToggle.handledNativeEvents.add(event);
+        return this.toggle(target, event, container);
     }
 
     /** Share a host hub (for example YaiTabs) instead of competing with it. */
@@ -69,7 +74,9 @@ class YaiToggle extends YaiCore {
         if (!this.host) throw new Error('YaiToggle: host instance not set. Call setInstance() first.');
         if (this._watchCallback) return this;
         this._watchCallback = ({event, target, container, action}) => {
-            if (action === this.config.action) this.toggle(target, event, container);
+            if (action !== this.config.action || YaiToggle.handledNativeEvents.has(event)) return;
+            YaiToggle.handledNativeEvents.add(event);
+            this.toggle(target, event, container);
         };
         this.host.hook(`event${this._capitalize(this.config.event)}`, this._watchCallback);
         return this;
@@ -83,7 +90,7 @@ class YaiToggle extends YaiCore {
         const wasOn = this.isOn(trigger, spec, targets);
         const on = force === null ? !this.isOn(trigger, spec, targets) : !!force;
         const detail = {trigger, targets, scope, container, event, on, context: this};
-        const veto = this._executeHook('beforeToggle', detail);
+        const veto = this.dispatchLifecycle('beforeToggle', detail);
         if (veto === false || (Array.isArray(veto) && veto.includes(false))) return null;
         if (on) this._releaseGroup(trigger, scope, event, container);
         const position = trigger.dataset.togglePosition || this.config.position;
@@ -91,9 +98,7 @@ class YaiToggle extends YaiCore {
         targets.forEach(target => this.apply(target, spec.target, on, position));
         trigger.dataset.toggleState = on ? 'on' : 'off';
         if (this.config.autoAccessibility) this._aria(trigger, targets, on);
-        this._executeHook('toggled', detail);
-        this.yaiEmit(on ? 'toggleOn' : 'toggleOff', detail);
-        this.yaiEmit('toggle', detail);
+        this.dispatchLifecycle('toggled', detail);
         if (!on) targets.forEach(target => YaiOnDemand.cancel(target));
         if (!wasOn && on && trigger.dataset.toggleState === 'on') {
             targets.filter(target => target.isConnected && target.hasAttribute('data-yai-on-demand')).forEach(target => {

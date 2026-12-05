@@ -143,8 +143,9 @@ const _YEH = class _YEH {
   }
   _executeHook(hookName, context = {}, instance = this) {
     var _a, _b;
-    const callbacks2 = (_b = (_a = instance.config) == null ? void 0 : _a.callable) == null ? void 0 : _b[hookName];
-    if (!callbacks2) return;
+    const configured = (_b = (_a = instance.config) == null ? void 0 : _a.callable) == null ? void 0 : _b[hookName];
+    const callbacks2 = typeof configured === "function" ? [configured] : Array.isArray(configured) ? configured : [];
+    if (!callbacks2.length) return;
     const results = [];
     for (const callback of callbacks2) {
       if (typeof callback === "function") {
@@ -157,16 +158,16 @@ const _YEH = class _YEH {
     if (!instance.config.callable) {
       instance.config.callable = {};
     }
-    if (!instance.config.callable[hookName]) {
-      instance.config.callable[hookName] = [];
-    }
+    const configured = instance.config.callable[hookName];
+    instance.config.callable[hookName] = typeof configured === "function" ? [configured] : Array.isArray(configured) ? configured : [];
     instance.config.callable[hookName].push(callback);
     return instance;
   }
   unhook(hookName, callback, instance = this) {
     var _a, _b;
-    const callbacks2 = (_b = (_a = instance.config) == null ? void 0 : _a.callable) == null ? void 0 : _b[hookName];
-    if (callbacks2) {
+    const configured = (_b = (_a = instance.config) == null ? void 0 : _a.callable) == null ? void 0 : _b[hookName];
+    const callbacks2 = typeof configured === "function" ? [configured] : Array.isArray(configured) ? configured : [];
+    if (callbacks2.length) {
       instance.config.callable[hookName] = callbacks2.filter((cb) => cb !== callback);
     }
     return instance;
@@ -1149,23 +1150,24 @@ class YaiOnDemand {
 }
 class YaiCore {
   constructor(customConfig = {}) {
+    const retiredConfigKeys = {
+      callbacks: "callable",
+      emitable: "lifecycle.domEvents"
+    };
+    for (const [retired, replacement] of Object.entries(retiredConfigKeys)) {
+      if (Object.prototype.hasOwnProperty.call(customConfig, retired)) {
+        throw new Error(`YaiCore: "${retired}" was removed; use "${replacement}" instead.`);
+      }
+    }
+    const retiredLifecycleNames = ["afterLoad", "loadingContent"];
+    for (const name of retiredLifecycleNames) {
+      if (Object.prototype.hasOwnProperty.call(customConfig.callable || {}, name)) {
+        throw new Error(`YaiCore: lifecycle hook "${name}" was removed; use a current canonical lifecycle name.`);
+      }
+    }
     const baseConfig = this.getDefaultConfig();
     this.config = baseConfig;
     this._safeShallowMerge(this.config, customConfig);
-    if (customConfig.callbacks && typeof customConfig.callbacks === "object") {
-      if (!this.config.callable) {
-        this.config.callable = {};
-      }
-      this._safeShallowMerge(this.config.callable, customConfig.callbacks);
-    }
-    if (customConfig.emitable && typeof customConfig.emitable === "object") {
-      this.config.emitable = {
-        ...YaiCore.getBaseEmitableEvents(),
-        ...this._safeCopyConfig(customConfig.emitable)
-      };
-    } else {
-      this.config.emitable = YaiCore.getBaseEmitableEvents();
-    }
     this.isProcessing = false;
     this.processingContainers = /* @__PURE__ */ new Set();
     this._fetchControllers = /* @__PURE__ */ new Map();
@@ -1206,6 +1208,11 @@ class YaiCore {
       },
       // Dispatch
       dispatchName: "yai.component",
+      lifecycle: {
+        // Hooks are always local and synchronous. DOM CustomEvents are
+        // opt-in because bubbling them is only useful for integrations.
+        domEvents: false
+      },
       // Lifecycle callback hooks for eventListeners
       callable: {
         // Event hub, configurable listeners
@@ -1232,15 +1239,15 @@ class YaiCore {
         contentPostLoading: null,
         // After Dynamic content is injected, but still is loading
         contentLoaded: null,
-        // When dynamic content fetch completes (hide loading UI)
+        // When dynamic content has loaded successfully
+        contentSettled: null,
+        // When loading ends, including errors or aborts
         validateUrl: null,
         // Custom URL validation for dynamic content loading
         sanitizeHtml: null,
         // Custom HTML sanitization for dynamic content
         contentReady: null,
         // When content is ready for animation
-        afterLoad: null,
-        // After everything completes
         tabClicked: null,
         // When a tab button gets clicked
         removingActiveContent: null
@@ -1291,50 +1298,6 @@ class YaiCore {
     ];
   }
   /**
-   * Static base emitable events - consistent across all Yai components
-   * These are non-overridable core events that every component should have
-   */
-  static getBaseEmitableEvents() {
-    return {
-      // Lifecycle events
-      beforeInit: "beforeInit",
-      afterInit: "afterInit",
-      beforeDestroy: "beforeDestroy",
-      afterDestroy: "afterDestroy",
-      // State events
-      processingStart: "processingStart",
-      processingEnd: "processingEnd",
-      stateChange: "stateChange",
-      // Content events
-      contentLoaded: "contentLoaded",
-      contentReady: "contentReady",
-      contentError: "contentError",
-      loadingContent: "loadingContent",
-      initializeNested: "initializeNested",
-      lastActiveClosed: "lastActiveClosed",
-      // User interaction events
-      change: "change",
-      open: "open",
-      close: "close",
-      tabClicked: "tabClicked",
-      hashChanged: "hashChanged",
-      updatingHash: "updatingHash",
-      usereventClick: "usereventClick",
-      userClick: "userClick",
-      userChange: "userChange",
-      userInput: "userInput",
-      userKeydown: "userKeydown",
-      userFocus: "userFocus",
-      userBlur: "userBlur",
-      userSubmit: "userSubmit",
-      // System events
-      error: "error",
-      notification: "notification",
-      alert: "alert",
-      nested: "nested"
-    };
-  }
-  /**
    * Factory method to create Yai Event Hub with component-specific config
    * @param {Object} selectors - Event listener selectors
    * @param {Object} aliases - Event method aliases
@@ -1381,7 +1344,7 @@ class YaiCore {
    * @param {Element} container - The closest component container element
    */
   globalMouseWatch(event, target, container) {
-    this._executeHook("globalMouseWatch", { event, target, container, context: this });
+    this.dispatchLifecycle("globalMouseWatch", { event, target, container });
   }
   // Helper method to extract event types from setListener config
   _extractEventTypes(setListener) {
@@ -1425,17 +1388,15 @@ class YaiCore {
           options.methods[eventType] = {};
         }
         options.methods[eventType][methodName] = (...args) => {
-          var _a;
+          var _a, _b;
           const [event, target, container] = args;
-          const context = this;
-          const action = target.dataset[eventType] || null;
-          const componentContainer = this.config.rootSelector ? ((_a = this.events) == null ? void 0 : _a.findClosest(target, this.config.rootSelector)) || container : container;
-          this._executeHook(`event${this._capitalize(eventType)}`, {
+          const action = target.dataset[eventType] || (((_a = this.config.events) == null ? void 0 : _a.sharedActions) ? target.dataset.action || target.dataset.handler || null : null);
+          const componentContainer = this.config.rootSelector ? ((_b = this.events) == null ? void 0 : _b.findClosest(target, this.config.rootSelector)) || container : container;
+          this.dispatchLifecycle(`event${this._capitalize(eventType)}`, {
             event,
             target,
             container: componentContainer,
-            action,
-            context
+            action
           });
         };
       }
@@ -1661,31 +1622,23 @@ class YaiCore {
     }
   }
   /**
-   * Event dispatch utility (legacy)
+   * Deliver one canonical lifecycle signal to local hooks and, when enabled,
+   * a namespaced DOM CustomEvent with the exact same payload.
    */
-  dispatch(eventName, data, target) {
-    if (this.events) {
-      this.events.dispatch(eventName, data, target || document);
-    }
-  }
-  /**
-   * Standardized event emission with namespacing
-   * @param {string} eventName - Event name from this.config.emitable
-   * @param {Object} details - Event details/data
-   */
-  yaiEmit(eventName, details = {}) {
-    const standardEventName = this.config.emitable[eventName];
-    if (!standardEventName) {
-      console.warn(`YaiCore: Unknown emitable event '${eventName}'. Available events:`, Object.keys(this.config.emitable));
-      return;
-    }
-    if (this.events) {
-      if (!details.container) {
-        details.container = document;
+  dispatchLifecycle(name, details = {}, target = null) {
+    var _a;
+    const payload = { context: this, ...details };
+    const hookResults = this._executeHook(name, payload);
+    if (((_a = this.config.lifecycle) == null ? void 0 : _a.domEvents) === true) {
+      const eventTarget = target || payload.container || payload.target || document;
+      if (eventTarget == null ? void 0 : eventTarget.dispatchEvent) {
+        eventTarget.dispatchEvent(new CustomEvent(`${this.config.dispatchName}.${name}`, {
+          bubbles: true,
+          detail: payload
+        }));
       }
-      const namespacedEvent = `${this.config.dispatchName}.${standardEventName}`;
-      this.events.dispatch(namespacedEvent, details);
     }
+    return hookResults;
   }
   debounce(callback, timeout, key = "debounced") {
     if (this.events) {
@@ -1709,7 +1662,7 @@ class YaiCore {
       this.processingContainers.delete(container);
       this.isProcessing = this.processingContainers.size > 0;
     }
-    this.yaiEmit(isProcessing ? "processingStart" : "processingEnd", {
+    this.dispatchLifecycle(isProcessing ? "processingStart" : "processingEnd", {
       container,
       globalProcessing: this.isProcessing
     });
@@ -1752,7 +1705,7 @@ class YaiCore {
     }
     const newHash = params.toString();
     if (newHash !== window.location.hash.slice(1)) {
-      this.yaiEmit("updatingHash", {
+      this.dispatchLifecycle("updatingHash", {
         newHash,
         container: container && container.closest("[data-yai-tabs]")
       });
@@ -1806,29 +1759,43 @@ class YaiCore {
    */
   _cancelFetch(container) {
     const controller = this._fetchControllers.get(container);
-    if (controller) {
-      controller.abort();
+    if (!controller) return false;
+    controller.abort();
+    if (this._fetchControllers.get(container) === controller) {
       this._fetchControllers.delete(container);
     }
+    return true;
+  }
+  /**
+   * Cancel the active dynamic-content request for one component root.
+   * @param {Element} container - The component root that owns the request
+   * @returns {boolean} Whether a request was cancelled
+   */
+  cancelContentLoad(container) {
+    return this._cancelFetch(container);
   }
   /**
    * Dynamic content loading via fetch
    */
-  async _loadContent(url, targetSelector, container, append = false, target = null) {
+  async _loadContent(url, targetSelector, container, append = false, target = null, sourceEvent = null) {
     if (!this.config.dynamicContent) return;
     const content = this.find(targetSelector, container);
     if (!content) return;
-    this.yaiEmit("loadingContent", {
-      url,
-      targetSelector,
-      container,
-      parentContainer: content.closest("[data-yai-tabs]")
-    });
     this._cancelFetch(container);
     const controller = new AbortController();
     this._fetchControllers.set(container, controller);
-    const triggerElement = this.find(`[data-url="${url}"]`, container);
-    this._executeHook("contentLoading", { container: content, isLoading: true, target });
+    this.dispatchLifecycle("contentLoading", {
+      url,
+      targetSelector,
+      container,
+      content,
+      target,
+      event: sourceEvent,
+      controller,
+      parentContainer: content.closest("[data-yai-tabs]"),
+      isLoading: true
+    });
+    const triggerElement = target || this.find(`[data-url="${url}"]`, container);
     if (!content.hasAttribute("aria-live")) {
       content.setAttribute("aria-live", "polite");
     }
@@ -1836,13 +1803,12 @@ class YaiCore {
     if (target && target.hasAttribute("data-delay")) {
       delay = parseInt(target.getAttribute("data-delay"), 10) || 0;
     }
-    if (delay > 0) {
-      await new Promise((resolve) => setTimeout(resolve, delay));
-      if (controller.signal.aborted) {
-        return;
-      }
-    }
+    let completed = false;
     try {
+      if (delay > 0) {
+        const delayCompleted2 = await this._waitForAbortableDelay(delay, controller.signal);
+        if (!delayCompleted2) return;
+      }
       const response = await fetch(url, { signal: controller.signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const html = await response.text();
@@ -1853,31 +1819,47 @@ class YaiCore {
         content.innerHTML = sanitizedHtml;
       }
       this._initializeNestedComponents(content);
-      this._executeHook("contentPostLoading", { html, url, targetSelector, container: content, target });
+      this.dispatchLifecycle("contentPostLoading", { html, url, targetSelector, container: content, target, event: sourceEvent, content });
       await this._processWhileLoading(content, target, triggerElement);
-      await this._applyPostFetchDelays(target);
+      const delayCompleted = await this._applyPostFetchDelays(target, controller.signal);
+      if (delayCompleted === false) return;
       if (triggerElement && !triggerElement.hasAttribute("data-url-refresh")) {
+        triggerElement.setAttribute("data-yai-url-loaded", "");
         triggerElement.removeAttribute("data-url");
         triggerElement.removeAttribute("data-target");
         triggerElement.removeAttribute("data-append");
       }
       this._postProcessContent(content);
-      this._executeHook("contentReady", { html, url, targetSelector, container, append, target, content });
-      this._executeHook("afterLoad", { html, url, targetSelector, container, append, target, content });
-      this.yaiEmit("contentLoaded", { url, targetSelector, container, append });
+      this.dispatchLifecycle("contentLoaded", { html, url, targetSelector, container, append, target, event: sourceEvent, content });
+      this.dispatchLifecycle("contentReady", { html, url, targetSelector, container, append, target, event: sourceEvent, content });
+      completed = true;
     } catch (error) {
-      if (error.name === "AbortError") return;
+      if (error.name === "AbortError" || controller.signal.aborted) return;
       console.warn("Failed to load content:", error);
       const errorText = this.createErrorMessage(this.config.errorPlaceholder);
       content.innerHTML = `<div class="alert alert-danger yp-3">${errorText}</div>`;
       content.classList.add("error-occurred");
       content.classList.add("active");
-      this.yaiEmit("contentError", { url, targetSelector, container, error: error.message });
+      this.dispatchLifecycle("contentError", { url, targetSelector, container, content, target, event: sourceEvent, error });
     } finally {
       content.setAttribute("aria-busy", "false");
       this._resetContentHeight(container);
-      this._executeHook("contentLoaded", { container: content, isLoading: false, target });
-      this._fetchControllers.delete(container);
+      this.dispatchLifecycle("contentSettled", {
+        url,
+        targetSelector,
+        container,
+        content,
+        append,
+        target,
+        event: sourceEvent,
+        controller,
+        aborted: controller.signal.aborted,
+        completed,
+        isLoading: false
+      });
+      if (this._fetchControllers.get(container) === controller) {
+        this._fetchControllers.delete(container);
+      }
     }
   }
   /**
@@ -1909,7 +1891,7 @@ class YaiCore {
     nestedContainers.forEach((nestedContainer) => {
       if (nestedContainer.hasAttribute("data-yai-initialized")) return;
       nestedContainer.setAttribute("data-yai-initialized", "true");
-      this.yaiEmit("initializeNested", {
+      this.dispatchLifecycle("initializeNested", {
         container: nestedContainer,
         parentContainer: content.closest("[data-yai-tabs]")
       });
@@ -1939,7 +1921,7 @@ class YaiCore {
    */
   _executeHook(hookName, context = {}, instance = this) {
     var _a, _b;
-    if (!this.events) {
+    if (!this.events || typeof this.events._executeHook !== "function") {
       const hook = (_b = (_a = this.config) == null ? void 0 : _a.callable) == null ? void 0 : _b[hookName];
       const callbacks2 = YaiCore._normalizeCallable(hook);
       if (!callbacks2.length) return void 0;
@@ -1985,7 +1967,7 @@ class YaiCore {
   destroy() {
     if (this._isDestroyed) return this;
     this._isDestroyed = true;
-    this.yaiEmit("beforeDestroy", { context: this });
+    this.dispatchLifecycle("beforeDestroy");
     if (this.events) {
       try {
         this.events.destroy();
@@ -2003,7 +1985,7 @@ class YaiCore {
     this._domCache.clear();
     this.processingContainers.clear();
     this.isProcessing = false;
-    this._executeHook("afterDestroy", { context: this });
+    this.dispatchLifecycle("afterDestroy");
     return this;
   }
   /**
@@ -2167,18 +2149,36 @@ class YaiCore {
    */
   async _processWhileLoading(_content, _target, _triggerElement) {
   }
+  /** Wait for a delay unless an owning content request is aborted. */
+  _waitForAbortableDelay(delay, signal = null) {
+    if (!delay) return Promise.resolve(!(signal == null ? void 0 : signal.aborted));
+    if (!signal) {
+      return new Promise((resolve) => setTimeout(() => resolve(true), delay));
+    }
+    if (signal.aborted) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      const timeout = setTimeout(finish, delay, true);
+      const onAbort = () => finish(false);
+      signal.addEventListener("abort", onAbort, { once: true });
+      function finish(completed) {
+        clearTimeout(timeout);
+        signal.removeEventListener("abort", onAbort);
+        resolve(completed);
+      }
+    });
+  }
   /**
-   * Apply post-fetch delays - override in components for custom delay behavior
+   * Apply post-fetch delays - override in components for custom loading behavior.
    * @param {Element} target - The button/element that triggered the loading
+   * @param {AbortSignal|null} signal - Active request signal
+   * @returns {Promise<boolean>} False when the request was cancelled
    */
-  async _applyPostFetchDelays(target) {
-    if (!target) return;
+  async _applyPostFetchDelays(target, signal = null) {
+    if (!target) return !(signal == null ? void 0 : signal.aborted);
     const postDelay = parseInt(target.getAttribute("data-post-delay"), 10) || 0;
     const minLoading = parseInt(target.getAttribute("data-min-loading"), 10) || 0;
     const delayTime = Math.max(postDelay, minLoading);
-    if (delayTime > 0) {
-      await new Promise((resolve) => setTimeout(resolve, delayTime));
-    }
+    return this._waitForAbortableDelay(delayTime, signal);
   }
   /**
    * Get user preferences and device capabilities
@@ -2299,34 +2299,25 @@ class YaiTabs extends YaiCore {
         // pointer events raw so body-delegated Swipe also receives releases
         // that happen outside the component.
         targetResolutionEvents: ["click"],
-        actionableAttributes: ["data-tab-action", "data-open"],
+        actionableAttributes: ["data-tab-action", "data-open", "data-yai-abort-control"],
         // data-click auto-generated by YaiCore
         actionableClasses: [],
         actionableTags: [],
+        // Allow a page controller to subscribe to Tabs' body-wide
+        // event stream for data-action/data-handler controls.
+        sharedActions: false,
         enableSwipe: null
       },
-      // Extend base emitable events with YaiTabs-specific ones
-      // Base events are automatically merged from YaiCore.getBaseEmitableEvents()
-      dispatchName: "yai.tabs",
-      // prefix for emitables
-      emitable: {
-        tabs: "tabs",
-        tabClicked: "tabClicked",
-        tabOpening: "tabOpening",
-        tabOpened: "tabOpened",
-        tabSwitched: "tabSwitched",
-        tabSwitching: "tabSwitching",
-        tabReady: "tabReady",
-        tabClosing: "tabClosing",
-        tabClosed: "tabClosed",
-        nested: "nested"
-      }
+      dispatchName: "yai.tabs"
+      // prefix for optional lifecycle CustomEvents
     };
     super(YaiCore.deepMerge(tabsConfig, customConfig));
     this.tabOpenAttribute = this.config.autoDisambiguate ? "data-original-id" : "data-open";
     this.tabTabAttribute = this.config.autoDisambiguate ? "data-original-id" : "data-tab";
     this.rootIndex = 0;
     this._onDemandDetails = /* @__PURE__ */ new WeakMap();
+    this._contentLoadStates = /* @__PURE__ */ new WeakMap();
+    this._abortButtons = /* @__PURE__ */ new WeakMap();
     this.swipe = null;
     this._swipeReset = null;
     this._markRootContainers();
@@ -2358,6 +2349,18 @@ class YaiTabs extends YaiCore {
       window: [{ type: "hashchange", debounce: this.config.timeout.debounce.hashchange }],
       body: ["click", "keydown"]
     };
+    this.config.events.actionableAttributes = [
+      .../* @__PURE__ */ new Set([...this.config.events.actionableAttributes || [], "data-yai-abort-control"])
+    ];
+    if (this.config.events.sharedActions) {
+      this.config.events.actionableAttributes = [
+        .../* @__PURE__ */ new Set([
+          ...this.config.events.actionableAttributes || [],
+          "data-action",
+          "data-handler"
+        ])
+      ];
+    }
     const swipe = this._getSwipeSetup();
     if (!swipe) return listeners;
     const device = YaiCore.getUserPreferences();
@@ -2410,13 +2413,35 @@ class YaiTabs extends YaiCore {
    * Auto handled hooks
    */
   handleHooks() {
-    this.hook("contentLoading", ({ container, isLoading, target }) => {
-      this.toggleLoading(container, isLoading, target);
-    }).hook("contentLoaded", ({ container, isLoading, target }) => {
-      this.toggleLoading(container, isLoading, target);
-    }).hook("removingActiveContent", ({ button, content }) => {
+    this.hook("contentLoading", ({ container, content, isLoading, target, controller }) => {
+      this.toggleLoading(content, isLoading, target);
+      this._addAbortControl(container, content, controller);
+    }).hook("contentSettled", ({ container, content, isLoading, target, controller, aborted, completed }) => {
+      this._removeAbortControl(container, content, controller);
+      const superseded = this._fetchControllers.has(container) && this._fetchControllers.get(container) !== controller;
+      if (superseded) return;
+      this.toggleLoading(content, isLoading, target);
+      if (aborted) {
+        this._restoreAbortedContent(container, content, target);
+      } else if (completed) {
+        this._finalizeDeferredRefresh(content);
+      } else {
+        this._contentLoadStates.delete(content);
+      }
+      this._onDemandDetails.delete(content);
+    }).hook("removingActiveContent", ({ target, container, button, content }) => {
+      var _a;
       if (content) YaiOnDemand.cancel(content);
-      if (typeof button.dataset.urlRefresh !== "undefined" && content) {
+      if (typeof ((_a = button == null ? void 0 : button.dataset) == null ? void 0 : _a.urlRefresh) !== "undefined" && content) {
+        const nextContent = this.find(
+          `:scope > [data-content] > [data-tab="${target == null ? void 0 : target.dataset.open}"]`,
+          container
+        );
+        const pendingLoad = nextContent && this._contentLoadStates.get(nextContent);
+        if (pendingLoad) {
+          pendingLoad.deferredRefreshContent = content;
+          return;
+        }
         setTimeout(() => {
           content.innerHTML = "";
         }, 250);
@@ -2427,6 +2452,7 @@ class YaiTabs extends YaiCore {
         (_b = (_a = document.activeElement) == null ? void 0 : _a.blur) == null ? void 0 : _b.call(_a);
       }
     }).hook("contentReady", ({ event, content, target, url, container }) => {
+      const activation = this._onDemandDetails.get(content);
       if (target) {
         if (target.style.minWidth) {
           target.style.minWidth = "auto";
@@ -2436,7 +2462,6 @@ class YaiTabs extends YaiCore {
         }
         if (target.classList.contains("active")) {
           content.classList.add("active");
-          const activation = this._onDemandDetails.get(content);
           const isExplicitActivation = (activation == null ? void 0 : activation.isDefaultInitialization) === false;
           const autofocusTarget = isExplicitActivation && this._getVisibleAutofocusTarget(content);
           if (autofocusTarget) {
@@ -2453,15 +2478,14 @@ class YaiTabs extends YaiCore {
         }
       }
       this._updateAriaStates(container);
-      this._dispatchOnDemand(content, { target, container });
+      this._dispatchOnDemand(content, { target, container, activation });
+      this._onDemandDetails.delete(content);
     });
   }
-  _dispatchOnDemand(content, { target, container }) {
+  _dispatchOnDemand(content, { target, container, activation = {} }) {
     if (!(content == null ? void 0 : content.hasAttribute("data-yai-on-demand"))) return;
     if (target && (!target.classList.contains("active") || !content.classList.contains("active"))) return;
-    const stored = this._onDemandDetails.get(content) || {};
-    this._onDemandDetails.delete(content);
-    void YaiOnDemand.run(content, { component: this, owner: this, trigger: target || null, event: null, action: "tab-open", metadata: { container, ...stored } });
+    void YaiOnDemand.run(content, { component: this, owner: this, trigger: target || null, event: null, action: "tab-open", metadata: { container, ...activation } });
   }
   /**
    * Mark root containers and optionally apply lazy component optimization
@@ -2602,7 +2626,7 @@ class YaiTabs extends YaiCore {
       document.querySelectorAll(this.config.rootSelector).forEach((container) => {
         this._updateAriaStates(container);
       });
-      this._executeHook("afterInit", { context: this }, this);
+      this.dispatchLifecycle("afterInit");
     }, 50);
     if (!("inert" in HTMLElement.prototype)) {
       console.warn("YaiTabs: `inert` not supported. Hidden panels may be clickable in this browser. Upgrade for full accessibility.");
@@ -2728,38 +2752,101 @@ class YaiTabs extends YaiCore {
   _isCustomEvent(element) {
     return this.events.config.actionableAttributes.some((attr) => element.hasAttribute(attr)) || this.events.config.actionableClasses.some((className) => element.classList.contains(className));
   }
+  /** Return the controller opener that owns a target within this Tabs scope. */
+  _getControllerOpener(target, tabContainer) {
+    var _a;
+    const opener = this.events.findClosest(target, "[data-open], [data-tab-action]");
+    if (!opener) return null;
+    const controller = (_a = opener.closest) == null ? void 0 : _a.call(opener, "[data-controller]");
+    return (controller == null ? void 0 : controller.closest(this.config.rootSelector)) === tabContainer ? opener : null;
+  }
+  /** Keep native new-tab, download, and modified-link behavior intact. */
+  _isInterceptableTabLink(event, target) {
+    if ((target == null ? void 0 : target.tagName) !== "A") return true;
+    const linkTarget = target.getAttribute("target");
+    return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && !target.hasAttribute("download") && (!linkTarget || linkTarget.toLowerCase() === "_self") && Boolean(target.dataset.url || target.hasAttribute("data-yai-url-loaded") || this._getContentUrl(target));
+  }
+  /** Resolve remote content from data-url, or from a regular anchor fallback. */
+  _getContentUrl(target) {
+    var _a, _b;
+    if (target.hasAttribute("data-yai-url-loaded") && !target.hasAttribute("data-url-refresh")) {
+      return null;
+    }
+    const dataUrl = (_a = target.dataset.url) == null ? void 0 : _a.trim();
+    if (dataUrl) return dataUrl;
+    if (target.tagName !== "A") return null;
+    const href = (_b = target.getAttribute("href")) == null ? void 0 : _b.trim();
+    if (!href || href.startsWith("#") || /^(?:javascript|mailto|tel):/i.test(href)) {
+      return null;
+    }
+    return href;
+  }
+  /** Deliver opted-in page actions through the existing Tabs event hub. */
+  _dispatchSharedAction(event, target, container = null) {
+    var _a, _b, _c;
+    const action = ((_a = target == null ? void 0 : target.dataset) == null ? void 0 : _a[event.type]) || ((_b = target == null ? void 0 : target.dataset) == null ? void 0 : _b.action) || ((_c = target == null ? void 0 : target.dataset) == null ? void 0 : _c.handler) || null;
+    if (!action) return false;
+    this.dispatchLifecycle(`event${this._capitalize(event.type)}`, {
+      event,
+      target,
+      container,
+      action
+    });
+    return true;
+  }
   /**
    * Universal event proxy - properly routes events to handlers or hooks
    */
   handleEventProxy(event, target, container) {
     if (event.type !== "click") return;
     const tabContainer = this.events.findClosest(target, this.config.rootSelector);
-    if (!tabContainer) return;
-    const hasExternalAction = !target.dataset.tabAction && Boolean(target.dataset.handler || target.dataset.action);
-    if (hasExternalAction) return;
-    const customEvent = this._isCustomEvent(target);
+    if (!tabContainer) {
+      if (this.config.events.sharedActions) {
+        this._dispatchSharedAction(event, target);
+      }
+      return;
+    }
+    const abortControl = this.events.findClosest(target, "[data-yai-abort-control]");
+    if ((abortControl == null ? void 0 : abortControl.closest(this.config.rootSelector)) === tabContainer) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.cancelContentLoad(tabContainer);
+      return;
+    }
+    const opener = this._getControllerOpener(target, tabContainer);
+    const actionTarget = opener || target;
+    const hasExternalAction = !actionTarget.dataset.tabAction && Boolean(actionTarget.dataset.handler || actionTarget.dataset.action);
+    if (hasExternalAction) {
+      if (this.config.events.sharedActions) {
+        this._dispatchSharedAction(event, actionTarget, tabContainer);
+      }
+      return;
+    }
+    const customEvent = Boolean(opener) || this._isCustomEvent(actionTarget);
     if (!customEvent) return;
-    event.stopPropagation();
-    const tabAction = target.dataset.tabAction || (target.hasAttribute("data-open") ? "open" : null);
+    const tabAction = (opener == null ? void 0 : opener.dataset.tabAction) || ((opener == null ? void 0 : opener.hasAttribute("data-open")) ? "open" : null);
     if (tabAction) {
       const method = this[tabAction];
       if (typeof method !== "function") {
         console.warn(`YaiTabs: data-tab-action="${tabAction}" has no matching method`);
         return;
       }
-      this._executeHook("tabClicked", {
+      if (!this._isInterceptableTabLink(event, opener)) return;
+      if (opener.tagName === "A") event.preventDefault();
+      event.stopPropagation();
+      this.dispatchLifecycle("tabClicked", {
         event,
-        target,
+        target: opener,
         container: tabContainer,
         context: this
       });
-      return method.call(this, target, event, tabContainer);
+      return method.call(this, opener, event, tabContainer);
     }
-    const action = target.dataset[event.type];
+    const action = actionTarget.dataset[event.type];
     if (action) {
-      this._executeHook(`event${this._capitalize(event.type)}`, {
+      this.dispatchLifecycle(`event${this._capitalize(event.type)}`, {
         event,
-        target,
+        target: actionTarget,
         container: tabContainer,
         action,
         context: this
@@ -2770,7 +2857,7 @@ class YaiTabs extends YaiCore {
    * Handle hash change events
    */
   handleHashchange(event, target) {
-    this._executeHook("eventHashchange", { event, target, context: this });
+    this.dispatchLifecycle("eventHashchange", { event, target });
     const hashParams = this.parseHash();
     const scrollPos = window.pageYOffset || document.documentElement.scrollTop;
     let allActiveTabs = document.querySelectorAll(`[data-yai-tabs][data-ref-path] .active[${this.tabOpenAttribute}]`);
@@ -2804,7 +2891,7 @@ class YaiTabs extends YaiCore {
         history.replaceState(null, null, `#${finalHash}`);
       }
     });
-    this._executeHook("eventHashchangeSwitched", { event, target, context: this });
+    this.dispatchLifecycle("eventHashchangeSwitched", { event, target });
   }
   /**
    * Build hash string from current routeMap state
@@ -2835,7 +2922,7 @@ class YaiTabs extends YaiCore {
       if ((_a = this.config.callable) == null ? void 0 : _a.eventKeydown) {
         event.stopPropagation();
         const action = target.dataset[event.type] || null;
-        this._executeHook("eventKeydown", { event, target, container, action, key: event.key, context: this });
+        this.dispatchLifecycle("eventKeydown", { event, target, container, action, key: event.key });
       }
       return;
     }
@@ -3012,7 +3099,7 @@ class YaiTabs extends YaiCore {
    */
   closeTab(target, event, container) {
     if (!this.getIsClosable(container)) return;
-    this.yaiEmit("tabClosing", { target, event, container });
+    this.dispatchLifecycle("tabClosing", { target, event, container });
     this._removeActive(target, container);
     this._removeLastActiveTab(container);
     this._cleanupSiblingContainers(container);
@@ -3056,11 +3143,17 @@ class YaiTabs extends YaiCore {
     target.removeAttribute("data-inview-default");
     const tabId = target.dataset.open;
     const content = this.find(`:scope > [data-content] > [data-tab="${tabId}"]`, container);
-    this.yaiEmit("tabOpening", { target, event, container, id: tabId }, container);
+    this.dispatchLifecycle("tabOpening", { target, event, container, id: tabId });
     if (content) {
       this._onDemandDetails.set(content, { id: tabId, isDefaultInitialization });
-      const url = target.dataset.url || null;
+      const url = this._getContentUrl(target);
       const autoAccessibility = this._hasAccessibilityEnabled(container);
+      if (url) {
+        this._contentLoadStates.set(content, {
+          button: this.find(":scope > [data-controller] [data-open].active", container),
+          content: this.find(":scope > [data-content] > [data-tab].active", container)
+        });
+      }
       this._removeActive(target, container);
       if (autoAccessibility) {
         this.findAll(":scope > [data-controller] [data-open]", container).forEach((btn) => {
@@ -3094,11 +3187,11 @@ class YaiTabs extends YaiCore {
         if (this._validateUrl(url)) {
           const append = target.dataset.append === "true";
           content.classList.remove("active");
-          this._loadContent(url, `:scope > [data-content] > [data-tab="${tabId}"]`, container, append, target);
+          this._loadContent(url, `:scope > [data-content] > [data-tab="${tabId}"]`, container, append, target, event);
         } else {
-          console.error("YaiTabs: Dynamic content loading blocked due to invalid URL:", target.dataset.url);
+          console.error("YaiTabs: Dynamic content loading blocked due to invalid URL:", url);
           this._resetContentHeight(container);
-          this._executeHook("contentReady", { content, target, container });
+          this.dispatchLifecycle("contentReady", { content, target, container, event });
         }
       }
       if (!isDefaultInitialization) {
@@ -3106,11 +3199,11 @@ class YaiTabs extends YaiCore {
         this.updateHash(container);
       }
       if (!url) {
-        this._executeHook("contentReady", { content, target, container });
+        this.dispatchLifecycle("contentReady", { content, target, container, event });
         this._resetContentHeight(container);
       }
       if (target.classList.contains("active") && content.classList.contains("active")) {
-        this.yaiEmit("tabReady", {
+        this.dispatchLifecycle("tabReady", {
           container,
           target,
           content,
@@ -3173,36 +3266,109 @@ class YaiTabs extends YaiCore {
     const index = children.indexOf(element);
     return index >= 0 ? index : Number.MAX_SAFE_INTEGER;
   }
+  /** Add one opt-in cancel control for the active request in this Tabs root. */
+  _addAbortControl(container, content, controller) {
+    var _a;
+    const abortConfig = container == null ? void 0 : container.closest("[data-abort-loading]");
+    if (!abortConfig || !content || !controller) return;
+    const existing = this._abortButtons.get(content);
+    (_a = existing == null ? void 0 : existing.button) == null ? void 0 : _a.remove();
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "yai-abort-loading";
+    button.setAttribute("data-yai-abort-control", "");
+    button.textContent = container.dataset.abortLoadingLabel || abortConfig.dataset.abortLoadingLabel || "Cancel loading";
+    button.setAttribute("aria-label", button.textContent);
+    container.classList.add("yai-has-abort-loading");
+    container.append(button);
+    this._abortButtons.set(content, { controller, button });
+  }
+  /** Remove a cancel control only when its request is the one that settled. */
+  _removeAbortControl(container, content, controller) {
+    const record = this._abortButtons.get(content);
+    if (!record || record.controller !== controller) return;
+    record.button.remove();
+    this._abortButtons.delete(content);
+    if (!container.querySelector("[data-yai-abort-control]")) {
+      container.classList.remove("yai-has-abort-loading");
+    }
+  }
+  /** Restore the prior panel when the user cancels a remote tab request. */
+  _restoreAbortedContent(container, content, target) {
+    var _a, _b;
+    const previous = this._contentLoadStates.get(content);
+    this._contentLoadStates.delete(content);
+    target == null ? void 0 : target.classList.remove(this.config.selectors.active);
+    content == null ? void 0 : content.classList.remove(this.config.selectors.active);
+    if (!((_a = previous == null ? void 0 : previous.button) == null ? void 0 : _a.isConnected) || !((_b = previous == null ? void 0 : previous.content) == null ? void 0 : _b.isConnected)) {
+      this._markRootContainer(container, false);
+      this._removeLastActiveTab(container);
+      if (container.dataset.refPath) {
+        this.routeMap.delete(container.dataset.refPath);
+        this.updateHash(container);
+      }
+      return;
+    }
+    previous.button.classList.add(this.config.selectors.active);
+    previous.content.classList.add(this.config.selectors.active);
+    this._markRootContainer(container, true);
+    this._setLastActiveTab(container);
+    if (this._hasAccessibilityEnabled(container)) {
+      this.findAll(":scope > [data-controller] [data-open]", container).forEach((button) => {
+        const active = button === previous.button;
+        button.setAttribute("aria-selected", String(active));
+        button.setAttribute("tabindex", active ? "0" : "-1");
+      });
+      previous.content.removeAttribute("aria-hidden");
+      previous.content.removeAttribute("inert");
+      previous.content.setAttribute("tabindex", "0");
+    }
+    if (container.dataset.refPath) {
+      this.routeMap.set(
+        container.dataset.refPath,
+        previous.button.dataset.originalId || previous.button.dataset.open
+      );
+      this.updateHash(container);
+    }
+  }
+  /** Clear cache-disabled prior content only after its replacement loaded. */
+  _finalizeDeferredRefresh(content) {
+    const state = this._contentLoadStates.get(content);
+    const deferredContent = state == null ? void 0 : state.deferredRefreshContent;
+    this._contentLoadStates.delete(content);
+    if (deferredContent == null ? void 0 : deferredContent.isConnected) deferredContent.innerHTML = "";
+  }
   /**
    * YaiTabs-specific loading state management
-   * Adds tab-specific loading indicators to both container and trigger button
-   * @param {Element} container - The content container
+   * Adds tab-specific loading indicators to both content area and trigger opener
+   * @param {Element} content - The loading tab panel
    * @param {boolean} isLoading - Whether to show loading state
-   * @param {Element} target - The tab button that triggered the loading
+   * @param {Element} target - The tab opener that triggered the loading
    */
-  toggleLoading(container, isLoading = true, target = null) {
-    const tabContainer = container.closest(`${this.config.rootSelector}`);
+  toggleLoading(content, isLoading = true, target = null) {
+    var _a, _b, _c, _d;
+    if (!content) return;
+    const tabContainer = content.closest(`${this.config.rootSelector}`);
     if (!tabContainer) return;
     const allNavButtons = this.findAll(":scope > [data-controller] [data-open]", tabContainer);
     if (isLoading) {
-      if (YaiTabs.hasAccessibilityEnabled(container, this.config)) {
-        container.setAttribute("aria-busy", "true");
+      if (YaiTabs.hasAccessibilityEnabled(content, this.config)) {
+        content.setAttribute("aria-busy", "true");
       }
-      container.parentNode.classList.add(this.config.selectors.isLoading);
+      (_a = content.parentElement) == null ? void 0 : _a.classList.add(this.config.selectors.isLoading);
+      (_b = target == null ? void 0 : target.classList) == null ? void 0 : _b.add(this.config.selectors.isLoading);
       allNavButtons.forEach((button) => {
         if (!button.hasAttribute("disabled")) {
           button.setAttribute("disabled", "true");
           button.setAttribute("data-loading-disabled", "");
         }
-        if (button === target) {
-          button.classList.add(this.config.selectors.isLoading);
-        }
       });
     } else {
-      if (YaiTabs.hasAccessibilityEnabled(container, this.config)) {
-        container.removeAttribute("aria-busy");
+      if (YaiTabs.hasAccessibilityEnabled(content, this.config)) {
+        content.removeAttribute("aria-busy");
       }
-      container.parentNode.classList.remove(this.config.selectors.isLoading);
+      (_c = content.parentElement) == null ? void 0 : _c.classList.remove(this.config.selectors.isLoading);
+      (_d = target == null ? void 0 : target.classList) == null ? void 0 : _d.remove(this.config.selectors.isLoading);
       allNavButtons.forEach((button) => {
         if (button.hasAttribute("data-loading-disabled")) {
           button.removeAttribute("disabled");
@@ -3216,21 +3382,19 @@ class YaiTabs extends YaiCore {
    * ARIA cleanup
    */
   _cleanupSiblingContainers(container) {
-    var _a, _b;
-    let currentNestDepth = parseInt(container.dataset.nesting || ((_b = (_a = container.offsetParent) == null ? void 0 : _a.dataset) == null ? void 0 : _b.nesting) || 0, 10);
-    currentNestDepth = currentNestDepth - 1 >= 0 ? currentNestDepth - 1 : 0;
-    const parent = container.closest(`${this.config.rootSelector}[data-nesting="${currentNestDepth}"]`);
-    if (!parent) return;
-    const siblingContainers = parent.querySelectorAll(`:scope > [data-content] > [data-tab] > ${this.config.rootSelector}`);
-    siblingContainers.forEach((sibling) => {
-      if (sibling !== container) {
-        const siblingPanel = sibling.closest("[data-tab]");
-        const isSiblingPanelActive = siblingPanel && siblingPanel.classList.contains("active");
-        if (!isSiblingPanelActive) {
+    var _a;
+    const panel = (_a = container.parentElement) == null ? void 0 : _a.closest("[data-tab]");
+    const content = panel == null ? void 0 : panel.parentElement;
+    const parent = content == null ? void 0 : content.parentElement;
+    if (!panel || !(content == null ? void 0 : content.matches("[data-content]")) || !(parent == null ? void 0 : parent.matches(this.config.rootSelector))) return;
+    for (const siblingPanel of content.children) {
+      if (!siblingPanel.matches("[data-tab]") || siblingPanel.classList.contains("active")) continue;
+      for (const sibling of siblingPanel.children) {
+        if (sibling !== container && sibling.matches(this.config.rootSelector)) {
           this._cleanupSiblingBranchParameters(sibling);
         }
       }
-    });
+    }
   }
   /**
    * Clean up hash parameters from sibling branches when switching tabs at same level
@@ -3362,7 +3526,7 @@ class YaiTabs extends YaiCore {
     for (const [refPath, tabId] of Object.entries(hashParams)) {
       const container = findRouteContainer(refPath);
       if (!container) continue;
-      const hashTarget = this.find(`button[${this.tabOpenAttribute}="${tabId}"]`, container);
+      const hashTarget = this.find(`:scope > [data-controller] [${this.tabOpenAttribute}="${tabId}"]`, container);
       if (hashTarget) {
         hashTarget.setAttribute("data-default", "");
         this.routeMap.set(refPath, tabId);
@@ -3388,7 +3552,7 @@ class YaiTabs extends YaiCore {
     if (container && typeof container.dataset.lastActive !== "undefined") {
       const getLastId = container.getAttribute("data-last-active");
       container.removeAttribute("data-last-active");
-      this._executeHook("lastActiveClosed", { id: getLastId, container });
+      this.dispatchLifecycle("lastActiveClosed", { id: getLastId, container });
     }
   }
   /**
@@ -3466,11 +3630,11 @@ class YaiTabs extends YaiCore {
     ];
     const isClosing = target.classList.contains("active");
     const [button, content] = elements;
-    this._executeHook("tabSwitching", { target, container, button, content, action: isClosing ? "closing" : "switching" });
+    this.dispatchLifecycle("tabSwitching", { target, container, button, content, action: isClosing ? "closing" : "switching" });
     elements.forEach((el, index) => {
       if (!el) return;
       if (typeof el.dataset.open !== "undefined") {
-        this._executeHook("removingActiveContent", { target, container, button, content, action: isClosing ? "closing" : "switching" });
+        this.dispatchLifecycle("removingActiveContent", { target, container, button, content, action: isClosing ? "closing" : "switching" });
       }
       if (isClosing) {
         setTimeout(() => {
@@ -3490,7 +3654,7 @@ class YaiTabs extends YaiCore {
       }
       if (elements.length === index + 1) {
         const id = el.dataset.tab || el.dataset.open;
-        this.yaiEmit("tabClosed", { id, container });
+        this.dispatchLifecycle("tabClosed", { id, container });
       }
     });
   }
@@ -3539,7 +3703,7 @@ class YaiTabs extends YaiCore {
     buttons.forEach((button, index) => {
       const tabId = button.dataset.open;
       button.id = `${containerPrefix}-tab-${tabId}`;
-      button.setAttribute("type", "button");
+      if (button.tagName === "BUTTON") button.setAttribute("type", "button");
       button.setAttribute("role", "tab");
       button.setAttribute("aria-selected", "false");
       button.setAttribute("aria-controls", `${containerPrefix}-panel-${tabId}`);

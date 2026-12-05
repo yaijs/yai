@@ -4,6 +4,8 @@
 
 ```bash
 node bench/yai-tabs/profile.mjs 25
+# Mirror max.html's deep-stress configuration.
+node bench/yai-tabs/profile.mjs 25 --no-accessibility
 ```
 
 Treat the millisecond value as jsdom-only. Parent hops, `contains()`, selector calls, and the listener count are the useful comparative signals. The profiler intentionally monkey-patches DOM and component prototypes, so it is never part of automated tests or production code.

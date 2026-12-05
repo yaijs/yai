@@ -12,30 +12,28 @@ import {YEH} from './yeh/yeh.js';
  */
 class YaiCore {
     constructor(customConfig = {}) {
+        const retiredConfigKeys = {
+            callbacks: 'callable',
+            emitable: 'lifecycle.domEvents',
+        };
+        for (const [retired, replacement] of Object.entries(retiredConfigKeys)) {
+            if (Object.prototype.hasOwnProperty.call(customConfig, retired)) {
+                throw new Error(`YaiCore: "${retired}" was removed; use "${replacement}" instead.`);
+            }
+        }
+        const retiredLifecycleNames = ['afterLoad', 'loadingContent'];
+        for (const name of retiredLifecycleNames) {
+            if (Object.prototype.hasOwnProperty.call(customConfig.callable || {}, name)) {
+                throw new Error(`YaiCore: lifecycle hook "${name}" was removed; use a current canonical lifecycle name.`);
+            }
+        }
+
         // Shared configuration with sensible defaults
         const baseConfig = this.getDefaultConfig();
 
         this.config = baseConfig;
 
         this._safeShallowMerge(this.config, customConfig);
-
-        // Handle callbacks alias for callable (backwards compatibility)
-        if (customConfig.callbacks && typeof customConfig.callbacks === 'object') {
-            if (!this.config.callable) {
-                this.config.callable = {};
-            }
-            this._safeShallowMerge(this.config.callable, customConfig.callbacks);
-        }
-
-        // Handle emitable events with safety
-        if (customConfig.emitable && typeof customConfig.emitable === 'object') {
-            this.config.emitable = {
-                ...YaiCore.getBaseEmitableEvents(),
-                ...this._safeCopyConfig(customConfig.emitable)
-            };
-        } else {
-            this.config.emitable = YaiCore.getBaseEmitableEvents();
-        }
 
         /**
          * Shared state management
@@ -98,6 +96,11 @@ class YaiCore {
 
             // Dispatch
             dispatchName: 'yai.component',
+            lifecycle: {
+                // Hooks are always local and synchronous. DOM CustomEvents are
+                // opt-in because bubbling them is only useful for integrations.
+                domEvents: false,
+            },
 
             // Lifecycle callback hooks for eventListeners
             callable: {
@@ -119,11 +122,11 @@ class YaiCore {
                 afterInit: null,
                 contentLoading: null,   // When dynamic content fetch starts (show loading UI)
                 contentPostLoading: null, // After Dynamic content is injected, but still is loading
-                contentLoaded: null,    // When dynamic content fetch completes (hide loading UI)
+                contentLoaded: null,    // When dynamic content has loaded successfully
+                contentSettled: null,   // When loading ends, including errors or aborts
                 validateUrl: null,      // Custom URL validation for dynamic content loading
                 sanitizeHtml: null,     // Custom HTML sanitization for dynamic content
                 contentReady: null,     // When content is ready for animation
-                afterLoad: null,        // After everything completes
                 tabClicked: null,       // When a tab button gets clicked
                 removingActiveContent: null,
             },
@@ -148,51 +151,6 @@ class YaiCore {
             // Focus events (naturally captured)
             'focus', 'blur', 'focusin', 'focusout'
         ];
-    }
-
-    /**
-     * Static base emitable events - consistent across all Yai components
-     * These are non-overridable core events that every component should have
-     */
-    static getBaseEmitableEvents() {
-        return {
-            // Lifecycle events
-            beforeInit: 'beforeInit',
-            afterInit: 'afterInit',
-            beforeDestroy: 'beforeDestroy',
-            afterDestroy: 'afterDestroy',
-            // State events
-            processingStart: 'processingStart',
-            processingEnd: 'processingEnd',
-            stateChange: 'stateChange',
-            // Content events
-            contentLoaded: 'contentLoaded',
-            contentReady: 'contentReady',
-            contentError: 'contentError',
-            loadingContent: 'loadingContent',
-            initializeNested: 'initializeNested',
-            lastActiveClosed: 'lastActiveClosed',
-            // User interaction events
-            change: 'change',
-            open: 'open',
-            close: 'close',
-            tabClicked: 'tabClicked',
-            hashChanged: 'hashChanged',
-            updatingHash: 'updatingHash',
-            usereventClick: 'usereventClick',
-            userClick: 'userClick',
-            userChange: 'userChange',
-            userInput: 'userInput',
-            userKeydown: 'userKeydown',
-            userFocus: 'userFocus',
-            userBlur: 'userBlur',
-            userSubmit: 'userSubmit',
-            // System events
-            error: 'error',
-            notification: 'notification',
-            alert: 'alert',
-            nested: "nested",
-        }
     }
 
     /**
@@ -263,7 +221,7 @@ class YaiCore {
      * @param {Element} container - The closest component container element
      */
     globalMouseWatch(event, target, container) {
-        this._executeHook('globalMouseWatch', { event, target, container, context: this });
+        this.dispatchLifecycle('globalMouseWatch', {event, target, container});
     }
 
     // Helper method to extract event types from setListener config
@@ -321,16 +279,18 @@ class YaiCore {
                 }
                 options.methods[eventType][methodName] = (...args) => {
                     const [event, target, container] = args;
-                    const context = this;
-                    const action = target.dataset[eventType] || null;
+                    const action = target.dataset[eventType]
+                        || (this.config.events?.sharedActions
+                            ? target.dataset.action || target.dataset.handler || null
+                            : null);
                     // A delegated listener commonly lives on body. Components
                     // should still expose their nearest root as hook scope.
                     const componentContainer = this.config.rootSelector
                         ? this.events?.findClosest(target, this.config.rootSelector) || container
                         : container;
 
-                    this._executeHook(`event${this._capitalize(eventType)}`, {
-                        event, target, container: componentContainer, action, context
+                    this.dispatchLifecycle(`event${this._capitalize(eventType)}`, {
+                        event, target, container: componentContainer, action,
                     });
                 };
             }
@@ -645,38 +605,23 @@ class YaiCore {
     }
 
     /**
-     * Event dispatch utility (legacy)
+     * Deliver one canonical lifecycle signal to local hooks and, when enabled,
+     * a namespaced DOM CustomEvent with the exact same payload.
      */
-    dispatch(eventName, data, target) {
-        if (this.events) {
-            this.events.dispatch(eventName, data, target || document);
-        }
-    }
+    dispatchLifecycle(name, details = {}, target = null) {
+        const payload = {context: this, ...details};
+        const hookResults = this._executeHook(name, payload);
 
-    /**
-     * Standardized event emission with namespacing
-     * @param {string} eventName - Event name from this.config.emitable
-     * @param {Object} details - Event details/data
-     */
-    yaiEmit(eventName, details = {}) {
-        // Get the standardized event name
-        const standardEventName = this.config.emitable[eventName];
-
-        if (!standardEventName) {
-            console.warn(`YaiCore: Unknown emitable event '${eventName}'. Available events:`, Object.keys(this.config.emitable));
-            return;
-        }
-
-        // Dispatch with YEH
-        if (this.events) {
-            if (!details.container) {
-                details.container = document
+        if (this.config.lifecycle?.domEvents === true) {
+            const eventTarget = target || payload.container || payload.target || document;
+            if (eventTarget?.dispatchEvent) {
+                eventTarget.dispatchEvent(new CustomEvent(`${this.config.dispatchName}.${name}`, {
+                    bubbles: true,
+                    detail: payload,
+                }));
             }
-            // Create namespaced event name
-            const namespacedEvent = `${this.config.dispatchName}.${standardEventName}`;
-            // Proxy handler
-            this.events.dispatch(namespacedEvent, details);
         }
+        return hookResults;
     }
 
     debounce(callback, timeout, key = 'debounced') {
@@ -704,7 +649,7 @@ class YaiCore {
         }
 
         // Dispatch processing state change using standardized events
-        this.yaiEmit(isProcessing ? 'processingStart' : 'processingEnd', {
+        this.dispatchLifecycle(isProcessing ? 'processingStart' : 'processingEnd', {
             container: container,
             globalProcessing: this.isProcessing
         });
@@ -753,7 +698,7 @@ class YaiCore {
         const newHash = params.toString();
 
         if (newHash !== window.location.hash.slice(1)) {
-            this.yaiEmit('updatingHash', {
+            this.dispatchLifecycle('updatingHash', {
                 newHash, container: container && container.closest('[data-yai-tabs]')
             });
             // Default: 'replace' for cleaner URL history
@@ -814,37 +759,49 @@ class YaiCore {
      */
     _cancelFetch(container) {
         const controller = this._fetchControllers.get(container);
-        if (controller) {
-            controller.abort();
+        if (!controller) return false;
+
+        controller.abort();
+        if (this._fetchControllers.get(container) === controller) {
             this._fetchControllers.delete(container);
         }
+        return true;
+    }
+
+    /**
+     * Cancel the active dynamic-content request for one component root.
+     * @param {Element} container - The component root that owns the request
+     * @returns {boolean} Whether a request was cancelled
+     */
+    cancelContentLoad(container) {
+        return this._cancelFetch(container);
     }
 
     /**
      * Dynamic content loading via fetch
      */
-    async _loadContent(url, targetSelector, container, append = false, target = null) {
+    async _loadContent(url, targetSelector, container, append = false, target = null, sourceEvent = null) {
         if (!this.config.dynamicContent) return;
 
         const content = this.find(targetSelector, container);
         if (!content) return;
 
-        this.yaiEmit('loadingContent', {
-            url, targetSelector, container, parentContainer: content.closest('[data-yai-tabs]')
-        });
-
         // Cancel any existing fetch for this container
         this._cancelFetch(container);
 
-        // Create new AbortController for this request
+        // Create and register the request before lifecycle consumers run. This
+        // lets UI controls cancel this exact request immediately.
         const controller = new AbortController();
         this._fetchControllers.set(container, controller);
 
-        // Find the trigger element (tab button/link that has data-url)
-        const triggerElement = this.find(`[data-url="${url}"]`, container);
+        this.dispatchLifecycle('contentLoading', {
+            url, targetSelector, container, content, target, event: sourceEvent, controller,
+            parentContainer: content.closest('[data-yai-tabs]'), isLoading: true,
+        });
 
-        // Show loading state using hook system
-        this._executeHook('contentLoading', { container: content, isLoading: true, target });
+        // Prefer the opener supplied by the component. Anchors may use href as
+        // their URL fallback and therefore have no data-url attribute to find.
+        const triggerElement = target || this.find(`[data-url="${url}"]`, container);
 
         if (!content.hasAttribute('aria-live')) {
             content.setAttribute('aria-live', 'polite');
@@ -856,17 +813,15 @@ class YaiCore {
             delay = parseInt(target.getAttribute('data-delay'), 10) || 0;
         }
 
-        // Apply delay if specified
-        if (delay > 0) {
-            await new Promise(resolve => setTimeout(resolve, delay));
-
-            // Check if request was cancelled during delay
-            if (controller.signal.aborted) {
-                return;
-            }
-        }
-
+        let completed = false;
         try {
+            // Delays are part of the request lifecycle so cancellation always
+            // reaches the terminal cleanup in finally.
+            if (delay > 0) {
+                const delayCompleted = await this._waitForAbortableDelay(delay, controller.signal);
+                if (!delayCompleted) return;
+            }
+
             const response = await fetch(url, { signal: controller.signal });
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
@@ -885,16 +840,18 @@ class YaiCore {
             this._initializeNestedComponents(content);
 
             // Process content while loading post injection in a hook
-            this._executeHook('contentPostLoading', { html, url, targetSelector, container: content, target });
+            this.dispatchLifecycle('contentPostLoading', { html, url, targetSelector, container: content, target, event: sourceEvent, content });
 
             // Process content async while loading indicator is still visible
             await this._processWhileLoading(content, target, triggerElement);
 
             // Apply post-fetch delays (data-post-delay, data-min-loading)
-            await this._applyPostFetchDelays(target);
+            const delayCompleted = await this._applyPostFetchDelays(target, controller.signal);
+            if (delayCompleted === false) return;
 
             // Remove load trigger attributes for DOM caching only if content was viewed
             if (triggerElement && !triggerElement.hasAttribute('data-url-refresh')) {
+                triggerElement.setAttribute('data-yai-url-loaded', '');
                 triggerElement.removeAttribute('data-url');
                 triggerElement.removeAttribute('data-target');
                 triggerElement.removeAttribute('data-append');
@@ -904,17 +861,13 @@ class YaiCore {
             this._postProcessContent(content);
 
             // Execute contentReady hook (perfect timing for animations)
-            this._executeHook('contentReady', { html, url, targetSelector, container, append, target, content });
-
-            // Execute afterLoad hook
-            this._executeHook('afterLoad', { html, url, targetSelector, container, append, target, content });
-
-            // Dispatch content loaded event using standardized events
-            this.yaiEmit('contentLoaded', { url, targetSelector, container, append });
+            this.dispatchLifecycle('contentLoaded', { html, url, targetSelector, container, append, target, event: sourceEvent, content });
+            this.dispatchLifecycle('contentReady', { html, url, targetSelector, container, append, target, event: sourceEvent, content });
+            completed = true;
         }
         catch (error) {
             // Handle AbortError (request was cancelled)
-            if (error.name === 'AbortError') return;
+            if (error.name === 'AbortError' || controller.signal.aborted) return;
 
             console.warn('Failed to load content:', error);
             const errorText = this.createErrorMessage(this.config.errorPlaceholder);
@@ -924,7 +877,7 @@ class YaiCore {
             content.classList.add('active');
 
             // Dispatch error event using standardized events
-            this.yaiEmit('contentError', { url, targetSelector, container, error: error.message });
+            this.dispatchLifecycle('contentError', { url, targetSelector, container, content, target, event: sourceEvent, error });
         }
         finally {
             // Clear ARIA busy state
@@ -933,11 +886,17 @@ class YaiCore {
             // Reset content height after dynamic content settles
             this._resetContentHeight(container);
 
-            // Execute terminal cleanup hook exactly once for success, failure, or abort.
-            this._executeHook('contentLoaded', { container: content, isLoading: false, target });
+            // Terminal cleanup runs once for success, failure, or abort.
+            this.dispatchLifecycle('contentSettled', {
+                url, targetSelector, container, content, append, target, event: sourceEvent, controller,
+                aborted: controller.signal.aborted, completed, isLoading: false,
+            });
 
-            // Clean up fetch controller
-            this._fetchControllers.delete(container);
+            // A superseding request owns this map entry. Never let an older
+            // request erase it while its own abort cleanup finishes.
+            if (this._fetchControllers.get(container) === controller) {
+                this._fetchControllers.delete(container);
+            }
         }
     }
 
@@ -980,7 +939,7 @@ class YaiCore {
             nestedContainer.setAttribute('data-yai-initialized', 'true');
 
             // Dispatch event to initialize nested component (legacy dispatch for cross-component communication)
-            this.yaiEmit('initializeNested', {
+            this.dispatchLifecycle('initializeNested', {
                 container: nestedContainer,
                 parentContainer: content.closest('[data-yai-tabs]')
             });
@@ -1010,7 +969,7 @@ class YaiCore {
      * @returns {*} Result from callback execution
      */
     _executeHook(hookName, context = {}, instance = this) {
-        if (!this.events) {
+        if (!this.events || typeof this.events._executeHook !== 'function') {
             // Events not initialized - normalize the legacy function and modern
             // array forms to the same callable contract as YEH.
             const hook = this.config?.callable?.[hookName];
@@ -1063,7 +1022,7 @@ class YaiCore {
         if (this._isDestroyed) return this;
         this._isDestroyed = true;
 
-        this.yaiEmit('beforeDestroy', {context: this});
+        this.dispatchLifecycle('beforeDestroy');
         if (this.events) {
             try { this.events.destroy(); } catch (_) { }
             this.events = null;
@@ -1075,7 +1034,7 @@ class YaiCore {
         this._domCache.clear();
         this.processingContainers.clear();
         this.isProcessing = false;
-        this._executeHook('afterDestroy', {context: this});
+        this.dispatchLifecycle('afterDestroy');
         return this;
     }
 
@@ -1293,12 +1252,35 @@ class YaiCore {
         // Empty hook - override in subclasses for custom processing
     }
 
+    /** Wait for a delay unless an owning content request is aborted. */
+    _waitForAbortableDelay(delay, signal = null) {
+        if (!delay) return Promise.resolve(!signal?.aborted);
+        if (!signal) {
+            return new Promise(resolve => setTimeout(() => resolve(true), delay));
+        }
+        if (signal.aborted) return Promise.resolve(false);
+
+        return new Promise(resolve => {
+            const timeout = setTimeout(finish, delay, true);
+            const onAbort = () => finish(false);
+            signal.addEventListener('abort', onAbort, {once: true});
+
+            function finish(completed) {
+                clearTimeout(timeout);
+                signal.removeEventListener('abort', onAbort);
+                resolve(completed);
+            }
+        });
+    }
+
     /**
-     * Apply post-fetch delays - override in components for custom delay behavior
+     * Apply post-fetch delays - override in components for custom loading behavior.
      * @param {Element} target - The button/element that triggered the loading
+     * @param {AbortSignal|null} signal - Active request signal
+     * @returns {Promise<boolean>} False when the request was cancelled
      */
-    async _applyPostFetchDelays(target) {
-        if (!target) return;
+    async _applyPostFetchDelays(target, signal = null) {
+        if (!target) return !signal?.aborted;
 
         // Check for post-delay attribute
         const postDelay = parseInt(target.getAttribute('data-post-delay'), 10) || 0;
@@ -1309,9 +1291,7 @@ class YaiCore {
         // Apply the longer of the two delays
         const delayTime = Math.max(postDelay, minLoading);
 
-        if (delayTime > 0) {
-            await new Promise(resolve => setTimeout(resolve, delayTime));
-        }
+        return this._waitForAbortableDelay(delayTime, signal);
     }
 
     /**

@@ -172,8 +172,13 @@ class YEH {
     }
 
     _executeHook(hookName, context = {}, instance = this) {
-        const callbacks = instance.config?.callable?.[hookName];
-        if (!callbacks) return;
+        const configured = instance.config?.callable?.[hookName];
+        const callbacks = typeof configured === 'function'
+            ? [configured]
+            : Array.isArray(configured)
+                ? configured
+                : [];
+        if (!callbacks.length) return;
 
         const results = [];
         for (const callback of callbacks) {
@@ -189,16 +194,24 @@ class YEH {
         if (!instance.config.callable) {
             instance.config.callable = {};
         }
-        if (!instance.config.callable[hookName]) {
-            instance.config.callable[hookName] = [];
-        }
+        const configured = instance.config.callable[hookName];
+        instance.config.callable[hookName] = typeof configured === 'function'
+            ? [configured]
+            : Array.isArray(configured)
+                ? configured
+                : [];
         instance.config.callable[hookName].push(callback);
         return instance;
     }
 
     unhook(hookName, callback, instance = this) {
-        const callbacks = instance.config?.callable?.[hookName];
-        if (callbacks) {
+        const configured = instance.config?.callable?.[hookName];
+        const callbacks = typeof configured === 'function'
+            ? [configured]
+            : Array.isArray(configured)
+                ? configured
+                : [];
+        if (callbacks.length) {
             instance.config.callable[hookName] = callbacks.filter(cb => cb !== callback);
         }
         return instance;

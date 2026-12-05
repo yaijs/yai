@@ -426,19 +426,20 @@ class YaiTabsSwipe {
         const getRoot = container.closest('[data-yai-tabs][data-orientation-hint]');
         if (!getRoot) return;
 
-        // Find the content container in root (simple, stable location)
+        // Keep the hint outside the mutable panel tree. A direct child avoids
+        // colliding with hints from nested swipe components and survives panel
+        // replacement by data-url loading.
         const contentContainer = getRoot.querySelector(':scope > [data-content]');
         if (!contentContainer) return;
 
-        // Find or create the hint element (always in root's [data-content])
-        let hint = contentContainer.querySelector('.yai-orientation-hint');
+        // One hint belongs to one orientation-aware root.
+        let hint = getRoot.querySelector(':scope > .yai-orientation-hint');
 
         if (!hint) {
-            // Create hint only once and append to root's content container
             hint = document.createElement('div');
             hint.className = 'yai-orientation-hint';
             hint.dataset.mousedownIgnore = true;
-            contentContainer.appendChild(hint);
+            contentContainer.insertAdjacentElement('afterend', hint);
         }
 
         // Prepare new hint text
@@ -542,7 +543,7 @@ class YaiTabsSwipe {
     }
 
     /**
-     * Auto-detect axis from container's aria-orientation attribute
+     * Auto-detect axis from explicit ARIA metadata or the Tabs navigation side.
      * @param {HTMLElement} container - Tabs container element
      * @returns {'horizontal'|'vertical'|'both'} Detected axis
      * @private
@@ -555,7 +556,9 @@ class YaiTabsSwipe {
             return effectiveConfig.axis;
         }
 
-        // Try to get aria-orientation from nav element or container
+        // ARIA orientation is set lazily by YaiTabs on interaction. Prefer it
+        // when present, but initial/default tabs need the declarative data-nav
+        // fallback before that first interaction has happened.
         const nav = container.querySelector(':scope > nav[data-controller]');
         const orientation = nav?.getAttribute('aria-orientation') || container.getAttribute('aria-orientation');
 
@@ -566,7 +569,15 @@ class YaiTabsSwipe {
             return 'horizontal';
         }
 
-        // Default to 'both' if no orientation specified
+        const navSide = container.dataset.nav;
+        if (navSide === 'left' || navSide === 'right') {
+            return 'vertical';
+        }
+        if (navSide === 'top' || navSide === 'bottom') {
+            return 'horizontal';
+        }
+
+        // No explicit orientation or navigation side: allow both directions.
         return 'both';
     }
 

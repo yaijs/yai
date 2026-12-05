@@ -283,15 +283,13 @@ Your local INP value of <span class="hljs-number">1</span>,<span class="hljs-num
                     <div class="option-group">
                         <h3>Lifecycle Hooks</h3>
 <pre><code>// Hook system for custom loading behavior
-callbacks: {
+callable: {
   // When loading state should be applied
-  <b>setLoading: null,</b>
-  // When loading state should be removed
-  <b>removeLoading: null,</b>
+  <b>contentLoading: null,</b>
   // When content is ready for animation
   <b>contentReady: null,</b>
-  // After everything completes
-  <b>afterLoad: null,</b>
+  // When the request settles, including errors or aborts
+  <b>contentSettled: null,</b>
 }</code></pre>
                     </div>
 

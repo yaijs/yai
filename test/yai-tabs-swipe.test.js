@@ -20,6 +20,35 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
     expect(second).toHaveBeenCalledOnce();
   });
 
+  it('derives the swipe axis from data-nav before lazy ARIA orientation exists', () => {
+    document.body.innerHTML = `
+      <div id="vertical" data-yai-tabs data-swipe data-nav="left"><nav data-controller></nav></div>
+      <div id="horizontal" data-yai-tabs data-swipe data-nav="bottom"><nav data-controller></nav></div>
+    `;
+    const swipe = new YaiTabsSwipe({axis: 'auto'});
+
+    expect(swipe.detectAxisFromContainer(document.querySelector('#vertical'))).toBe('vertical');
+    expect(swipe.detectAxisFromContainer(document.querySelector('#horizontal'))).toBe('horizontal');
+  });
+
+  it('places an orientation hint directly after the owning content container', () => {
+    document.body.innerHTML = `
+      <div id="root" data-yai-tabs data-swipe data-orientation-hint>
+        <div data-content><section data-tab="one" class="active"><div data-yai-tabs data-swipe><div data-content></div></div></section></div>
+      </div>
+    `;
+    const swipe = new YaiTabsSwipe();
+    const root = document.querySelector('#root');
+    const nested = root.querySelector('[data-yai-tabs][data-swipe]:not(#root)');
+
+    swipe.showOrientationHint(nested, 'vertical');
+
+    const content = root.querySelector(':scope > [data-content]');
+    const hint = root.querySelector(':scope > .yai-orientation-hint');
+    expect(content.nextElementSibling).toBe(hint);
+    expect(hint.textContent).toBe('↑ Swipe vertically ↓');
+  });
+
   it('supports null-prototype callable configs and clears pending timeouts', () => {
     const swipe = new YaiTabsSwipe();
     swipe.config.callable = Object.assign(Object.create(null), {swipeStart: null});
@@ -45,6 +74,8 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
     const listeners = [...tabs.events.eventListeners.values()];
     expect(listeners.some(listener => listener.element === document.body && listener.eventType === 'mousedown')).toBe(true);
     expect(listeners.some(listener => listener.element.matches?.('[data-yai-tabs]'))).toBe(false);
+    expect(listeners.some(listener => listener.element === window && listener.eventType === 'mouseup')).toBe(true);
+    expect(listeners.some(listener => listener.element === window && listener.eventType === 'blur')).toBe(true);
 
     const secondButton = document.querySelector('[data-open="two"]');
     secondButton.click();
@@ -72,6 +103,107 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
     expect(document.querySelector('.details-0').classList.contains('hidden')).toBe(false);
     expect(countListeners()).toEqual({window: {hashchange: 1}, body: {click: 1, keydown: 1}});
     toggle.destroy();
+    tabs.destroy();
+  });
+
+  it('shares configured body events with page-level action subscribers', () => {
+    document.body.innerHTML = `<button id="outside" data-action="outsideAction">Outside</button><main data-yai-tabs><nav data-controller><button data-open="one">One</button></nav><div data-content><section data-tab="one"><button id="inside" data-action="insideAction">Inside</button><select id="setting" data-action="changeAction"><option>One</option></select></section></div></main>`;
+    const tabs = new YaiTabs({
+      autoFocus: false,
+      events: {
+        sharedActions: true,
+        setListener: {body: ['click', 'change']},
+      },
+    });
+    const clicks = vi.fn();
+    const changes = vi.fn();
+    tabs.hook('eventClick', clicks).hook('eventChange', changes);
+
+    document.querySelector('#inside').click();
+    document.querySelector('#outside').click();
+    document.querySelector('#setting').dispatchEvent(new Event('change', {bubbles: true}));
+
+    expect(clicks.mock.calls.map(([payload]) => payload.action)).toEqual(['insideAction', 'outsideAction']);
+    expect(changes).toHaveBeenCalledWith(expect.objectContaining({action: 'changeAction'}), tabs);
+    tabs.destroy();
+  });
+
+  it('keeps loading state inside the owning Tabs component', () => {
+    document.body.innerHTML = `<main data-yai-tabs><nav data-controller><button data-open="remote">Remote</button></nav><div data-content><section data-tab="remote"></section></div></main>`;
+    const tabs = new YaiTabs({autoFocus: false});
+    const container = document.querySelector('[data-yai-tabs]');
+    const content = document.querySelector('[data-tab="remote"]');
+    const opener = document.querySelector('[data-open="remote"]');
+    const contentArea = content.parentElement;
+
+    tabs.dispatchLifecycle('contentLoading', {container, content, target: opener, isLoading: true});
+
+    expect(document.body.classList.contains('yai-loading')).toBe(false);
+    expect(opener.classList.contains('yai-loading')).toBe(true);
+    expect(contentArea.classList.contains('yai-loading')).toBe(true);
+
+    tabs.dispatchLifecycle('contentSettled', {container, content, target: opener, isLoading: false});
+
+    expect(opener.classList.contains('yai-loading')).toBe(false);
+    expect(contentArea.classList.contains('yai-loading')).toBe(false);
+    tabs.destroy();
+  });
+
+  it('adds an opt-in abort control that reuses the delegated Tabs click listener', () => {
+    document.body.innerHTML = `<main data-yai-tabs data-abort-loading><nav data-controller><button data-open="remote">Remote</button></nav><div data-content><section data-tab="remote"></section></div></main>`;
+    const tabs = new YaiTabs({autoFocus: false});
+    const container = document.querySelector('[data-yai-tabs]');
+    const content = document.querySelector('[data-tab="remote"]');
+    const opener = document.querySelector('[data-open="remote"]');
+    const controller = new AbortController();
+    tabs._fetchControllers.set(container, controller);
+
+    tabs.dispatchLifecycle('contentLoading', {container, content, target: opener, controller, isLoading: true});
+    const abortControl = container.querySelector('[data-yai-abort-control]');
+
+    expect(abortControl).not.toBeNull();
+    abortControl.click();
+    expect(controller.signal.aborted).toBe(true);
+
+    tabs.dispatchLifecycle('contentSettled', {container, content, target: opener, controller, isLoading: false});
+    expect(container.querySelector('[data-yai-abort-control]')).toBeNull();
+    tabs.destroy();
+  });
+
+  it('inherits abort controls for dynamically nested Tabs roots', () => {
+    document.body.innerHTML = `<main data-yai-tabs data-abort-loading><nav data-controller><button data-open="parent">Parent</button></nav><div data-content><section data-tab="parent"><div id="nested" data-yai-tabs><nav data-controller><button data-open="remote">Remote</button></nav><div data-content><section data-tab="remote"></section></div></div></section></div></main>`;
+    const tabs = new YaiTabs({autoFocus: false});
+    const container = document.querySelector('#nested');
+    const content = container.querySelector('[data-tab="remote"]');
+    const opener = container.querySelector('[data-open="remote"]');
+    const controller = new AbortController();
+    tabs._fetchControllers.set(container, controller);
+
+    tabs.dispatchLifecycle('contentLoading', {container, content, target: opener, controller, isLoading: true});
+
+    expect(container.querySelector('[data-yai-abort-control]')).not.toBeNull();
+    tabs.destroy();
+  });
+
+  it('restores cache-disabled prior content after an aborted replacement request', async () => {
+    document.body.innerHTML = `<main data-yai-tabs><nav data-controller><button class="active" data-open="one" data-url-refresh>One</button><button data-open="two" data-url="/remote.html" data-delay="1000">Two</button></nav><div data-content><section class="active" data-tab="one">Kept content</section><section data-tab="two"></section></div></main>`;
+    const tabs = new YaiTabs({autoFocus: false});
+    const container = document.querySelector('[data-yai-tabs]');
+    const previousContent = document.querySelector('[data-tab="one"]');
+    const nextButton = document.querySelector('[data-open="two"]');
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    tabs.openTab(nextButton, null, container);
+    expect(previousContent.textContent).toBe('Kept content');
+    expect(tabs.cancelContentLoad(container)).toBe(true);
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    expect(previousContent.textContent).toBe('Kept content');
+    expect(previousContent.classList.contains('active')).toBe(true);
+    expect(document.querySelector('[data-open="one"]').classList.contains('active')).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
     tabs.destroy();
   });
 
@@ -209,6 +341,106 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
 
     expect(secondButton.classList.contains('active')).toBe(true);
     expect(document.querySelector('[data-tab="two"]').classList.contains('active')).toBe(true);
+    tabs.destroy();
+  });
+
+  it('releases activation metadata after an ordinary panel becomes ready', () => {
+    document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button data-open="one">One</button></nav><div data-content><section data-tab="one"></section></div></div>`;
+    const tabs = new YaiTabs({autoFocus: false});
+    const button = document.querySelector('[data-open="one"]');
+    const panel = document.querySelector('[data-tab="one"]');
+
+    button.click();
+
+    expect(tabs._onDemandDetails.has(panel)).toBe(false);
+    tabs.destroy();
+  });
+
+  it('opens a URL-backed anchor from a child click and uses href as the fallback URL', () => {
+    document.body.innerHTML = `<div data-yai-tabs><nav data-controller><a id="remote-tab" href="./remote.html" data-open="remote"><span id="remote-icon">Remote</span></a></nav><div data-content><section data-tab="remote"></section></div></div>`;
+    const tabs = new YaiTabs({autoFocus: false});
+    const loadContent = vi.spyOn(tabs, '_loadContent').mockImplementation(() => {});
+    const icon = document.querySelector('#remote-icon');
+    const link = document.querySelector('[data-open="remote"]');
+    const event = new MouseEvent('click', {bubbles: true, cancelable: true, button: 0});
+
+    const dispatched = icon.dispatchEvent(event);
+
+    expect(dispatched).toBe(false);
+    expect(event.defaultPrevented).toBe(true);
+    expect(link.classList.contains('active')).toBe(true);
+    expect(loadContent).toHaveBeenCalledWith(
+      './remote.html', expect.any(String), expect.any(Element), false, link, event,
+    );
+    expect(link.getAttribute('type')).toBeNull();
+    expect(link.getAttribute('role')).toBe('tab');
+    tabs.destroy();
+  });
+
+  it('restores cached nested anchor content instead of re-fetching its fallback href', async () => {
+    document.body.innerHTML = `<main data-yai-tabs><nav data-controller><a href="/examples.html" data-open="examples">Examples</a></nav><div data-content><section data-tab="examples"></section></div></main>`;
+    const fetchMock = vi.fn(url => Promise.resolve({
+      ok: true,
+      text: async () => url === '/examples.html'
+        ? `<div data-yai-tabs><nav data-controller><button data-open="overview" data-default>Overview</button><a href="./examples/hooks.html" data-url="/hooks.html" data-open="hooks">Hooks</a><button data-open="about">About</button></nav><div data-content><section data-tab="overview"></section><section data-tab="hooks"></section><section data-tab="about"></section></div></div>`
+        : '<article id="hook-content">Hooks content</article>',
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    const postLoading = vi.fn();
+    const tabs = new YaiTabs({
+      autoFocus: false,
+      callable: {contentPostLoading: [postLoading]},
+    });
+    const waitForLoad = () => new Promise(resolve => setTimeout(resolve, 30));
+
+    document.querySelector('[data-open="examples"]').click();
+    await waitForLoad();
+    const hooks = document.querySelector('[data-open="hooks"]');
+    hooks.click();
+    await waitForLoad();
+
+    document.querySelector('[data-open="about"]').click();
+    hooks.click();
+    await waitForLoad();
+
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/examples.html', '/hooks.html']);
+    expect(document.querySelector('#hook-content')?.textContent).toBe('Hooks content');
+    expect(postLoading).toHaveBeenCalledTimes(2);
+    tabs.destroy();
+  });
+
+  it('preserves native anchor behavior for modified, new-tab, and download clicks', () => {
+    document.body.innerHTML = `<div data-yai-tabs><nav data-controller><a id="remote-tab" href="./remote.html" data-open="remote">Remote</a></nav><div data-content><section data-tab="remote"></section></div></div>`;
+    const tabs = new YaiTabs({autoFocus: false});
+    const link = document.querySelector('[data-open="remote"]');
+    const openTab = vi.spyOn(tabs, 'openTab');
+
+    [
+      new MouseEvent('click', {bubbles: true, cancelable: true, ctrlKey: true}),
+      new MouseEvent('click', {bubbles: true, cancelable: true, button: 1}),
+    ].forEach(event => {
+      tabs.handleEventProxy(event, link, link.closest('[data-yai-tabs]'));
+      expect(event.defaultPrevented).toBe(false);
+    });
+
+    link.setAttribute('target', '_blank');
+    const newTabEvent = new MouseEvent('click', {bubbles: true, cancelable: true});
+    tabs.handleEventProxy(newTabEvent, link, link.closest('[data-yai-tabs]'));
+    expect(newTabEvent.defaultPrevented).toBe(false);
+
+    link.removeAttribute('target');
+    link.setAttribute('download', 'remote.html');
+    const downloadEvent = new MouseEvent('click', {bubbles: true, cancelable: true});
+    tabs.handleEventProxy(downloadEvent, link, link.closest('[data-yai-tabs]'));
+    expect(downloadEvent.defaultPrevented).toBe(false);
+
+    link.removeAttribute('download');
+    link.setAttribute('href', 'mailto:hello@example.test');
+    const mailEvent = new MouseEvent('click', {bubbles: true, cancelable: true});
+    tabs.handleEventProxy(mailEvent, link, link.closest('[data-yai-tabs]'));
+    expect(mailEvent.defaultPrevented).toBe(false);
+
+    expect(openTab).not.toHaveBeenCalled();
     tabs.destroy();
   });
 

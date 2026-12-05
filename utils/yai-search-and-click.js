@@ -110,7 +110,8 @@ class YaiSearchAndClick {
     calculateTotalSteps(roadMap, maxIterations) {
         const goInSteps = roadMap.goIn.length;
         const loopSteps = roadMap.loop.length * maxIterations;
-        return goInSteps + loopSteps;
+        const goOutSteps = roadMap.goOut?.length || 0;
+        return goInSteps + loopSteps + goOutSteps;
     }
 
     /**
@@ -366,6 +367,24 @@ class YaiSearchAndClick {
 
                 // Extra delay for AJAX loading on the last item
                 await new Promise(resolve => setTimeout(resolve, this.timeouts.ajax));
+            }
+
+            // Optional final navigation inside the last injected component.
+            // This is useful for leaving a long-running recursive demo on a
+            // stable summary panel instead of whichever panel loaded last.
+            for (const step of roadMap.goOut || []) {
+                if (!currentContainer) break;
+                const button = this.getTargetButton(currentContainer, step.open);
+                if (!button) {
+                    console.warn('YaiSearchAndClick: Button not found for final tab:', step.open);
+                    break;
+                }
+
+                this.click(button);
+                await this.waitForLoading(button);
+                await new Promise(resolve => setTimeout(resolve, this.timeouts.goIn));
+                this.stepProgress();
+                this.scrollIntoView(currentContainer, { block: 'center' });
             }
         } finally {
             // End timing and log results

@@ -61,10 +61,11 @@
     border-bottom: 1px solid var(--yai-tabs-color-surface-alt);
     background: var(--yai-tabs-nav-background);
   }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] button { border: 0; border-radius: .5rem; padding: .6rem .85rem; color: var(--yai-tabs-color-text-muted); background: transparent; font: inherit; cursor: pointer; }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] button:hover { --yai-tabs-color-text-muted: var(--yai-tabs-color-accent); }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] button:hover,
-  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] button.active { color: var(--yai-tabs-color-accent-contrast); background: var(--yai-tabs-nav-button-active-background); }
+  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] :is(button, a[data-open]) { border: 0; border-radius: .5rem; padding: .6rem .85rem; color: var(--yai-tabs-color-text-muted); background: transparent; font: inherit; cursor: pointer; }
+  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] :is(button, a[data-open]):hover { --yai-tabs-color-text-muted: var(--yai-tabs-color-accent); }
+  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] :is(button, a[data-open]):hover,
+  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] :is(button, a[data-open]).active { color: var(--yai-tabs-color-accent-contrast); background: var(--yai-tabs-nav-button-active-background); text-shadow: 0.6px 0 currentColor, -0.6px 0 currentColor; }
+  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] :is(button, a[data-open]).yai-loading { --yai-tabs-color-accent-contrast: transparent; }
   main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > [data-content-fragment] { padding: var(--yai-tabs-content-padding); }
   main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > [data-content-fragment] hr { opacity: .2; }
   main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > [data-content-fragment] a { color: var(--yai-tabs-color-success); }
@@ -87,12 +88,12 @@
 
   <main data-yai-tabs data-closable="false" data-theme="catalogue" data-color-scheme="dark" data-color-accent="dark" data-behavior="zoom" data-swipe data-ref-path="examples">
     <nav data-controller aria-label="Example categories">
-      <button data-open="overview" data-url="./content/overview.html" data-default data-min-loading="100">Overview</button>
-      <button data-open="tabs" data-url="./content/yai-tabs.html" data-min-loading="350">YaiTabs</button>
-      <button data-open="yeh" data-url="./content/yeh.html" data-min-loading="350">YEH</button>
-      <button data-open="utilities" data-url="./content/utilities.html" data-min-loading="350">Utilities</button>
-      <button data-open="worker" data-url="./content/worker.html" data-min-loading="350">YaiWorker</button>
-      <button data-open="examples" data-url="./content/examples.html" data-min-loading="250">Examples</button>
+      <a href="./content/overview.html" data-open="overview" data-default data-min-loading="100">Overview</a>
+      <a href="./content/yai-tabs.html" data-open="tabs" data-min-loading="350">YaiTabs</a>
+      <a href="./content/yeh.html" data-open="yeh" data-min-loading="350">YEH</a>
+      <a href="./content/utilities.html" data-open="utilities" data-min-loading="350">Utilities</a>
+      <a href="./content/worker.html" data-open="worker" data-min-loading="350">YaiWorker</a>
+      <a href="./content/examples.html" data-open="examples" data-min-loading="250">Examples</a>
     </nav>
     <div data-content>
       <section data-tab="overview" data-spaceless></section>
@@ -109,12 +110,38 @@
   <script type="module">
     import { YaiOnDemand, YaiTabs } from '../../dist/yai-bundle.js';
 
+    // Fragment-safe entry route for tools that do not retain #hash values.
+    // Example: ?yaiq=examples%3Dexamples%26examples-sandbox%3Dhooks
+    // Normalize it before Tabs reads the hash; the normal hash router remains
+    // the single source of navigation state afterwards.
+    const requestUrl = new URL(window.location.href);
+    const queryRoute = requestUrl.searchParams.get('yaiq');
+    if (!window.location.hash && queryRoute) {
+      const entries = [...new URLSearchParams(queryRoute)]
+        .filter(([key, value]) => key && value);
+      if (entries.length) {
+        requestUrl.searchParams.delete('yaiq');
+        requestUrl.hash = new URLSearchParams(entries).toString();
+        history.replaceState(null, '', requestUrl);
+      }
+    }
+
     YaiOnDemand.register('catalogue.hooks', async context => {
       const {mountHooksExample} = await import('./modules/hooks-example.js');
       mountHooksExample(context);
     });
 
     const tabs = new YaiTabs({
+      callable: {
+        // Fragments use document-relative href values for direct requests.
+        // Once injected into this catalogue, switch only marked links to the
+        // catalogue-relative route without changing their no-JS fallback.
+        contentPostLoading: [({container}) => {
+          container.querySelectorAll('[data-catalogue-href]').forEach(link => {
+            link.setAttribute('href', link.dataset.catalogueHref);
+          });
+        }],
+      },
       events: {
         setListener: {
           window: [{type: 'hashchange', debounce: 500}],

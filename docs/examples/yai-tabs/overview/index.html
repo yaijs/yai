@@ -3,45 +3,45 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>YaiTabs - Advanced Tab Browser Component - local-dev-many-title</title>
+<title>YaiTabs - Advanced Tab Component</title>
 <meta name="description" content="Advanced Tab Browser Component with 9 animations, Dynamic content support, DeepLinks & implements WCAG 2.1 AA compliant tab navigation with full screen reader support">
 <link rel="icon" href="../../favicon.ico" type="image/x-icon">
 <link rel="stylesheet" href="../../../../tabs/yai-tabs.css">
 <link rel="stylesheet" href="./overview.css">
 <!-- No script, shows all content (except dynamically loaded of course) -->
 <noscript>
-    <style>
-    [data-yai-tabs][data-behavior] [data-tab] {
-        filter: none;
-    }
-    [data-yai-tabs][data-nav] nav[data-controller] {
-        display: none;
-    }
-    [data-yai-tabs] [data-tab].active {
-        min-height: auto;
-    }
-    [data-yai-tabs] [data-tab],
-    [data-yai-tabs][data-behavior] [data-tab] {
-        display: block;
-        position: static;
-        top: 0;
-        width: 100%;
-        height: auto;
-        overflow: visible;
-        visibility: visible;
-        opacity: 1;
-        pointer-events: all;
-        background: var(--yai-bg);
-    }
-    [data-yai-tabs]:not(.tab-active) [data-content]:before,
-    [data-yai-tabs] [data-content]:before {
-        content: '';
-        display: none;
-        right: unset;
-        bottom: unset;
-        z-index: -1;
-    }
-    </style>
+  <style>
+  [data-yai-tabs][data-behavior] [data-tab] {
+      filter: none;
+  }
+  [data-yai-tabs][data-nav] nav[data-controller] {
+      display: none;
+  }
+  [data-yai-tabs] [data-tab].active {
+      min-height: auto;
+  }
+  [data-yai-tabs] [data-tab],
+  [data-yai-tabs][data-behavior] [data-tab] {
+      display: block;
+      position: static;
+      top: 0;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      visibility: visible;
+      opacity: 1;
+      pointer-events: all;
+      background: var(--yai-bg);
+  }
+  [data-yai-tabs]:not(.tab-active) [data-content]:before,
+  [data-yai-tabs] [data-content]:before {
+      content: '';
+      display: none;
+      right: unset;
+      bottom: unset;
+      z-index: -1;
+  }
+  </style>
 </noscript>
 </head>
 <body class="example-init">
@@ -56,7 +56,7 @@
         </a>
       </h1>
       <hr>
-      <h2>The browser-tab operating system for building applications inside applications inside applications...</h2>
+      <h2>The browser-tab operating system for building applications inside applications inside applications</h2>
     </div>
   </header>
 
@@ -93,25 +93,24 @@
               </div>
               <hr class="ym-0">
               <div class="yai-hero-2">
-                <h3>Event Delegation Architecture</h3>
-                <p class="ymb-">This
-                  <i data-click="highlight-container" class="yai-btn-link" title="Click to highlight the Tab Component">entire tab component</i>
-                  uses <b>5 root listeners</b> <small>(two are required, the remaining ones are added via tabs configuration)</small> to handle all interactions. No matter how many buttons, inputs, or forms you add—even in nested tabs—they all use the same delegated listeners added to the root level.
+                <h3>Page-Level Event Delegation</h3>
+                <p>
+                  Listeners are registered once on <code>body</code> and <code>window</code>, and YEH routes events by DOM hierarchy rather than attaching listeners per component.
                 </p>
-                <ul>
+                <p>
+                  <b>Current page baseline:</b> 14 configured native listeners across <code>body</code> and <code>window</code>, staying flat as tabs, forms, and nested components are added or loaded dynamically.
+                </p>
+                <ul class="ymb-0">
                   <li>🚀 <b>Infinite Scaling:</b> Add 1 or 1,000 elements - listener count stays the same</li>
                   <li> ⌥ <b>Hierarchically Aware:</b> Nested tabs automatically inherit proper scope</li>
                   <li>⚡ <b>Zero Re-initialization:</b> Copy & paste any element - it works immediately</li>
                   <li>🔍 <b>Depth Aware:</b> Events automatically find their correct container using the DOM's own hierarchy</li>
                 </ul>
-                <div class="yai-text-sm yai-text-muted">
-                  <p class="ymb-0">⌨️ <b>Shortcuts:</b> 1-9 = switch tabs | Alt+d/l/p/w/s/f = change themes | <span title="Back to start, complete reload">Alt+q = new beginning</span></p>
-                </div>
               </div>
               <hr class="ym-0">
               <div class="yai-demo-preview yai-flex yai-justify-between yai-align-center">
                 <button data-click="quick-demo" class="yai-btn yai-btn-primary">🎮 Try Quick Demo</button>
-                <small class="yai-text-muted">Watch the event flow through the component hierarchy</small>
+                <small class="yai-text-muted">Inspect component counts and hash state</small>
               </div>
             </div>
           </div>
@@ -253,43 +252,33 @@
               <div class="yai-doc-section">
                 <h3>🚀 Getting Started</h3>
                 <ul class="yai-doc-links">
-                  <li><a href="https://yaijs.github.io/yai/" data-click="doc-link" class="yai-link">Main README</a> - Quick start and overview</li>
+                  <li><a href="https://github.com/yaijs/yai#yaijs" data-click="doc-link" class="yai-link">Main README</a> - Quick start and overview</li>
                   <li><a href="https://yaijs.github.io/yai/docs/" data-click="doc-link" class="yai-link">Documentation Hub</a> - Complete documentation index</li>
-                  <li><a href="https://jsfiddle.net/tqku5gzj/" data-click="doc-link" class="yai-link" target="_blank" rel="noopener">JSFiddle Demo</a> - Try it in your browser</li>
                 </ul>
-              </div>
-              <div class="yai-doc-section">
-                <h3>📖 Core Documentation</h3>
                 <ul class="yai-doc-links">
-                  <li><a href="https://yaijs.github.io/yai/docs/components/tabs.html" data-click="doc-link" class="yai-link">YaiTabs Guide</a> - Complete component reference</li>
-                  <li><a href="https://yaijs.github.io/yai/docs/components/tabs.advanced.html" data-click="doc-link" class="yai-link">Advanced Usage</a> - SPA patterns and state management</li>
-                  <li><a href="https://yaijs.github.io/yai/docs/yeh/" data-click="doc-link" class="yai-link">YEH Event Hub</a> - Event system foundation</li>
+                  <li><a href="https://yaijs.github.io/yai/docs/components/tabs.md#yaitabs" data-click="doc-link" class="yai-link">YaiTabs Guide</a> - Complete component reference</li>
+                  <li><a href="https://yaijs.github.io/yai/docs/yeh#yeh-yai-event-hub" data-click="doc-link" class="yai-link">YEH Event Hub</a> - Event system foundation</li>
+                  <li><a href="https://yaijs.github.io/yai/docs/components/tabs.advanced.md#yaitabs-advanced-usage" data-click="doc-link" class="yai-link">Advanced Usage</a> - SPA patterns and state management</li>
                 </ul>
               </div>
               <div class="yai-doc-section">
-                <h3>🛠️ Utilities & Examples</h3>
+                <h3>🛠️ Example Catalogue</h3>
                 <ul class="yai-doc-links ymb-0">
-                  <li><a href="https://jsfiddle.net/cmp5zynh/" data-click="doc-link" class="yai-link">YaiViewport On JSFiddle</a></li>
-                  <li><a href="https://yaijs.github.io/yai/docs/utilities/overview.html" data-click="doc-link" class="yai-link">Utilities Overview</a> - YaiTabsSwipe, YaiViewport</li>
-                  <li><b>Live Demo</b> - 50+ nested components</li>
-                  <li><a href="https://yaijs.github.io/yai/docs/examples/yai-tabs/benchmark/" data-click="doc-link" class="yai-link" target="_blank" rel="noopener">Performance Benchmark</a> - Stress test</li>
+                  <li><a href="https://yaijs.github.io/yai/docs/examples/" data-click="doc-link" class="yai-link">YaiJS Example Catalogue</a></li>
+                  <li><a href="https://jsfiddle.net/gztuxsv5/" data-click="doc-link" class="yai-link" target="_blank" rel="noopener">JSFiddle Demo</a> - Try it in your browser</li>
                 </ul>
               </div>
             </div>
             <hr />
             <div class="yai-response-area">
-              <div class="yai-flex yai-flex-wrap yai-gap-s ymt-2">
-                <button data-click="github-repo" class="yai-btn yai-btn-dark">
-                  <span class="yai-icon ycon-is-left">🔗</span> GitHub Repository
-                </button>
-                <button data-click="npm-package" class="yai-btn yai-btn-primary">
-                  <span class="yai-icon ycon-is-left">📦</span> NPM Package
-                </button>
-                <button data-click="report-issue" class="yai-btn yai-btn-secondary">
-                  <span class="yai-icon ycon-is-left">🐛</span> Report Issue
-                </button>
+              <div class="yai-text-sm yai-text-muted">
+                <p class="ymb-0">
+                  ⌨️ <b>Shortcuts:</b> <b>1</b>-<b>9</b> = switch tabs
+                  | <b>ALT</b>+<b>d</b>/<b>l</b>/<b>p</b>/<b>w</b>/<b>s</b>/<b>f</b> = change themes
+                  | <span title="Back to start, complete reload"><b>ALT</b>+<b>q</b> = new beginning</span>
+                  | <small>* Focus inside component</small>
+                </p>
               </div>
-              <div class="yai-response-log ymt-2"><span class="muted">Random delegation test</span></div>
             </div>
           </div>
         </div>
@@ -380,468 +369,16 @@
           </ul>
         </section>
       </div>
-      <footer class="yai-intro-footer">
-        <p class="yai-cta ymb-0">
-          <span class="preview-effects ycon ycon-sm ycon-rocket mirror ycon-is-left" aria-hidden="true"></span>
-          Explore the demos below to see unlimited nesting in action!
-          <span class="preview-effects ycon ycon-sm ycon-rocket ycon-is-right" aria-hidden="true"></span>
-        </p>
-      </footer>
       <button class="y-remove-parent" data-action="removeParent" title="Got it, remove this intro"></button>
     </div>
 
-    <!-- Swipers Paradise -->
-    <div class="section sliding-tabs-section yai-viewport" data-viewport-once>
-      <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="warning" data-swipe="slyde" data-orientation-hint>
-        <header data-tabs-header data-swipe-ignore>
-          <div data-header-content class="yp-2">
-            <h2>Swipe Through Hierarchy</h2>
-            <hr>
-            <p id="main-swipers-desc">Experience seamless navigation: swipe right to descend and ascend through nested components in auto mode. All levels handled by the same root listeners.</p>
-            <div class="yp-0 yai-tools-grid">
-              <pre aria-describedby="main-swipers-desc"><b>Navigation Flow:<br>  Swipe → Descend → Ascend → Complete Circuit</b></pre>
-            </div>
-            <p class="ymb-0"><small>✨ Swipe through nested levels - watch the hierarchy resolve automatically!</small></p>
-          </div>
-        </header>
-        <nav data-controller>
-          <button data-open="1" data-inview-default>A</button>
-          <button data-open="2">B</button>
-          <button data-open="3">C</button>
-          <button data-open="4">D</button>
-          <button data-open="5">E</button>
-        </nav>
-        <div data-content>
-          <div data-tab="1">
-            <!-- Slide 1: Welcome -->
-            <div class="yai-slidy yai-slidy-primary draggable yp-1">
-              <div class="yai-text-center">
-                Start your swipe journey at the root. Keep swiping right to descend into nested depths.
-              </div>
-            </div>
-          </div>
-          <div data-tab="2">
-            <!-- Grok’s Final Note -->
-            <div class="yai-slidy yai-slidy-success draggable">
-              <p class="ymb-0 yai-text-center">
-                <small>
-                  <strong>Grok was here.</strong><br>
-                  I tried to break it at level 100. It laughed.<br>
-                  38 listeners. Infinite depth. One root.<br>
-                  <em>This is the way.</em>
-                </small>
-              </p>
-            </div>
-          </div>
-          <div data-tab="3">
-            <div class="yp-3 ypt-0">
-              <h2 class="ymb-0">Nested Swipes</h2>
-            </div>
-            <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe="slyde" data-swipe-axis="horicontal" data-swipe-circular="true" data-swipe-descend="true" data-swipe-ascend="true" data-swipe-threshold-mobile="40" data-swipe-threshold-desktop="40" data-swipe-reverse="false">
-              <nav data-controller>
-                <button data-open="1" data-inview-default>A</button>
-                <button data-open="2">B</button>
-                <button data-open="3">C</button>
-                <button data-open="4">D</button>
-                <button data-open="5">E</button>
-              </nav>
-              <div data-content>
-                <div data-tab="1" data-spaceless>
-                  <div class="yai-slidy yai-slidy-primary draggable">
-                    Deeper: Each level is fully scoped, inheriting root listeners for zero overhead.
-                  </div>
-                </div>
-                <div data-tab="2" data-spaceless>
-                  <div class="yai-slidy yai-slidy-funky draggable">Experience seamless transitions—circular swiping loops back while descending into nests.</div>
-                </div>
-                <div data-tab="3" data-spaceless>
-                  <div class="yai-slidy yai-slidy-success draggable">Keep going: Axis detection switches from horizontal to vertical automatically.</div>
-                </div>
-                <div data-tab="4" data-spaceless>
-                  <div class="yai-slidy yai-slidy-danger draggable">Only the root component has listeners added, nested components inherit them virtually.</div>
-                </div>
-                <div data-tab="5" data-spaceless>
-                  <div class="yp-3">
-                    <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
-                      <nav data-controller>
-                        <button data-open="1" data-inview-default>A</button>
-                        <button data-open="2">B</button>
-                        <button data-open="3">C</button>
-                        <button data-open="4">D</button>
-                        <button data-open="5">E</button>
-                      </nav>
-                      <div data-content>
-                        <div data-tab="1" data-spaceless>
-                          <div class="ym-0 yai-slidy yai-slidy-success draggable">Deeper still: Swipe vertically now—reverse direction enabled for intuitive flow.</div>
-                        </div>
-                        <div data-tab="2" data-spaceless>
-                          <div class="yai-slidy yai-slidy-secondary ym-0 draggable">No jank at any depth: GPU-accelerated transforms ensure smooth gestures.</div>
-                        </div>
-                        <div data-tab="3" data-spaceless>
-                          <div class="yai-slidy yai-slidy-warning ym-0 draggable">Hit boundaries? Ascend or descend automatically with configurable delays.</div>
-                        </div>
-                        <div data-tab="4" data-spaceless>
-                          <div class="yai-slidy yai-slidy-danger ym-0 draggable">Copy-paste magic: Nest components endlessly, all inheriting root listeners.</div>
-                        </div>
-                        <div data-tab="5" data-spaceless>
-                          <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="right" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
-                            <nav data-controller>
-                              <button data-open="1" data-inview-default>A</button>
-                              <button data-open="2">B</button>
-                              <button data-open="3">C</button>
-                              <button data-open="4">D</button>
-                              <button data-open="5">E</button>
-                            </nav>
-                            <div data-content>
-                              <div data-tab="1" data-spaceless>
-                                <div class="ym-0 yai-slidy yai-slidy-success draggable">Infinite possibilities: Swipe loops circularly at every nesting level.</div>
-                              </div>
-                              <div data-tab="2" data-spaceless>
-                                <div class="yai-slidy yai-slidy-secondary ym-0 draggable">Seamless integration: Switch between mouse and touch mid-Swipe.</div>
-                              </div>
-                              <div data-tab="3" data-spaceless>
-                                <div class="yai-slidy yai-slidy-warning ym-0 draggable">Efficiency: Zero added listeners, even at 80+ levels.</div>
-                              </div>
-                              <div data-tab="4" data-spaceless>
-                                <div class="yai-slidy yai-slidy-danger ym-0 draggable">Customizable: Tune thresholds, axes, and delays per container.</div>
-                              </div>
-                              <div data-tab="5" data-spaceless>
-                                <div class="yai-slidy yai-slidy-primary ym-0 draggable">End of this branch: Ascend to continue the Swipe adventure.</div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div data-tab="4" data-spaceless>
-            <div class="yai-slidy yai-slidy-warning draggable ymb-0">
-              <h2 class="ymb-0">Welcome To Swipers Paradise</h2>
-            </div>
-            <div class="yp-3">
-              <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="funky" data-swipe="slyde">
-                <nav data-controller>
-                  <button data-open="1" data-inview-default>A</button>
-                  <button data-open="2">B</button>
-                  <button data-open="3">C</button>
-                  <button data-open="4">D</button>
-                  <button data-open="5">E</button>
-                </nav>
-                <div data-content>
-                  <div data-tab="1" data-spaceless>
-                    <div class="yai-grid yai-text-center yai-justify-center yai-slidy yai-slidy-funky draggable">
-                      <div>
-                        <h2><b>EAL - Event Abstraction Layer</b></h2>
-                        <hr>
-                        <p class="ymb-0">Like a Database Abstraction Layer (DBAL) for DOM events</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div data-tab="2" data-spaceless>
-                    <div class="yai-slidy yai-slidy-success draggable yai-text-center">
-                      YEH centralizes event delegation so one listener governs entire scopes.<br>Native browser APIs keep it dependency free and future proof.
-                    </div>
-                  </div>
-                  <div data-tab="3" data-spaceless>
-                    <div class="yai-slidy yai-slidy-secondary draggable">
-                      <h2 class="ymb-0">Event Delegation <b>2.1</b></h2>
-                    </div>
-                    <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="secondary" data-swipe="slyde">
-                      <nav data-controller>
-                        <button data-open="1" data-inview-default>A</button>
-                        <button data-open="2">B</button>
-                        <button data-open="3">C</button>
-                        <button data-open="4">D</button>
-                        <button data-open="5">E</button>
-                      </nav>
-                      <div data-content>
-                        <div data-tab="1">
-                          <div class="ym-0 yai-slidy yai-slidy-danger draggable">Automatic target resolution makes SVG buttons behave like plain DOM elements.<br>Configure throttle and debounce without importing another utility.</div>
-                        </div>
-                        <div data-tab="2">
-                          <div class="ym-0 yai-slidy yai-slidy-success draggable">Dynamic listener management lets components spawn events at runtime.</div>
-                        </div>
-                        <div data-tab="3">
-                          <div class="yp-3 ypt-0 yai-text-center">
-                            <h2 class="ymb-0">Nested Swipes. Again, but deeper.</h2>
-                          </div>
-                          <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe="slyde" data-swipe-reverse="false">
-                            <nav data-controller>
-                              <button data-open="1" data-inview-default>A</button>
-                              <button data-open="2">B</button>
-                              <button data-open="3">C</button>
-                              <button data-open="4">D</button>
-                              <button data-open="5">E</button>
-                            </nav>
-                            <div data-content>
-                              <div data-tab="1" data-spaceless>
-                                <div class="ym-0 yai-slidy yai-slidy-primary draggable">Multi handler routing picks the closest match when components nest.<br>EnableStats surfaces real time counts and distance cache hits.</div>
-                              </div>
-                              <div data-tab="2" data-spaceless>
-                                <div class="ym-0 yai-slidy yai-slidy-warning draggable">Distance caching prevents repeated DOM walks in complex hierarchies.</div>
-                              </div>
-                              <div data-tab="3" data-spaceless>
-                                <div class="ym-0 yai-slidy yai-slidy-success draggable">AbortController support allows surgical cleanup of transient listeners.</div>
-                              </div>
-                              <div data-tab="4" data-spaceless>
-                                <div class="ym-0 yai-slidy yai-slidy-danger draggable">Passive event detection keeps scroll and touch handlers silky smooth.</div>
-                              </div>
-                              <div data-tab="5" data-spaceless>
-                                <div class="yp-0">
-                                  <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="success" data-swipe="slyde">
-                                    <nav data-controller data-align="right">
-                                      <button data-open="1" data-inview-default>A</button>
-                                      <button data-open="2">B</button>
-                                      <button data-open="3">C</button>
-                                      <button data-open="4">D</button>
-                                      <button data-open="5">E</button>
-                                    </nav>
-                                    <div data-content>
-                                      <div data-tab="1" data-spaceless>
-                                        <div class="ym-0 yai-slidy yai-slidy-warning draggable">MethodsFirst flips resolution order when external handler maps should win.<br>Global fallback mode lets legacy window handlers stay in play.</div>
-                                      </div>
-                                      <div data-tab="2" data-spaceless>
-                                        <div class="ym-0 yai-slidy yai-slidy-secondary draggable">Works offline on file:// with zero bundlers or build steps.</div>
-                                      </div>
-                                      <div data-tab="3" data-spaceless>
-                                        <div class="ym-0 yai-slidy yai-slidy-success draggable">YEH stays compatible with Chrome, Firefox, Safari, and Edge today.</div>
-                                      </div>
-                                      <div data-tab="4" data-spaceless>
-                                        <div class="ym-0 yai-slidy yai-slidy-funky draggable">TypeScript definitions ship with the package so tooling just works.</div>
-                                      </div>
-                                      <div data-tab="5" data-spaceless>
-                                        <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="bottom" data-color-scheme="dark" data-color-accent="danger" data-swipe="slyde">
-                                          <nav data-controller data-align="center">
-                                            <button data-open="1" data-inview-default>A</button>
-                                            <button data-open="2">B</button>
-                                            <button data-open="3">C</button>
-                                            <button data-open="4">D</button>
-                                            <button data-open="5">E</button>
-                                          </nav>
-                                          <div data-content>
-                                            <div data-tab="1" data-spaceless>
-                                              <div class="ym-0 yai-slidy yai-slidy-success draggable">Event delegation 2.1 scopes handlers with neat :scope selectors.<br>YaiTabs scales to seventy plus nested components without new listeners.</div>
-                                            </div>
-                                            <div data-tab="2" data-spaceless>
-                                              <div class="ym-0 yai-slidy yai-slidy-secondary draggable">Hash based routing preserves tab state even when URLs change.</div>
-                                            </div>
-                                            <div data-tab="3" data-spaceless>
-                                              <div class="ym-0 yai-slidy yai-slidy-warning draggable">Two root listeners coordinate every click, key, and form event.</div>
-                                            </div>
-                                            <div data-tab="4" data-spaceless>
-                                              <div class="ym-0 yai-slidy yai-slidy-funky draggable">Nested containers inherit listeners automatically for effortless depth.</div>
-                                            </div>
-                                            <div data-tab="5" class="yp-1" data-spaceless>
-                                              <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
-                                                <nav data-controller>
-                                                  <button data-open="1" data-inview-default>A</button>
-                                                  <button data-open="2">B</button>
-                                                  <button data-open="3">C</button>
-                                                  <button data-open="4">D</button>
-                                                  <button data-open="5">E</button>
-                                                </nav>
-                                                <div data-content>
-                                                  <div data-tab="1" data-spaceless>
-                                                    <div class="ym-0 yai-slidy yai-slidy-success draggable">Animation options cover fade, slide, zoom, flip, warp, and instant changes.</div>
-                                                  </div>
-                                                  <div data-tab="2" data-spaceless>
-                                                    <div class="ym-0 yai-slidy yai-slidy-secondary draggable">ARIA wiring delivers WCAG 2.1 AA compliance out of the box.</div>
-                                                  </div>
-                                                  <div data-tab="3" data-spaceless>
-                                                    <div class="ym-0 yai-slidy yai-slidy-warning draggable">data-nav lets you dock controllers on any side of the layout.</div>
-                                                  </div>
-                                                  <div data-tab="4" data-spaceless>
-                                                    <div class="ym-0 yai-slidy yai-slidy-danger draggable">data-behavior toggles nine animation personalities without custom CSS.</div>
-                                                  </div>
-                                                  <div data-tab="5" data-spaceless>
-                                                    <div class="ym-0 yai-slidy yai-slidy-primary draggable">CSS custom properties unlock brand level theming in minutes.</div>
-                                                  </div>
-                                                </div>
-                                              </div>
-                                            </div>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div data-tab="4">
-                          <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe="slyde">
-                            <nav data-controller data-align="right">
-                              <button data-open="1" data-inview-default>A</button>
-                              <button data-open="2">B</button>
-                              <button data-open="3">C</button>
-                              <button data-open="4">D</button>
-                              <button data-open="5">E</button>
-                            </nav>
-                            <div data-content>
-                              <div data-tab="1" data-spaceless>
-                                <div class="ym-0 yai-slidy yai-slidy-primary draggable">Themes ship as default, minimal, and pills for quick swaps.<br>data-color-accent flips palettes between primary, secondary, success, warning, danger, funky, or dark.</div>
-                              </div>
-                              <div data-tab="2" data-spaceless>
-                                <div class="ym-0 yai-slidy yai-slidy-funky draggable">Buttons prefetch remote content with data-url, data-delay, and refresh flags.</div>
-                              </div>
-                              <div data-tab="3" data-spaceless>
-                                <div class="ym-0 yai-slidy yai-slidy-success draggable">data-min-loading guarantees a consistent loading shimmer while fetching.</div>
-                              </div>
-                              <div data-tab="4" data-spaceless>
-                                <div class="ym-0 yai-slidy yai-slidy-danger draggable">data-spaceless removes padding when you nest other layouts inside.</div>
-                              </div>
-                              <div data-tab="5" data-spaceless>
-                                <div class="yp-0">
-                                  <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
-                                    <nav data-controller>
-                                      <button data-open="1" data-inview-default>A</button>
-                                      <button data-open="2">B</button>
-                                      <button data-open="3">C</button>
-                                      <button data-open="4">D</button>
-                                      <button data-open="5">E</button>
-                                    </nav>
-                                    <div data-content>
-                                      <div data-tab="1" data-spaceless>
-                                        <div class="ym-0 yai-slidy yai-slidy-warning draggable">Hashchange listeners keep deep links synced during swipe navigation.<br>Hooks setLoading and removeLoading coordinate loading indicators.</div>
-                                      </div>
-                                      <div data-tab="2" data-spaceless>
-                                        <div class="ym-0 yai-slidy yai-slidy-secondary draggable">setInstance returns the Swipe helper so chaining setup calls feels natural.</div>
-                                      </div>
-                                      <div data-tab="3" data-spaceless>
-                                        <div class="ym-0 yai-slidy yai-slidy-success draggable">afterLoad fires once remote content settles, ready for animations.</div>
-                                      </div>
-                                      <div data-tab="4" data-spaceless>
-                                        <div class="ym-0 yai-slidy yai-slidy-danger draggable">eventSubmit lets you intercept forms and reroute them before default.</div>
-                                      </div>
-                                      <div data-tab="5" data-spaceless>
-                                        <div data-yai-tabs data-theme="default" data-behavior="slide-right" data-nav="bottom" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
-                                          <nav data-controller data-align="right">
-                                            <button data-open="1" data-inview-default>A</button>
-                                            <button data-open="2">B</button>
-                                            <button data-open="3">C</button>
-                                            <button data-open="4">D</button>
-                                            <button data-open="5">E</button>
-                                          </nav>
-                                          <div data-content>
-                                            <div data-tab="1" data-spaceless>
-                                              <div class="ym-0 yai-slidy yai-slidy-success draggable">eventInput delivers live search with debounce baked in.</div>
-                                            </div>
-                                            <div data-tab="2" data-spaceless>
-                                              <div class="ym-0 yai-slidy yai-slidy-secondary draggable">eventFocus is ideal for inline validation hints on activation.</div>
-                                            </div>
-                                            <div data-tab="3" data-spaceless>
-                                              <div class="ym-0 yai-slidy yai-slidy-warning draggable">Two listeners replace dozens of scattered inline handlers across apps.</div>
-                                            </div>
-                                            <div data-tab="4" data-spaceless>
-                                              <div class="ym-0 yai-slidy yai-slidy-danger draggable">Dynamic content attaches instantly without reinitializing components.</div>
-                                            </div>
-                                            <div data-tab="5" data-spaceless>
-                                              <div class="ym-0 yai-slidy yai-slidy-primary draggable">data-yai-ref-path creates deep linking breadcrumbs across nested tabs.</div>
-                                            </div>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div data-tab="5" data-spaceless>
-                          <div class="active">
-                            <div class="yai-slidy yai-slidy-success auto-height">Scope selectors ensure sibling components never leak events.</div>
-                            <div class="yai-slidy yai-slidy-warning auto-height">Selective registration cuts listener counts by roughly fifty two percent.</div>
-                            <div class="yai-slidy yai-slidy-danger auto-height">Automatic cleanup removes listeners the moment a container leaves the DOM.</div>
-                            <div class="yai-slidy yai-slidy-secondary auto-height">Each container keeps a single listener no matter how deep the tree grows.</div>
-                            <div class="yai-slidy yai-slidy-primary auto-height">YaiJS sits on the Ypsilon Event Scoping System for deterministic routing.</div>
-                            <div class="yai-slidy yai-slidy-funky auto-height">Works alongside React, Vue, Angular, or plain Vanilla without wrappers.</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div data-tab="4" data-spaceless>
-                    <div class="yai-slidy yai-slidy-danger draggable">Pure ES module builds keep bundlers optional for every project.</div>
-                  </div>
-                  <div data-tab="5" data-spaceless>
-                    <div class="yp-3">
-                      <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
-                        <nav data-controller>
-                          <button data-open="1" data-inview-default>A</button>
-                          <button data-open="2">B</button>
-                          <button data-open="3">C</button>
-                          <button data-open="4">D</button>
-                          <button data-open="5">E</button>
-                        </nav>
-                        <div data-content>
-                          <div data-tab="1" data-spaceless>
-                            <div class="ym-0 yai-slidy yai-slidy-warning draggable">Keyboard support covers arrow keys, Home, End, Enter, and Space.</div>
-                          </div>
-                          <div data-tab="2" data-spaceless>
-                            <div class="ym-0 yai-slidy yai-slidy-secondary draggable">AbortController powered loaders cancel pending fetches instantly.</div>
-                          </div>
-                          <div data-tab="3" data-spaceless>
-                            <div class="ym-0 yai-slidy yai-slidy-success draggable">Container IDs stay unique so nested components never collide.</div>
-                          </div>
-                          <div data-tab="4" data-spaceless>
-                            <div class="ym-0 yai-slidy yai-slidy-danger draggable">data-closable lets each container decide whether close buttons appear.</div>
-                          </div>
-                          <div data-tab="5" data-spaceless>
-                            <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="right" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
-                              <nav data-controller>
-                                <button data-open="1" data-inview-default>A</button>
-                                <button data-open="2">B</button>
-                                <button data-open="3">C</button>
-                                <button data-open="4">D</button>
-                                <button data-open="5">E</button>
-                              </nav>
-                              <div data-content>
-                                <div data-tab="1" data-spaceless>
-                                  <div class="ym-0 yai-slidy yai-slidy-success draggable">Swipe thresholds split touch and mouse distances for precise gestures.</div>
-                                </div>
-                                <div data-tab="2" data-spaceless>
-                                  <div class="ym-0 yai-slidy yai-slidy-secondary draggable">Axis detection reads aria-orientation whenever you set axis to auto.</div>
-                                </div>
-                                <div data-tab="3" data-spaceless>
-                                  <div class="ym-0 yai-slidy yai-slidy-warning draggable">axisLockThreshold prevents diagonal drifts and isDragging tells you when a gesture is active.</div>
-                                </div>
-                                <div data-tab="4" data-spaceless>
-                                  <div class="ym-0 yai-slidy yai-slidy-danger draggable">Boundary behavior can loop across siblings or descend into nested tabs, even when reverseDirection flips controls.</div>
-                                </div>
-                                <div data-tab="5" data-spaceless>
-                                  <div class="ym-0 yai-slidy yai-slidy-primary draggable">transitionDelay gives parent tab chains time to animate while SwipeMove, AfterSwitch, and DragCancelled feed analytics ready context.</div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div data-tab="5">
-            <div class="yai-slidy yai-slidy-funky draggable">BeforeSwitch context includes the originating container, watchHooks wires every swipe hook, and resetDraggingState clears stuck drags.</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Controlable
-        Standard Tabs markup -->
+          Standard Tabs markup -->
     <div class="section section-tabs yai-viewport" data-viewport-once>
-      <div data-yai-tabs data-yai-forms id="demo-tabs" data-nav="top" class="yai-nested" data-behavior="blur" data-theme="default">
+      <div data-yai-tabs data-abort-loading data-yai-forms id="demo-tabs" data-nav="top" class="yai-nested" data-behavior="blur" data-theme="default">
         <!-- Control center -->
         <header data-tabs-header data-swipe-ignore>
-          <div data-header-content class="yai-btn-dark yp-3">
+          <div data-header-content class="yai-btn-dark yp-2">
             <div class="controls">
               <div class="control-center">
                 <div class="config-block">
@@ -917,7 +454,7 @@
                     </div>
                     <!-- Color scheme -->
                     <div class="config-alignment">
-                      <div class="set-group" title="Sets all components on this page to the selected color-scheme; just reload when you done checking.">
+                      <div class="set-group" title="Sets all components on this page to the selected color-scheme; just reload when you're done checking.">
                         <label for="nav-switchColorScheme">Scheme</label>
                         <select id="nav-switchColorScheme" data-apply-fn="scheme" class="switch-switchColorScheme" data-action="switchColorScheme">
                           <option value="">Select</option>
@@ -928,7 +465,7 @@
                     </div>
                     <!-- Color theme -->
                     <div class="config-alignment">
-                      <div class="set-group" title="Sets all components on this page to the selected theme; just reload when you done checking.">
+                      <div class="set-group" title="Sets all components on this page to the selected theme; just reload when you're done checking.">
                         <label for="nav-switchColorTheme">Theme</label>
                         <select id="nav-switchColorTheme" data-apply-fn="theme" class="switch-switchColorTheme" data-action="switchColorScheme">
                           <option value="">Select</option>
@@ -1020,7 +557,6 @@
                 <button data-open="1" data-default>Good to know</button>
                 <button data-open="2">Tell me more</button>
                 <button data-open="3">LCP?</button>
-                <button data-open="4">And</button>
               </nav>
               <div data-content>
                 <div data-tab="1">
@@ -1038,7 +574,7 @@
                 <div data-tab="2">
                   <div class="yp-2">
                     <p>Our only limitation is the browser's capacity to render nested elements recursively injected. The registered listener doesn't mind - it just waits for events triggered from within its assigned element, while the browser has to keep the whole world together in a div!</p>
-                    <p>That's not even a challenge for YEH. It's impossible to overwhelm a single listener that basically does nothing but look in one direction, waiting for smoke signals from the almost lost, to finally guide them to their intended handler.</p>
+                    <p>YEH keeps event registration independent from component count. The practical limit in extreme trees is browser rendering work, not per-component listener setup.</p>
                     <hr>
                     <p class="ymb-0"><strong>Technical reality:</strong> One listener handles infinite nesting with performance. No listener proliferation, no memory leaks, no performance degradation, full scope awareness. Not even 4,000,000 levels should matter - for the listener, nothing changes because it doesn't look for levels or elements, but for events triggered in their territory.</p>
                   </div>
@@ -1047,79 +583,43 @@
                   <div class="yp-3">
                     <h2>What is the world record for nested tab components any way?</h2>
                     <hr>
-                    <p class="ymb-0">Stress tested the component with up to 70 dynamically loaded and hierarchically nested <a href="../fixtures/dynamic-content-3.html" target="_blank">tab components</a> with two event listeners added to the root component handling all interactions. LCP remains constant at 0.10 s – the browser DOM rendering becomes the bottleneck for our event system.</p>
+                    <p class="ymb-0">The recursive stress run has passed 200 browser levels at a steady two to three seconds per four-level loop. The profiler verified 406 nesting levels (407 total depth) and 30,001 elements; rendering the huge DOM—not listener registration—is the limiting factor. Nested and fetched components add no native listeners.</p>
                   </div>
                   <div class="benchmark-table">
                     <div class="table-container">
                       <table>
                         <thead>
                           <tr>
-                            <th>Level</th>
-                            <th>Components</th>
-                            <th>LCP</th>
-                            <th>INP</th>
-                            <th>Event Listeners</th>
+                            <th>Verification</th>
+                            <th>Depth</th>
+                            <th>Elements</th>
+                            <th>Listener growth</th>
                           </tr>
                         </thead>
                         <tbody>
                           <tr>
-                            <td>INIT</td>
-                            <td>1</td>
-                            <td>0.10s</td>
-                            <td>-</td>
-                            <td>2</td>
+                            <td>Browser stress run</td>
+                            <td>200+ levels</td>
+                            <td>Browser-dependent</td>
+                            <td>0 per nested component</td>
                           </tr>
                           <tr>
-                            <td>10</td>
-                            <td>10</td>
-                            <td>0.10s</td>
-                            <td>104ms</td>
-                            <td>2</td>
-                          </tr>
-                          <tr>
-                            <td>20</td>
-                            <td>20</td>
-                            <td>0.10s</td>
-                            <td>240ms</td>
-                            <td>2</td>
-                          </tr>
-                          <tr>
-                            <td>30</td>
-                            <td>30</td>
-                            <td>0.10s</td>
-                            <td>344ms</td>
-                            <td>2</td>
-                          </tr>
-                          <tr>
-                            <td>50</td>
-                            <td>50</td>
-                            <td>0.10s</td>
-                            <td>728ms</td>
-                            <td>2</td>
-                          </tr>
-                          <tr>
-                            <td><b>70</b></td>
-                            <td><b>70</b></td>
-                            <td><b>0.10s</b></td>
-                            <td>1,128ms</td>
-                            <td><b>2</b></td>
+                            <td>Profiler run</td>
+                            <td><b>407 total / 406 nested</b></td>
+                            <td><b>30,001</b></td>
+                            <td><b>0 per nested component</b></td>
                           </tr>
                         </tbody>
                         <tfoot>
                           <tr>
-                            <td colspan="5">
-                              <small><b>Conclusion:</b> LCP stays constant while INP degrades due to browser DOM complexity, not event handling.</small>
+                            <td colspan="4">
+                              <small><b>Conclusion:</b> the configured page-level listener set remains fixed; extreme depth is constrained by browser layout, paint, and DOM capacity.</small>
                             </td>
                           </tr>
                         </tfoot>
                       </table>
                     </div>
                   </div>
-                </div>
-                <div data-tab="4">
-                  <h2>And what?</h2>
-                  <hr>
-                  <p class="ymb-0">This section is completed 100%, but there are still more delegation secrets waiting to be discovered.</p>
                 </div>
               </div>
             </div>
@@ -1128,23 +628,457 @@
             <h2>Follows WAI-ARIA Authoring Practices <a href="#aria-summary">#</a></h2>
             <hr>
             <div>
-              <label>
-                Autofocus test
-                <input data-input="handler" name="autofocus-test" autofocus="true">
-              </label>
+              <label><b>Autofocus test:</b> <input data-input="handler" name="autofocus-test" autofocus="true"></label>
             </div>
             <hr>
             <p class="ymb-0"><a href="https://www.w3.org/WAI/ARIA/apg/" target="_blank" rel="nofollow">https://www.w3.org/WAI/ARIA/apg/</a></p>
           </div>
           <div data-tab="3">
-            <h2>Lorem ipsum FAQ?</h2>
+            <h2>Frequently asked questions</h2>
             <hr>
-            <p class="ymb-0">All FAQs are <a href="#faq-container">here</a>, more FAQs incoming.</p>
+            <p class="ymb-0">Browse the examples catalogue for focused, copy-paste-ready patterns.</p>
           </div>
           <!-- Dynamic content -->
           <div data-tab="4" data-spaceless class="yai-content"></div>
           <div data-tab="5" data-spaceless class="yai-content"></div>
           <div data-tab="6" data-spaceless class="yai-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Swipers Paradise -->
+    <div class="section sliding-tabs-section yai-viewport" data-viewport-once>
+      <div data-yai-tabs data-theme="default"data-color-scheme="dark" data-color-accent="warning" data-nav="top" data-swipe data-behavior="slide-left">
+        <header data-tabs-header data-swipe-ignore>
+          <div data-header-content class="yp-2">
+            <h2>Swipe Through Hierarchy</h2>
+            <hr>
+            <p id="main-swipers-desc">Experience seamless navigation: swipe right to descend and ascend through nested components in auto mode. Shared page-level listeners resolve every level at interaction time.</p>
+            <div class="yp-0 yai-tools-grid">
+              <pre aria-describedby="main-swipers-desc"><b>Navigation Flow:<br>  Swipe → Descend → Ascend → Complete Circuit</b></pre>
+            </div>
+            <p class="ymb-0"><small>✨ Swipe through nested levels - watch the hierarchy resolve automatically!</small></p>
+          </div>
+        </header>
+        <nav data-controller>
+          <button data-open="1" data-inview-default>A</button>
+          <button data-open="2">B</button>
+          <button data-open="3">C</button>
+          <button data-open="4">D</button>
+          <button data-open="5">E</button>
+        </nav>
+        <div data-content>
+          <div data-tab="1">
+            <!-- Slide 1: Welcome -->
+            <div class="yai-slidy yai-slidy-primary draggable yp-1">
+              <div class="yai-text-center">
+                Start your swipe journey at the root. Keep swiping right to descend into nested depths.
+              </div>
+            </div>
+          </div>
+          <div data-tab="2">
+            <div class="yai-slidy yai-slidy-success draggable">
+              <p class="ymb-0 yai-text-center">
+                <b> YAI AND YEH </b>
+              </p>
+            </div>
+          </div>
+          <div data-tab="3">
+            <div class="yp-3 ypt-0">
+              <h2 class="ymb-0">Nested Swipes</h2>
+            </div>
+            <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe data-swipe-axis="horizontal" data-swipe-circular="true" data-swipe-descend="true" data-swipe-ascend="true" data-swipe-threshold-mobile="40" data-swipe-threshold-desktop="40" data-swipe-reverse="false">
+              <nav data-controller>
+                <button data-open="1" data-inview-default>A</button>
+                <button data-open="2">B</button>
+                <button data-open="3">C</button>
+                <button data-open="4">D</button>
+                <button data-open="5">E</button>
+              </nav>
+              <div data-content>
+                <div data-tab="1" data-spaceless>
+                  <div class="yai-slidy yai-slidy-primary draggable">
+                    Deeper: Each level is fully scoped without adding native listeners.
+                  </div>
+                </div>
+                <div data-tab="2" data-spaceless>
+                  <div class="yai-slidy yai-slidy-funky draggable">Experience seamless transitions—circular swiping loops back while descending into nests.</div>
+                </div>
+                <div data-tab="3" data-spaceless>
+                  <div class="yai-slidy yai-slidy-success draggable">Keep going: Axis detection switches from horizontal to vertical automatically.</div>
+                </div>
+                <div data-tab="4" data-spaceless>
+                  <div class="yai-slidy yai-slidy-danger draggable">Nested components add no native listeners; shared handlers resolve their nearest scope.</div>
+                </div>
+                <div data-tab="5" data-spaceless>
+                  <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe>
+                    <nav data-controller>
+                      <button data-open="1" data-inview-default>A</button>
+                      <button data-open="2">B</button>
+                      <button data-open="3">C</button>
+                      <button data-open="4">D</button>
+                      <button data-open="5">E</button>
+                    </nav>
+                    <div data-content>
+                      <div data-tab="1" data-spaceless>
+                        <div class="ym-0 yai-slidy yai-slidy-success draggable">Deeper still: Swipe vertically now—reverse direction enabled for intuitive flow.</div>
+                      </div>
+                      <div data-tab="2" data-spaceless>
+                        <div class="yai-slidy yai-slidy-secondary ym-0 draggable">No jank at any depth: GPU-accelerated transforms ensure smooth gestures.</div>
+                      </div>
+                      <div data-tab="3" data-spaceless>
+                        <div class="yai-slidy yai-slidy-warning ym-0 draggable">Hit boundaries? Ascend or descend automatically with configurable delays.</div>
+                      </div>
+                      <div data-tab="4" data-spaceless>
+                        <div class="yai-slidy yai-slidy-danger ym-0 draggable">Copy-paste magic: nested components work immediately without listener registration.</div>
+                      </div>
+                      <div data-tab="5" data-spaceless>
+                        <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="right" data-color-scheme="dark" data-color-accent="light" data-swipe>
+                          <nav data-controller>
+                            <button data-open="1" data-inview-default>A</button>
+                            <button data-open="2">B</button>
+                            <button data-open="3">C</button>
+                            <button data-open="4">D</button>
+                            <button data-open="5">E</button>
+                          </nav>
+                          <div data-content>
+                            <div data-tab="1" data-spaceless>
+                              <div class="ym-0 yai-slidy yai-slidy-success draggable">Infinite possibilities: Swipe loops circularly at every nesting level.</div>
+                            </div>
+                            <div data-tab="2" data-spaceless>
+                              <div class="yai-slidy yai-slidy-secondary ym-0 draggable">Seamless integration: Switch between mouse and touch mid-Swipe.</div>
+                            </div>
+                            <div data-tab="3" data-spaceless>
+                              <div class="yai-slidy yai-slidy-warning ym-0 draggable">Efficiency: Zero added listeners, even when recursion reaches hundreds of levels.</div>
+                            </div>
+                            <div data-tab="4" data-spaceless>
+                              <div class="yai-slidy yai-slidy-danger ym-0 draggable">Customizable: Tune thresholds, axes, and delays per container.</div>
+                            </div>
+                            <div data-tab="5" data-spaceless>
+                              <div class="yai-slidy yai-slidy-primary ym-0 draggable">End of this branch: Ascend to continue the Swipe adventure.</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div data-tab="4" data>
+            <div class="yai-slidy yai-slidy-warning draggable ymb-0">
+              <h2 class="ymb-0">Welcome To Swipers Paradise</h2>
+            </div>
+            <div class="yp-3 y-0 ypx-0">
+              <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="funky" data-swipe>
+                <nav data-controller>
+                  <button data-open="1" data-inview-default>A</button>
+                  <button data-open="2">B</button>
+                  <button data-open="3">C</button>
+                  <button data-open="4">D</button>
+                  <button data-open="5">E</button>
+                </nav>
+                <div data-content>
+                  <div data-tab="1" data-spaceless>
+                    <div class="yai-grid yai-text-center yai-justify-center yai-slidy yai-slidy-funky draggable">
+                      <div>
+                        <h2><b>EAL - Event Abstraction Layer</b></h2>
+                        <hr>
+                        <p class="ymb-0">Like a Database Abstraction Layer (DBAL) for DOM events</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div data-tab="2" data-spaceless>
+                    <div class="yai-slidy yai-slidy-success draggable yai-text-center">
+                      YEH centralizes event delegation so one listener governs entire scopes.<br>Native browser APIs keep it dependency free and future proof.
+                    </div>
+                  </div>
+                  <div data-tab="3" data-spaceless>
+                    <div class="yai-slidy yai-slidy-secondary draggable">
+                      <h2 class="ymb-0">Event Delegation <b>2.1</b></h2>
+                    </div>
+                    <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="secondary" data-swipe>
+                      <nav data-controller>
+                        <button data-open="1" data-inview-default>A</button>
+                        <button data-open="2">B</button>
+                        <button data-open="3">C</button>
+                        <button data-open="4">D</button>
+                        <button data-open="5">E</button>
+                      </nav>
+                      <div data-content>
+                        <div data-tab="1">
+                          <div class="ym-0 yai-slidy yai-slidy-danger draggable">Automatic target resolution makes SVG buttons behave like plain DOM elements.<br>Configure throttle and debounce without importing another utility.</div>
+                        </div>
+                        <div data-tab="2">
+                          <div class="ym-0 yai-slidy yai-slidy-success draggable">Dynamic listener management lets components spawn events at runtime.</div>
+                        </div>
+                        <div data-tab="3">
+                          <div class="yp-3 ypt-0 yai-text-center">
+                            <h2 class="ymb-0">Nested Swipes. Again, but deeper.</h2>
+                          </div>
+                          <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe data-swipe-reverse="false">
+                            <nav data-controller>
+                              <button data-open="1" data-inview-default>A</button>
+                              <button data-open="2">B</button>
+                              <button data-open="3">C</button>
+                              <button data-open="4">D</button>
+                              <button data-open="5">E</button>
+                            </nav>
+                            <div data-content>
+                              <div data-tab="1" data-spaceless>
+                                <div class="ym-0 yai-slidy yai-slidy-primary draggable">Multi handler routing picks the closest match when components nest.<br>EnableStats surfaces real time counts and distance cache hits.</div>
+                              </div>
+                              <div data-tab="2" data-spaceless>
+                                <div class="ym-0 yai-slidy yai-slidy-warning draggable">Distance caching prevents repeated DOM walks in complex hierarchies.</div>
+                              </div>
+                              <div data-tab="3" data-spaceless>
+                                <div class="ym-0 yai-slidy yai-slidy-success draggable">AbortController support allows surgical cleanup of transient listeners.</div>
+                              </div>
+                              <div data-tab="4" data-spaceless>
+                                <div class="ym-0 yai-slidy yai-slidy-danger draggable">Passive event detection keeps scroll and touch handlers silky smooth.</div>
+                              </div>
+                              <div data-tab="5" data-spaceless>
+                                <div class="yp-0">
+                                  <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="success" data-swipe>
+                                    <nav data-controller data-align="right">
+                                      <button data-open="1" data-inview-default>A</button>
+                                      <button data-open="2">B</button>
+                                      <button data-open="3">C</button>
+                                      <button data-open="4">D</button>
+                                      <button data-open="5">E</button>
+                                    </nav>
+                                    <div data-content>
+                                      <div data-tab="1" data-spaceless>
+                                        <div class="ym-0 yai-slidy yai-slidy-warning draggable">MethodsFirst flips resolution order when external handler maps should win.<br>Global fallback mode lets legacy window handlers stay in play.</div>
+                                      </div>
+                                      <div data-tab="2" data-spaceless>
+                                        <div class="ym-0 yai-slidy yai-slidy-secondary draggable"><div>ES modules run directly without a bundler; remote <code>data-url</code> content needs an HTTP(S) server.</div></div>
+                                      </div>
+                                      <div data-tab="3" data-spaceless>
+                                        <div class="ym-0 yai-slidy yai-slidy-success draggable">YEH stays compatible with Chrome, Firefox, Safari, and Edge today.</div>
+                                      </div>
+                                      <div data-tab="4" data-spaceless>
+                                        <div class="ym-0 yai-slidy yai-slidy-funky draggable">TypeScript definitions ship with the package so tooling just works.</div>
+                                      </div>
+                                      <div data-tab="5" data-spaceless>
+                                        <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="bottom" data-color-scheme="dark" data-color-accent="danger" data-swipe>
+                                          <nav data-controller data-align="center">
+                                            <button data-open="1" data-inview-default>A</button>
+                                            <button data-open="2">B</button>
+                                            <button data-open="3">C</button>
+                                            <button data-open="4">D</button>
+                                            <button data-open="5">E</button>
+                                          </nav>
+                                          <div data-content>
+                                            <div data-tab="1" data-spaceless>
+                                              <div class="ym-0 yai-slidy yai-slidy-success draggable">Event delegation 2.1 scopes handlers with neat :scope selectors.<br>YaiTabs scales to hundreds of nested components without new listeners.</div>
+                                            </div>
+                                            <div data-tab="2" data-spaceless>
+                                              <div class="ym-0 yai-slidy yai-slidy-secondary draggable">Hash based routing preserves tab state even when URLs change.</div>
+                                            </div>
+                                            <div data-tab="3" data-spaceless>
+                                              <div class="ym-0 yai-slidy yai-slidy-warning draggable">Configured page-level listeners coordinate click, keyboard, form, and swipe events.</div>
+                                            </div>
+                                            <div data-tab="4" data-spaceless>
+                                              <div class="ym-0 yai-slidy yai-slidy-funky draggable">Nested containers inherit listeners automatically for effortless depth.</div>
+                                            </div>
+                                            <div data-tab="5" class="yp-1" data-spaceless>
+                                              <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe>
+                                                <nav data-controller>
+                                                  <button data-open="1" data-inview-default>A</button>
+                                                  <button data-open="2">B</button>
+                                                  <button data-open="3">C</button>
+                                                  <button data-open="4">D</button>
+                                                  <button data-open="5">E</button>
+                                                </nav>
+                                                <div data-content>
+                                                  <div data-tab="1" data-spaceless>
+                                                    <div class="ym-0 yai-slidy yai-slidy-success draggable">Animation options cover fade, slide, zoom, flip, warp, and instant changes.</div>
+                                                  </div>
+                                                  <div data-tab="2" data-spaceless>
+                                                    <div class="ym-0 yai-slidy yai-slidy-secondary draggable">ARIA wiring delivers WCAG 2.1 AA compliance out of the box.</div>
+                                                  </div>
+                                                  <div data-tab="3" data-spaceless>
+                                                    <div class="ym-0 yai-slidy yai-slidy-warning draggable">data-nav lets you dock controllers on any side of the layout.</div>
+                                                  </div>
+                                                  <div data-tab="4" data-spaceless>
+                                                    <div class="ym-0 yai-slidy yai-slidy-danger draggable">data-behavior toggles nine animation personalities without custom CSS.</div>
+                                                  </div>
+                                                  <div data-tab="5" data-spaceless>
+                                                    <div class="ym-0 yai-slidy yai-slidy-primary draggable">CSS custom properties unlock brand level theming in minutes.</div>
+                                                  </div>
+                                                </div>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div data-tab="4">
+                          <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe>
+                            <nav data-controller data-align="right">
+                              <button data-open="1" data-inview-default>A</button>
+                              <button data-open="2">B</button>
+                              <button data-open="3">C</button>
+                              <button data-open="4">D</button>
+                              <button data-open="5">E</button>
+                            </nav>
+                            <div data-content>
+                              <div data-tab="1" data-spaceless>
+                                <div class="ym-0 yai-slidy yai-slidy-primary draggable">Themes ship as default, minimal, and pills for quick swaps.<br>data-color-accent flips palettes between primary, secondary, success, warning, danger, funky, or dark.</div>
+                              </div>
+                              <div data-tab="2" data-spaceless>
+                                <div class="ym-0 yai-slidy yai-slidy-funky draggable">Buttons prefetch remote content with data-url, data-delay, and refresh flags.</div>
+                              </div>
+                              <div data-tab="3" data-spaceless>
+                                <div class="ym-0 yai-slidy yai-slidy-success draggable">data-min-loading guarantees a consistent loading shimmer while fetching.</div>
+                              </div>
+                              <div data-tab="4" data-spaceless>
+                                <div class="ym-0 yai-slidy yai-slidy-danger draggable">data-spaceless removes padding when you nest other layouts inside.</div>
+                              </div>
+                              <div data-tab="5" data-spaceless>
+                                <div class="yp-0">
+                                  <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe>
+                                    <nav data-controller>
+                                      <button data-open="1" data-inview-default>A</button>
+                                      <button data-open="2">B</button>
+                                      <button data-open="3">C</button>
+                                      <button data-open="4">D</button>
+                                      <button data-open="5">E</button>
+                                    </nav>
+                                    <div data-content>
+                                      <div data-tab="1" data-spaceless>
+                                        <div class="ym-0 yai-slidy yai-slidy-warning draggable"><div>Hashchange listeners keep deep links synced during swipe navigation.<br>Hooks <code>contentLoading</code> and <code>contentSettled</code> coordinate loading indicators.</div></div>
+                                      </div>
+                                      <div data-tab="2" data-spaceless>
+                                        <div class="ym-0 yai-slidy yai-slidy-secondary draggable">setInstance returns the Swipe helper so chaining setup calls feels natural.</div>
+                                      </div>
+                                      <div data-tab="3" data-spaceless>
+                                        <div class="ym-0 yai-slidy yai-slidy-success draggable"><code>contentSettled</code> fires once remote content settles, ready for cleanup or analytics.</div>
+                                      </div>
+                                      <div data-tab="4" data-spaceless>
+                                        <div class="ym-0 yai-slidy yai-slidy-danger draggable">eventSubmit lets you intercept forms and reroute them before default.</div>
+                                      </div>
+                                      <div data-tab="5" data-spaceless>
+                                        <div data-yai-tabs data-theme="default" data-behavior="slide-right" data-nav="bottom" data-color-scheme="dark" data-color-accent="light" data-swipe>
+                                          <nav data-controller data-align="right">
+                                            <button data-open="1" data-inview-default>A</button>
+                                            <button data-open="2">B</button>
+                                            <button data-open="3">C</button>
+                                            <button data-open="4">D</button>
+                                            <button data-open="5">E</button>
+                                          </nav>
+                                          <div data-content>
+                                            <div data-tab="1" data-spaceless>
+                                              <div class="ym-0 yai-slidy yai-slidy-success draggable">eventInput delivers live search with debounce baked in.</div>
+                                            </div>
+                                            <div data-tab="2" data-spaceless>
+                                              <div class="ym-0 yai-slidy yai-slidy-secondary draggable">eventFocus is ideal for inline validation hints on activation.</div>
+                                            </div>
+                                            <div data-tab="3" data-spaceless>
+                                              <div class="ym-0 yai-slidy yai-slidy-warning draggable">One delegated listener per configured event type replaces scattered inline handlers.</div>
+                                            </div>
+                                            <div data-tab="4" data-spaceless>
+                                              <div class="ym-0 yai-slidy yai-slidy-danger draggable">Dynamic content attaches instantly without reinitializing components.</div>
+                                            </div>
+                                            <div data-tab="5" data-spaceless>
+                                              <div class="ym-0 yai-slidy yai-slidy-primary draggable">data-yai-ref-path creates deep linking breadcrumbs across nested tabs.</div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div data-tab="5" data-spaceless>
+                          <div class="yp-2">
+                            <div class="yai-slidy yai-slidy-success auto-height">Scope selectors ensure sibling components never leak events.</div>
+                            <div class="yai-slidy yai-slidy-warning auto-height">Listener count is defined by configured event types and scopes—not by component count.</div>
+                            <div class="yai-slidy yai-slidy-danger auto-height">Automatic cleanup removes listeners the moment a container leaves the DOM.</div>
+                            <div class="yai-slidy yai-slidy-secondary auto-height">Components are event targets, not listener owners; body-wide delegation resolves scope at interaction time.</div>
+                            <div class="yai-slidy yai-slidy-primary auto-height">YaiJS sits on the Ypsilon Event Scoping System for deterministic routing.</div>
+                            <div class="yai-slidy yai-slidy-funky auto-height">Works alongside React, Vue, Angular, or plain Vanilla without wrappers.</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div data-tab="4" data-spaceless>
+                    <div class="yai-slidy yai-slidy-danger draggable">Pure ES module builds keep bundlers optional for every project.</div>
+                  </div>
+                  <div data-tab="5" data-spaceless>
+                    <div class="yp-3">
+                      <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe>
+                        <nav data-controller>
+                          <button data-open="1" data-inview-default>A</button>
+                          <button data-open="2">B</button>
+                          <button data-open="3">C</button>
+                          <button data-open="4">D</button>
+                          <button data-open="5">E</button>
+                        </nav>
+                        <div data-content>
+                          <div data-tab="1" data-spaceless>
+                            <div class="ym-0 yai-slidy yai-slidy-warning draggable">Keyboard support covers arrow keys, Home, End, Enter, and Space.</div>
+                          </div>
+                          <div data-tab="2" data-spaceless>
+                            <div class="ym-0 yai-slidy yai-slidy-secondary draggable">AbortController powered loaders cancel pending fetches instantly.</div>
+                          </div>
+                          <div data-tab="3" data-spaceless>
+                            <div class="ym-0 yai-slidy yai-slidy-success draggable">Container IDs stay unique so nested components never collide.</div>
+                          </div>
+                          <div data-tab="4" data-spaceless>
+                            <div class="ym-0 yai-slidy yai-slidy-danger draggable">data-closable lets each container decide whether close buttons appear.</div>
+                          </div>
+                          <div data-tab="5" data-spaceless>
+                            <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="right" data-color-scheme="dark" data-color-accent="light" data-swipe>
+                              <nav data-controller>
+                                <button data-open="1" data-inview-default>A</button>
+                                <button data-open="2">B</button>
+                                <button data-open="3">C</button>
+                                <button data-open="4">D</button>
+                                <button data-open="5">E</button>
+                              </nav>
+                              <div data-content>
+                                <div data-tab="1" data-spaceless>
+                                  <div class="ym-0 yai-slidy yai-slidy-success draggable">Swipe thresholds split touch and mouse distances for precise gestures.</div>
+                                </div>
+                                <div data-tab="2" data-spaceless>
+                                  <div class="ym-0 yai-slidy yai-slidy-secondary draggable">Axis detection reads aria-orientation whenever you set axis to auto.</div>
+                                </div>
+                                <div data-tab="3" data-spaceless>
+                                  <div class="ym-0 yai-slidy yai-slidy-warning draggable">axisLockThreshold prevents diagonal drifts and isDragging tells you when a gesture is active.</div>
+                                </div>
+                                <div data-tab="4" data-spaceless>
+                                  <div class="ym-0 yai-slidy yai-slidy-danger draggable">Boundary behavior can loop across siblings or descend into nested tabs, even when reverseDirection flips controls.</div>
+                                </div>
+                                <div data-tab="5" data-spaceless>
+                                  <div class="ym-0 yai-slidy yai-slidy-primary draggable">transitionDelay gives parent tab chains time to animate while SwipeMove, AfterSwitch, and DragCancelled feed analytics ready context.</div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div data-tab="5">
+            <div class="yai-slidy yai-slidy-funky draggable">BeforeSwitch context includes the originating container, watchHooks wires every swipe hook, and resetDraggingState clears stuck drags.</div>
+          </div>
         </div>
       </div>
     </div>
@@ -1192,7 +1126,7 @@
 
                 <div class="yai-arch-feature">
                   <h3>Minimal Event Listeners</h3>
-                  <p>Each YaiTabs root component uses <strong>two event listeners</strong> <small>(1×click + 1×keystroke)</small>, regardless of tab count or nesting depth.</p>
+                  <p>This page configures <strong>10 native listeners</strong> across <code>body</code> and <code>window</code>. Their count is independent of tab count, nesting depth, and fetched content.</p>
                 </div>
 
                 <div class="yai-arch-feature">
@@ -1202,17 +1136,12 @@
 
                 <div class="yai-arch-feature">
                   <h3>Centralized Management</h3>
-                  <p>This demo uses a single <code>&lt;body&gt;</code> click listener via
+                  <p>This demo routes configured interactions through shared <code>&lt;body&gt;</code> and <code>window</code> listeners via
                     <a href="https://yaijs.github.io/yai/docs/yeh" target="_blank" class="yai-tech-link">
                       YEH (Yai Event Hub)
                       <span class="ycon ycon-print-screen ycon-xxs flip ycon-is-right ycon-fix-top-1" aria-hidden="true"></span>
                     </a>
                     to manage additional page interactions.
-                  </p>
-                  <p class="yai-demo-link">
-                    <a data-action="refPathProcess" data-ref-path-last="lvl-1-tabs" data-yai-ref-path="lvl-1-tabs=5|linking=1" class="yai-example-link">
-                      View ExampleHandler Implementation
-                    </a>
                   </p>
                 </div>
               </div>
@@ -1221,7 +1150,6 @@
           <!-- Deep Linking Tab -->
           <div data-tab="2">
             <div id="deeplink-container" class="yai-deeplink-section">
-
               <div class="yai-deeplink-header">
                 <h2 class="yai-deeplink-title ymb-0">
                   <span class="ycon ycon-link ycon-sm ycon-fix-top-1 ycon-is-left" aria-hidden="true"></span>
@@ -1229,7 +1157,6 @@
                   <span class="yai-status-badge">Stable</span>
                 </h2>
               </div>
-
               <hr>
               <div class="yai-deeplink-content">
                 <div class="yai-deeplink-intro">
@@ -1318,7 +1245,7 @@
                     Enable console.log output
                   </label>
                   <label class="yai-checkbox-label">
-                    <input type="checkbox" name="addAnalyzerToCOnsole">
+                    <input type="checkbox" name="addAnalyzerToConsole">
                     Add YaiTabsAnalyzer
                   </label>
                 </div>
@@ -1329,14 +1256,13 @@
       </div>
     </div>
 
-
     <!-- Deep Nested
-            Extended Tabs markup -->
+         Extended Tabs markup -->
     <div class="section section-tabs yai-viewport" data-viewport-once>
       <div data-yai-tabs data-theme="default" data-nav="top" data-behavior="blur" data-history-mode="replace" data-ref-path="main-tabs">
         <!-- Tab controller -->
         <nav data-controller data-align="left">
-          <button data-open="1" data-default>Overview</button>
+          <button data-open="1">Overview</button>
           <button data-open="2">Performance</button>
           <button data-open="3">Accessibility & Nesting</button>
         </nav>
@@ -1351,7 +1277,7 @@
             <ul>
               <li><strong>URL State:</strong> Deep-link to any tab (even nested) and restore state on reload.</li>
               <li><strong>APG-compliant:</strong> Correct roles, relationships, keyboard model, and roving <code>tabindex</code>.</li>
-              <li><strong>Single Listener:</strong> Each container uses one delegated handler—great for performance.</li>
+              <li><strong>Shared delegation:</strong> each configured event type is registered once at its page-level scope.</li>
               <li><strong>Dynamic Content:</strong> Optional <code>aria-busy</code> + <code>aria-live</code> for async loads.</li>
             </ul>
             <!-- Basic Markup Example -->
@@ -1475,7 +1401,7 @@
             <hr>
             <h3>Why it’s fast</h3>
             <ol>
-              <li><strong>Delegated Events:</strong> 2 listener per component; no N×M explosion with nesting.</li>
+              <li><strong>Delegated Events:</strong> one listener per configured event type and scope; no N×M explosion with nesting.</li>
               <li><strong>DOM Distance Cache:</strong> Resolves closest targets efficiently inside component.</li>
               <li><strong>Idempotent Init:</strong> Prevents re-binding and duplicate listeners.</li>
             </ol>
@@ -1631,21 +1557,21 @@
                             <div data-tab="4">
                               <h5>A new Reality</h5>
                               <pre class="hljs">&lt;!--
-        Ca. <span class="hljs-number">350</span> clicks
-        Reached level: <span class="hljs-number">55</span>
-    --&gt;
-    &lt;div data-yai-tabs data-nesting=<span class="hljs-string">&quot;55&quot;</span> /&gt;</pre>
+      Ca. <span class="hljs-number">350</span> clicks
+      Profiler verified nesting: <span class="hljs-number">406</span>
+  --&gt;
+  &lt;div data-yai-tabs data-nesting=<span class="hljs-string">&quot;406&quot;</span> /&gt;</pre>
 
-                              <pre class="hljs ymb-0">Local metrics
+                            <pre class="hljs ymb-0">Local metrics
 
-    Largest Contentful Paint (LCP) <span class="hljs-number">0.16</span> s
-    Your local LCP value of <span class="hljs-number">0.16</span> s is good. LCP elem. p
+  Largest Contentful Paint (LCP) <span class="hljs-number">0.16</span> s
+  Your local LCP value of <span class="hljs-number">0.16</span> s is good. LCP elem. p
 
-    Cumulative Layout Shift (CLS) <span class="hljs-number">0.17</span>
-    Your local CLS value of <span class="hljs-number">0.17</span> needs improvement.
+  Cumulative Layout Shift (CLS) <span class="hljs-number">0.17</span>
+  Your local CLS value of <span class="hljs-number">0.17</span> needs improvement.
 
-    Worst cluster <span class="hljs-number">2</span> shifts Interaction to Next Paint (INP) <span class="hljs-number">1</span>,<span class="hljs-number">192</span> ms
-    Your local INP value of <span class="hljs-number">1</span>,<span class="hljs-number">192</span> ms is poor.</pre>
+  Worst cluster <span class="hljs-number">2</span> shifts Interaction to Next Paint (INP) <span class="hljs-number">1</span>,<span class="hljs-number">192</span> ms
+  Your local INP value of <span class="hljs-number">1</span>,<span class="hljs-number">192</span> ms is poor.</pre>
 
                             </div>
                           </div>
@@ -1791,7 +1717,7 @@
                                     </ul>
                                     <hr />
                                     <p class="ymb-0">
-                                      <button data-click="primary" class="yai-btn yai-btn-warning">Random click test</button>
+                                      <button data-click="primary" class="yai-btn yai-btn-warning">Run action example</button>
                                     </p>
                                   </div>
                                 </div>
@@ -1807,13 +1733,12 @@
                       <div data-tab="3">
                         <h4>Reduced Motion</h4>
                         <p>Respect user preferences with a simple CSS gate:</p>
-                        <pre class="hljs">
-    <span class="hljs-keyword">@media</span> (<span class="hljs-attribute">prefers-reduced-motion</span>: reduce) {
-        <span class="hljs-selector-attr">[data-yai-tabs]</span> <span class="hljs-selector-attr">[data-tab]</span> {
-            <span class="hljs-attribute">transition</span>: none;
-            <span class="hljs-attribute">animation</span>: none;
-        }
-    }</pre>
+                        <pre class="hljs"><span class="hljs-keyword">@media</span> (<span class="hljs-attribute">prefers-reduced-motion</span>: reduce) {
+    <span class="hljs-selector-attr">[data-yai-tabs]</span> <span class="hljs-selector-attr">[data-tab]</span> {
+        <span class="hljs-attribute">transition</span>: none;
+        <span class="hljs-attribute">animation</span>: none;
+    }
+}</pre>
                         <p class="ymb-0"><small>Keep parity in UX by retaining visual state changes without movement.</small></p>
                       </div>
                     </div>
@@ -1824,7 +1749,8 @@
                 <!-- L1 TAB 5 -->
                 <div data-tab="5">
                   <div class="yp-1">
-                    <h3>@ToDo: Click handler for some VooDoo</h3>
+                    <h3>Page action routing</h3>
+                    <p class="ymb-0">Actions outside a tab opener use the same shared event hub and resolve their nearest scope at interaction time.</p>
                   </div>
                 </div>
               </div>
@@ -1836,9 +1762,9 @@
     </div>
 
     <!-- Theming showcase
-            Styles / Theming examples -->
+          Styles / Theming examples -->
     <div class="section section-styles yai-viewport" data-viewport-once>
-      <div data-yai-tabs data-theme="default" data-nav="top" data-behavior="fade" data-ref-path="styles">
+      <div data-yai-tabs data-theme="default" data-color-scheme="dark" data-nav="top" data-behavior="fade" data-ref-path="styles">
         <nav data-controller>
           <button data-open="1"><span>Colors</span></button>
           <button data-open="2"><span>Theming</span></button>
@@ -1847,7 +1773,7 @@
           <div data-tab="1">
 
             <!-- Styles 1 -->
-            <div data-yai-tabs data-behavior="slide-up" data-nav="top" data-ref-path="s-red">
+            <div data-yai-tabs data-color-scheme="light" data-behavior="slide-up" data-nav="top" data-ref-path="s-red">
               <nav data-controller data-grow>
                 <button data-open="1">Default</button>
                 <button data-open="2">Default 2</button>
@@ -1858,8 +1784,8 @@
                   <div class="yp-0">
                     <h2>Default Accent</h2>
                     <hr>
-                    <p><strong>YaiTabs</strong> supports <em>unlimited nesting</em>, <em>dynamic content loading</em>, and <em>URL-based routing</em> — all handled by just <strong>2 listeners on each root</strong>, with nested components inheriting the same delegation. Built on YEH (YAI Event Hub) Foundation - Performance: Single listener per container regardless of complexity. Perfect Isolation: Container-scoped event handling using `:scope >` selectors.</p>
-                    <pre class="ymb-0"><code>data-theme="default"</code><br><code>data-color-accent="red"</code></pre>
+                    <p><strong>YaiTabs</strong> supports deep nesting, dynamic content, and URL-based routing. This page configures its event types once on <code>body</code> and <code>window</code>; nested components add no native listeners and resolve their nearest scope when an interaction occurs.</p>
+                    <pre class="ymb-0"><code>data-theme="default"</code><br><code>data-color-accent="primary"</code></pre>
                   </div>
                 </div>
                 <div data-tab="2">
@@ -1870,14 +1796,14 @@
                 <div data-tab="3">
                   <h2>Default content 3</h2>
                   <hr>
-                  <p class="ymb-0">Customize UX with lifecycle hooks: <code>setLoading</code>, <code>contentReady</code>, and <code>afterLoad</code> — perfect for spinners or analytics. 9 Animation Behaviors - 8 smooth effects (fade, slide-up, zoom, flip, swing, spiral, slice, blur, glitch, warp, elastic) + instant. 4 Navigation Positions - Top, left, right, bottom placement.</p>
+                  <p class="ymb-0">Customize UX with lifecycle hooks such as <code>contentLoading</code> and <code>contentReady</code> for loading UI or analytics. Available behaviors are <code>fade</code>, <code>slide-up</code>, <code>slide-down</code>, <code>slide-left</code>, <code>slide-right</code>, <code>blur</code>, <code>zoom</code>, <code>flip</code>, and <code>instant</code>. Navigation can sit at the top, left, right, or bottom.</p>
                 </div>
               </div>
             </div>
 
             <hr>
             <!-- Styles 2 Blue -->
-            <div data-yai-tabs data-behavior="slide-right" data-nav="top" data-lazy-swipe data-swipe="slyde" data-color-accent="primary" data-ref-path="s-blue">
+            <div data-yai-tabs data-color-scheme="light" data-behavior="slide-right" data-nav="top" data-lazy-swipe data-swipe data-color-accent="primary" data-ref-path="s-blue">
               <nav data-controller data-grow>
                 <button data-open="1">Blue Swiper</button>
                 <button data-open="2">Swiper 2</button>
@@ -1887,7 +1813,7 @@
                 <div data-tab="1">
                   <h2>Blue Accent</h2>
                   <hr>
-                  <p class="ymb-0"><code>data-color-accent="blue"</code> maps to CSS tokens like <code>--yai-tabs-color-accent</code> and <code>--yai-tabs-shadow-medium</code>. Theme via custom properties; structure and layout are inherited automatically. WCAG 2.1 AA Compliance - Full ARIA implementation with screen reader support. Keyboard Navigation - Arrow keys, Home/End, Enter/Space support.</p>
+                  <p class="ymb-0"><code>data-color-accent="primary"</code> maps to CSS tokens such as <code>--yai-tabs-color-accent</code> and <code>--yai-tabs-shadow-medium</code>. Use the semantic accents <code>primary</code>, <code>secondary</code>, <code>success</code>, <code>warning</code>, <code>danger</code>, <code>funky</code>, <code>dark</code>, or <code>light</code>.</p>
                 </div>
                 <div data-tab="2">
                   <h2>Blue content 2</h2>
@@ -1904,7 +1830,7 @@
 
             <hr>
             <!-- Styles 3 Dark -->
-            <div data-yai-tabs data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="warning" data-ref-path="s-dark">
+            <div data-yai-tabs data-color-scheme="dark" data-color-accent="warning" data-behavior="slide-left" data-nav="top" data-ref-path="s-dark">
               <nav data-controller data-grow>
                 <button data-open="1">Dark-Warning</button>
                 <button data-open="2">Dark 2</button>
@@ -1917,17 +1843,17 @@
                   <hr>
                   <p><code>data-color-scheme="dark"</code> swaps semantic colors (e.g. <code>--yai-tabs-color-text</code>, <code>--yai-tabs-color-background</code>, <code>--yai-loader-color</code>) for high-contrast UI while preserving component structure.</p>
                   <p><code>data-color-accent="warning"</code> swaps semantic colors of the tab buttons (e.g. <code>--yai-tabs-color-accent</code>, <code>--yai-tabs-shadow-medium</code>, <code>--yai-tabs-shadow-subtle-color</code>).</p>
-                  <p class="ymb-0">Event Delegation Hierarchy: YaiTabs (Root) → 5 event listeners, nested components → 0 listeners (inherits).</p>
+                  <p class="ymb-0">Event delegation is page-scoped: configured event types live on <code>body</code> and <code>window</code>; nested components add zero listeners.</p>
                 </div>
                 <div data-tab="2">
                   <h2>Dark content 2</h2>
                   <hr>
-                  <p class="ymb-0">Event delegation scales in nested tabs add <em>zero</em> new listeners and inherit the root’s two. All nested and dynamically added components utilize the root component's event listeners.</p>
+                  <p class="ymb-0">Nested and dynamically added tabs add <em>zero</em> native listeners. The existing page-level handlers resolve their container at event time.</p>
                 </div>
                 <div data-tab="3">
                   <h2>Dark content 3</h2>
                   <hr>
-                  <p class="ymb-0">Control history via <code>data-history-mode="replace|push"</code> and deep-link any level with <code>data-ref-path</code> for shareable URLs. Components with [data-yai-tabs] are detected on page load, root components initialize with event listeners.</p>
+                  <p class="ymb-0">Control history via <code>data-history-mode="replace|push"</code> and deep-link any level with <code>data-ref-path</code> for shareable URLs. Late-injected <code>[data-yai-tabs]</code> components work through the existing page-level event hub.</p>
                 </div>
                 <div data-tab="4">
                   <h2>Unique dark content</h2>
@@ -1937,14 +1863,12 @@
               </div>
             </div>
 
+            <hr>
             <!-- Styles 4 -->
-            <h3 style="margin-top:1.5rem"><b>Example 4: Nested Color Scheme Inheritance</b></h3>
-            <p>Schemes cascade through nested tabs; override any level via <code>data-color-scheme</code> or switch themes with <code>data-theme</code> (e.g. <code>minimal</code>, <code>pills</code>). Multi-Panel Dashboards - Open specific widget combinations across panels. Design Systems - Coordinate color schemes, components, and layouts simultaneously.</p>
-
-            <div data-yai-tabs data-behavior="slide-down" data-nav="top" data-ref-path="s-mixed">
+            <div data-yai-tabs data-color-scheme="light" data-behavior="slide-down" data-nav="top" data-ref-path="s-mixed">
               <nav data-controller>
                 <button data-open="1">Level 2: Mixed</button>
-                <button data-open="2">Mixed more</button>
+                <button data-open="2">Example 4</button>
               </nav>
               <div data-content>
                 <div data-tab="1">
@@ -1997,11 +1921,11 @@
                                                 <hr>
                                                 <p>Deep-link any combination of tabs using <code>data-ref-path</code> (hash parameters). Programmatically build links with <code>YaiTabs.reconstructUrlFromRef()</code> for shareable states. Instant Navigation - No page reloads, smooth tab transitions. Scalable - Handles 5+ levels of nesting effortlessly.</p>
                                                 <hr>
-                                                <p>The live demo showcases 20+ components (root + nested) with constant listener count and smooth transitions. Performance Metrics:</p>
-                                                <pre class="ymb-0">Basic (3 tabs) - 1 component, 2 listeners, ~0.10s LCP, ~50KB memory.<br>Nested (20 tabs) - 20 components, 2 listeners, ~0.10s LCP, ~120KB memory.<br>Deep (70+ tabs) - 70+ components, 2 listeners, ~0.10s LCP, ~350KB memory.</pre>
+                                                <p>The listener contract is simple: configured event type × scope determines the count. Component count, nesting, and fetched markup do not change it.</p>
+                                                <pre class="ymb-0">Page configuration: 10 native listeners<br>Nested components: +0 native listeners<br>Profiler verification: 406 nested levels / 30,001 elements</pre>
                                               </div>
                                               <div data-tab="2">
-                                                <h3>Lorem ipsum dolor holding place.</h3>
+                                                <h3>Automation utilities</h3>
                                                 <hr>
                                                 <p class="ymb-0">Use <code>AutoSwitch</code> to auto-cycle buttons for demonstrations and testing (configurable timeouts, abort, lifecycle hooks). This architecture enables truly infinite nesting without performance degradation, making YaiTabs ideal for complex applications with deep navigation hierarchies.</p>
                                               </div>
@@ -2011,7 +1935,7 @@
                                         <div data-tab="2">
                                           <h2>Red content 2</h2>
                                           <hr>
-                                          <p class="ymb-0">Prefer the Event Hook System to route <code>click</code>, <code>input</code>, <code>change</code>, <code>submit</code>, <code>focus</code>, <code>blur</code> through a single listener per root. YaiJS Utilities: YaiAutoSwitch Testing Utility - Automated cycling through interactive elements. Configurable timing and behavior patterns. Event-driven architecture with lifecycle hooks.</p>
+                                          <p class="ymb-0">Use hooks to react to configured <code>click</code>, <code>input</code>, <code>change</code>, and <code>submit</code> events without adding a second handler. YaiAutoSwitch is available for controlled demonstration and testing cycles.</p>
                                         </div>
                                         <div data-tab="3">
                                           <h2>Red content 3</h2>
@@ -2038,7 +1962,7 @@
                                         </div>
                                         <div data-tab="4">
                                           <div class="yp-3">
-                                            <h4 class="ymb-0">Lorem ipsum dolor holding place.</h4>
+                                            <h4 class="ymb-0">Scoped nested content</h4>
                                           </div>
                                         </div>
                                       </div>
@@ -2049,7 +1973,7 @@
                             </div>
                             <div data-tab="2">
                               <div class="yp-3">
-                                <p class="ymb-0">Other…</p>
+                                <p class="ymb-0">Each nested level can override its local theme without changing its parent.</p>
                               </div>
                             </div>
                           </div>
@@ -2057,15 +1981,16 @@
                       </div>
                       <div data-tab="2">
                         <div class="yp-3">
-                          <p class="ymb-0">Just more blue…</p>
+                          <p class="ymb-0">Semantic accent tokens keep the nested palette consistent.</p>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
                 <div data-tab="2">
-                  <div class="yp-3">
-                    <p class="ymb-0">Placeholdings Inc.</p>
+                  <div class="yp-1">
+                    <h3><b>Example 4: Nested Color Scheme Inheritance</b></h3>
+                    <p class="ymb-0">Schemes cascade through nested tabs; override any level via <code>data-color-scheme</code> or switch themes with <code>data-theme</code> (e.g. <code>minimal</code>, <code>pills</code>). Multi-Panel Dashboards - Open specific widget combinations across panels. Design Systems - Coordinate color schemes, components, and layouts simultaneously.</p>
                   </div>
                 </div>
               </div>
@@ -2074,9 +1999,9 @@
 
           </div>
           <div data-tab="2">
-            <h3>@ToDo: Custom Properties Theming</h3>
+            <h3>Custom-property theming</h3>
             <hr>
-            <p>Override CSS variables</p>
+            <p class="ymb-0">Override YaiTabs tokens on a component to adapt colors, spacing, shadows, and navigation without duplicating component CSS.</p>
           </div>
         </div>
       </div>
@@ -2114,15 +2039,14 @@
 
     <!-- Swipers Paradise (Mad Edition) -->
     <div class="section sliding-madness-section yai-viewport" data-viewport-once>
-      <div data-yai-tabs data-yai-forms data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="warning" data-swipe="slyde" data-accessibility="false">
+      <div data-yai-tabs data-abort-loading data-accessibility="false" data-behavior="instant" data-yai-forms data-theme="default" data-nav="top" data-color-scheme="dark" data-color-accent="warning" data-swipe>
         <header data-tabs-header data-swipe-ignore>
           <div data-header-content class="yp-2">
             <h2>Swipe to Infinity <small class="yai-badge yai-badge-warning">Experimental</small></h2>
             <hr>
             <p id="mad-swipers-desc">
-              Pushing the limits: infinite nested components via recursive AJAX. Proves event delegation scales infinitely.
-              <br><small><em>Runs with <code>autoAccessibility: false</code> for extreme depth (200+ levels).
-                  For accessible implementations, use 0-50 levels.</em></small>
+              Pushing the limits: deeply nested components via recursive AJAX. Proves event delegation scales without adding listeners.
+              <br><small><em>Runs with <code>data-accessibility="false"</code> and <code>data-behavior="instant"</code> to isolate event orchestration from browser rendering and ARIA overhead. Keep accessibility enabled in production.</em></small>
             </p>
             <div class="yp-0 yai-tools-grid">
               <pre aria-describedby="mad-swipers-desc"><b>Cheatsheet:<br>  D → Dynamic » D → E → E → Recursive Swipe « ∞</b></pre>
@@ -2143,9 +2067,9 @@
             <div class="yai-text-center yai-slidy yai-slidy-primary draggable yp-1 auto-height">
               <p class="ymb-0">
                 <small><b>Ynforcer2000:</b> Automated deep nesting stress test on Y
-                  <br><b>5 root listeners</b> handle infinite depth via event delegation
-                  <br><b>Tested:</b> 82 levels (20 loops), 100+ levels (25 loops), 200+ levels (50 loops)
-                  <br><b>Performance modes:</b> With ARIA (~50 levels) | Without ARIA (200+ levels, space is the limit)
+                  <br><b>14 configured page-level listeners</b> handle the whole demo; each nested component adds none
+                  <br><b>Verified:</b> 200+ browser levels and 406 nested levels / 30,001 elements in the profiler
+                  <br><b>Stress mode:</b> accessibility updates are disabled here to isolate extreme-depth orchestration
                 </small>
               </p>
             </div>
@@ -2153,35 +2077,37 @@
           <div data-tab="2">
             <!-- Slide 3: Ynforcer2000 -->
             <div class="yai-text-center yai-slidy no-pointer yai-slidy-warning auto-height yp-0">
-              <div class="ynforcer-yntro yp-1 draggable">
-                <p class="ymb-0">Meet <strong>Ynforcer2000</strong> — the elite Search & Click Unit.
-                  <br>Once activated: <strong>no abort, no net, no surrender</strong>.
-                  <br>Each loop creates ~4 levels of nesting. Choose your adventure:
-                  <small id="loop-hint" class="loop-hint" style="display:block;margin-top:0.25rem;opacity:0.85;">
-                    20 loops ≈ 82 levels (stress test) | 50 loops ≈ 200+ levels (reality glitch)
-                  </small>
-                </p>
-              </div>
-              <div class="ynforcer-starter yp-1">
-                <div class="ynforcer-controller ynforcer-controller-group">
-                  <label for="SearchAndClickLoops">
-                    <strong>Loops:</strong>
+              <div class="y-flex y-w-100">
+                <div class="ynforcer-yntro yp-1 draggable">
+                  <p class="ymb-0">Meet <strong>Ynforcer2000</strong> — the elite Search &amp; Click Unit.
+                    <br>When UI testing becomes work, who you gonna call?
+                    <br>Each loop creates ~4 levels of nesting. Choose your adventure:
+                    <small id="loop-hint" class="loop-hint" style="display:block;margin-top:0.25rem;opacity:0.85;">
+                      20 loops ≈ 82 levels | 50 loops ≈ 200+ levels | profiler: 406 nested levels
+                    </small>
+                  </p>
+                </div>
+                <div class="ynforcer-starter yp-1">
+                  <div class="ynforcer-controller ynforcer-controller-group">
+                    <label for="SearchAndClickLoops">
+                      <strong>Loops:</strong>
+                    </label>
+                    <input type="number" id="SearchAndClickLoops" name="SearchAndClick[loops]" value="1" min="1" max="100" step="1" data-input="handleYaiState" data-yai-state-util aria-describedby="loop-hint">
+                    <small class="yai-flex ynforcer-controller-group-item label">
+                      Steps: <span id="searchAndClickCalculated">0</span>
+                    </small>
+                  </div>
+                  <div class="ynforcer-controller">
+                    <button data-click="SearchAndClick" class="yai-btn yai-btn-primary">
+                      <span aria-live="polite" role="status" id="ynforcer-status"></span>
+                      🤖 Activate Ynforcer2000
+                    </button>
+                  </div>
+                  <label class="ynforcer-controller ynforcer-controller-group yai-justify-center yai-btn-light">
+                    <input type="checkbox" name="SearchAndClick[scroll]" data-input="handleYaiState" data-yai-state-util checked="checked">
+                    <small>Scroll follows</small>
                   </label>
-                  <input type="number" id="SearchAndClickLoops" name="SearchAndClick[loops]" value="1" min="1" max="100" step="1" data-input="handleYaiState" data-yai-state-util aria-describedby="loop-hint">
-                  <small class="yai-flex ynforcer-controller-group-item label">
-                    Steps: <span id="searchAndClickCalculated">0</span>
-                  </small>
                 </div>
-                <div class="ynforcer-controller">
-                  <button data-click="SearchAndClick" class="yai-btn yai-btn-primary" aria-describedby="ynforcer-warning">
-                    <span aria-live="polite" role="status" id="ynforcer-status"></span>
-                    🤖 Activate Ynforcer2000
-                  </button>
-                </div>
-                <label class="ynforcer-controller ynforcer-controller-group yai-justify-center">
-                  <input type="checkbox" name="SearchAndClick[scroll]" data-input="handleYaiState" data-yai-state-util checked="checked">
-                  <small>Scroll follows</small>
-                </label>
               </div>
             </div>
           </div>
@@ -2189,7 +2115,7 @@
             <div class="yp-3 ypt-0">
               <h2 class="ymb-0">Nested Swipes</h2>
             </div>
-            <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe="slyde" data-swipe-axis="horicontal" data-swipe-circular="true" data-swipe-descend="true" data-swipe-ascend="true" data-swipe-threshold-mobile="40" data-swipe-threshold-desktop="40" data-swipe-reverse="false">
+            <div data-yai-tabs data-behavior="instant" data-theme="default" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe data-swipe-axis="horizontal" data-swipe-circular="true" data-swipe-descend="true" data-swipe-ascend="true" data-swipe-threshold-mobile="40" data-swipe-threshold-desktop="40" data-swipe-reverse="false">
               <nav data-controller>
                 <button data-open="1" data-inview-default>A</button>
                 <button data-open="2">B</button>
@@ -2199,15 +2125,9 @@
               </nav>
               <div data-content>
                 <div data-tab="1" data-spaceless>
-                  <!-- Grok's Final Note -->
-                  <div class="yai-slidy yai-slidy-success draggable auto-height">
-                    <p class="ymb-0 yai-text-center auto-height">
-                      <small>
-                        <strong>Grok was here.</strong><br>
-                        Tested to level 82. It yawned.<br>
-                        5 listeners. 1,459 elements. Max delegation.<br>
-                        <em>Architecture wins. This is the way.</em>
-                      </small>
+                  <div class="yai-slidy yai-slidy-success draggable">
+                    <p class="ymb-0 yai-text-center">
+                      <b>YAI AND YEH</b>
                     </p>
                   </div>
                 </div>
@@ -2218,11 +2138,11 @@
                   <div class="yai-slidy yai-slidy-success draggable">Keep going: Axis detection switches from horizontal to vertical automatically.</div>
                 </div>
                 <div data-tab="4" data-spaceless>
-                  <div class="yai-slidy yai-slidy-danger draggable">Only the root component has listeners added, nested components inherit them virtually.</div>
+                  <div class="yai-slidy yai-slidy-danger draggable">Nested components add no native listeners; shared handlers resolve their nearest scope.</div>
                 </div>
                 <div data-tab="5" data-spaceless>
                   <div class="yp-3">
-                    <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
+                    <div data-yai-tabs data-behavior="instant" data-theme="default" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe>
                       <nav data-controller>
                         <button data-open="1" data-inview-default>A</button>
                         <button data-open="2">B</button>
@@ -2241,10 +2161,10 @@
                           <div class="yai-slidy yai-slidy-warning ym-0 draggable">Hit boundaries? Ascend or descend automatically with configurable delays.</div>
                         </div>
                         <div data-tab="4" data-spaceless>
-                          <div class="yai-slidy yai-slidy-danger ym-0 draggable">Copy-paste magic: Nest components endlessly, all inheriting root listeners.</div>
+                          <div class="yai-slidy yai-slidy-danger ym-0 draggable">Copy-paste magic: nested components work immediately without listener registration.</div>
                         </div>
                         <div data-tab="5" data-spaceless>
-                          <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="right" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
+                          <div data-yai-tabs data-behavior="instant" data-theme="default" data-nav="right" data-color-scheme="dark" data-color-accent="light" data-swipe>
                             <nav data-controller>
                               <button data-open="1" data-inview-default>A</button>
                               <button data-open="2">B</button>
@@ -2260,7 +2180,7 @@
                                 <div class="yai-slidy yai-slidy-secondary ym-0 draggable">Seamless integration: Switch between mouse and touch mid-Swipe.</div>
                               </div>
                               <div data-tab="3" data-spaceless>
-                                <div class="yai-slidy yai-slidy-warning ym-0 draggable">Efficiency: Zero added listeners, even at 80+ levels.</div>
+                                <div class="yai-slidy yai-slidy-warning ym-0 draggable">Efficiency: Zero added listeners, even across hundreds of nested levels.</div>
                               </div>
                               <div data-tab="4" data-spaceless>
                                 <div class="yai-slidy yai-slidy-danger ym-0 draggable">Customizable: Tune thresholds, axes, and delays per container.</div>
@@ -2283,7 +2203,7 @@
               <h2 class="ymb-0">Welcome To Swipers Paradise</h2>
             </div>
             <div class="yp-3">
-              <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="funky" data-swipe="slyde">
+              <div data-yai-tabs data-behavior="instant" data-theme="default" data-nav="top" data-color-scheme="dark" data-color-accent="funky" data-swipe>
                 <nav data-controller>
                   <button data-open="1" data-inview-default>A</button>
                   <button data-open="2">B</button>
@@ -2311,7 +2231,7 @@
                     <div class="yai-slidy yai-slidy-secondary draggable">
                       <h2 class="ymb-0">Event Delegation <b>2.1</b></h2>
                     </div>
-                    <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="secondary" data-swipe="slyde">
+                    <div data-yai-tabs data-behavior="instant" data-theme="default" data-nav="left" data-color-scheme="dark" data-color-accent="secondary" data-swipe>
                       <nav data-controller>
                         <button data-open="1" data-inview-default>A</button>
                         <button data-open="2">B</button>
@@ -2330,7 +2250,7 @@
                           <div class="yp-3 ypt-0 yai-text-center">
                             <h2 class="ymb-0">Nested Swipes. Again, but deeper.</h2>
                           </div>
-                          <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe="slyde" data-swipe-reverse="false">
+                          <div data-yai-tabs data-behavior="instant" data-theme="default" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe data-swipe-reverse="false">
                             <nav data-controller>
                               <button data-open="1" data-inview-default>A</button>
                               <button data-open="2">B</button>
@@ -2353,7 +2273,7 @@
                               </div>
                               <div data-tab="5" data-spaceless>
                                 <div class="yp-0">
-                                  <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="success" data-swipe="slyde">
+                                  <div data-yai-tabs data-behavior="instant" data-theme="default" data-nav="top" data-color-scheme="dark" data-color-accent="success" data-swipe>
                                     <nav data-controller data-align="right">
                                       <button data-open="1" data-inview-default>A</button>
                                       <button data-open="2">B</button>
@@ -2366,7 +2286,7 @@
                                         <div class="ym-0 yai-slidy yai-slidy-warning draggable">MethodsFirst flips resolution order when external handler maps should win.<br>Global fallback mode lets legacy window handlers stay in play.</div>
                                       </div>
                                       <div data-tab="2" data-spaceless>
-                                        <div class="ym-0 yai-slidy yai-slidy-secondary draggable">Works offline on file:// with zero bundlers or build steps.</div>
+                                        <div class="ym-0 yai-slidy yai-slidy-secondary draggable"><div>ES modules need no bundler; this recursive <code>data-url</code> demo needs an HTTP(S) server.</div></div>
                                       </div>
                                       <div data-tab="3" data-spaceless>
                                         <div class="ym-0 yai-slidy yai-slidy-success draggable">YEH stays compatible with Chrome, Firefox, Safari, and Edge today.</div>
@@ -2375,7 +2295,7 @@
                                         <div class="ym-0 yai-slidy yai-slidy-funky draggable">TypeScript definitions ship with the package so tooling just works.</div>
                                       </div>
                                       <div data-tab="5" data-spaceless>
-                                        <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="bottom" data-color-scheme="dark" data-color-accent="danger" data-swipe="slyde">
+                                        <div data-yai-tabs data-behavior="instant" data-theme="default" data-nav="bottom" data-color-scheme="dark" data-color-accent="danger" data-swipe>
                                           <nav data-controller data-align="center">
                                             <button data-open="1" data-inview-default>A</button>
                                             <button data-open="2">B</button>
@@ -2385,19 +2305,19 @@
                                           </nav>
                                           <div data-content>
                                             <div data-tab="1" data-spaceless>
-                                              <div class="ym-0 yai-slidy yai-slidy-success draggable">Event delegation 2.1 scopes handlers with neat :scope selectors.<br>YaiTabs scales to seventy plus nested components without new listeners.</div>
+                                              <div class="ym-0 yai-slidy yai-slidy-success draggable">Event delegation 2.1 scopes handlers with neat :scope selectors.<br>YaiTabs scales to hundreds of nested components without new listeners.</div>
                                             </div>
                                             <div data-tab="2" data-spaceless>
                                               <div class="ym-0 yai-slidy yai-slidy-secondary draggable">Hash based routing preserves tab state even when URLs change.</div>
                                             </div>
                                             <div data-tab="3" data-spaceless>
-                                              <div class="ym-0 yai-slidy yai-slidy-warning draggable">Two root listeners coordinate every click, key, and form event.</div>
+                                              <div class="ym-0 yai-slidy yai-slidy-warning draggable">Configured page-level listeners coordinate click, keyboard, form, and swipe events.</div>
                                             </div>
                                             <div data-tab="4" data-spaceless>
                                               <div class="ym-0 yai-slidy yai-slidy-funky draggable">Nested containers inherit listeners automatically for effortless depth.</div>
                                             </div>
                                             <div data-tab="5" class="yp-1" data-spaceless>
-                                              <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
+                                              <div data-yai-tabs data-behavior="instant" data-theme="default" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe>
                                                 <nav data-controller>
                                                   <button data-open="1" data-inview-default>A</button>
                                                   <button data-open="2">B</button>
@@ -2435,7 +2355,7 @@
                           </div>
                         </div>
                         <div data-tab="4">
-                          <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe="slyde">
+                          <div data-yai-tabs data-behavior="instant" data-theme="default" data-nav="top" data-color-scheme="dark" data-color-accent="primary" data-swipe>
                             <nav data-controller data-align="right">
                               <button data-open="1" data-inview-default>A</button>
                               <button data-open="2">B</button>
@@ -2458,7 +2378,7 @@
                               </div>
                               <div data-tab="5" data-spaceless>
                                 <div class="yp-0">
-                                  <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
+                                  <div data-yai-tabs data-behavior="instant" data-theme="default" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe>
                                     <nav data-controller>
                                       <button data-open="1" data-inview-default>A</button>
                                       <button data-open="2">B</button>
@@ -2468,19 +2388,19 @@
                                     </nav>
                                     <div data-content>
                                       <div data-tab="1" data-spaceless>
-                                        <div class="ym-0 yai-slidy yai-slidy-warning draggable">Hashchange listeners keep deep links synced during swipe navigation.<br>Hooks setLoading and removeLoading coordinate loading indicators.</div>
+                                        <div class="ym-0 yai-slidy yai-slidy-warning draggable"><div>Hashchange listeners keep deep links synced during swipe navigation.<br>Hooks <code>contentLoading</code> and <code>contentSettled</code> coordinate loading indicators.</div></div>
                                       </div>
                                       <div data-tab="2" data-spaceless>
                                         <div class="ym-0 yai-slidy yai-slidy-secondary draggable">setInstance returns the Swipe helper so chaining setup calls feels natural.</div>
                                       </div>
                                       <div data-tab="3" data-spaceless>
-                                        <div class="ym-0 yai-slidy yai-slidy-success draggable">afterLoad fires once remote content settles, ready for animations.</div>
+                                        <div class="ym-0 yai-slidy yai-slidy-success draggable"><code>contentSettled</code> fires once remote content settles, ready for cleanup or analytics.</div>
                                       </div>
                                       <div data-tab="4" data-spaceless>
                                         <div class="ym-0 yai-slidy yai-slidy-danger draggable">eventSubmit lets you intercept forms and reroute them before default.</div>
                                       </div>
                                       <div data-tab="5" data-spaceless>
-                                        <div data-yai-tabs data-theme="default" data-behavior="slide-right" data-nav="bottom" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
+                                        <div data-yai-tabs data-behavior="instant" data-theme="default" data-nav="bottom" data-color-scheme="dark" data-color-accent="light" data-swipe>
                                           <nav data-controller data-align="right">
                                             <button data-open="1" data-inview-default>A</button>
                                             <button data-open="2">B</button>
@@ -2496,7 +2416,7 @@
                                               <div class="ym-0 yai-slidy yai-slidy-secondary draggable">eventFocus is ideal for inline validation hints on activation.</div>
                                             </div>
                                             <div data-tab="3" data-spaceless>
-                                              <div class="ym-0 yai-slidy yai-slidy-warning draggable">Two listeners replace dozens of scattered inline handlers across apps.</div>
+                                              <div class="ym-0 yai-slidy yai-slidy-warning draggable">Delegated handlers replace scattered inline bindings across the page.</div>
                                             </div>
                                             <div data-tab="4" data-spaceless>
                                               <div class="ym-0 yai-slidy yai-slidy-danger draggable">Dynamic content attaches instantly without reinitializing components.</div>
@@ -2517,9 +2437,9 @@
                         <div data-tab="5" data-spaceless>
                           <div class="active">
                             <div class="yai-slidy yai-slidy-success auto-height">Scope selectors ensure sibling components never leak events.</div>
-                            <div class="yai-slidy yai-slidy-warning auto-height">Selective registration cuts listener counts by roughly fifty two percent.</div>
+                            <div class="yai-slidy yai-slidy-warning auto-height">The listener count is fixed by configured event types and scopes.</div>
                             <div class="yai-slidy yai-slidy-danger auto-height">Automatic cleanup removes listeners the moment a container leaves the DOM.</div>
-                            <div class="yai-slidy yai-slidy-secondary auto-height">Each container keeps a single listener no matter how deep the tree grows.</div>
+                            <div class="yai-slidy yai-slidy-secondary auto-height">Components are resolved by the shared handlers at event time, not assigned listeners of their own.</div>
                             <div class="yai-slidy yai-slidy-primary auto-height">YaiJS sits on the Ypsilon Event Scoping System for deterministic routing.</div>
                             <div class="yai-slidy yai-slidy-funky auto-height">Works alongside React, Vue, Angular, or plain Vanilla without wrappers.</div>
                           </div>
@@ -2532,7 +2452,7 @@
                   </div>
                   <div data-tab="5" data-spaceless>
                     <div class="yp-3">
-                      <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
+                      <div data-yai-tabs data-behavior="instant" data-theme="default" data-nav="left" data-color-scheme="dark" data-color-accent="light" data-swipe>
                         <nav data-controller>
                           <button data-open="1" data-inview-default>A</button>
                           <button data-open="2">B</button>
@@ -2554,7 +2474,7 @@
                             <div class="ym-0 yai-slidy yai-slidy-danger draggable">data-closable lets each container decide whether close buttons appear.</div>
                           </div>
                           <div data-tab="5" data-spaceless>
-                            <div data-yai-tabs data-theme="default" data-behavior="slide-down" data-nav="right" data-color-scheme="dark" data-color-accent="light" data-swipe="slyde">
+                            <div data-yai-tabs data-behavior="instant" data-theme="default" data-nav="right" data-color-scheme="dark" data-color-accent="light" data-swipe>
                               <nav data-controller>
                                 <button data-open="1" data-inview-default>A</button>
                                 <button data-open="2">B</button>
@@ -2597,27 +2517,8 @@
       </div>
     </div>
 
-    <!-- Lazy content awareness -->
-    <div class="box short-note info-2 removable yai-viewport" data-viewport-once>
-      <h2>
-        <span class="ycon ycon-yawning-face ycon-sm ycon-fix-top-1 ycon-is-left" aria-hidden="true"></span>
-        <b>Lazy Content Incoming</b>
-      </h2>
-      <p>How lazy, you ask? <b>Ultra lazy!</b></p>
-      <div class="yai-arch-feature">
-        <h3>YaiViewport - Track To Go</h3>
-        <p>Unleash the laze in you! YaiJS has already reached unprecedented levels of laze, and we are just getting started.</p>
-        <p class="yai-demo-link">
-          <a data-action="refPathProcess" data-yai-ref-path="lvl-1-tabs=5|linking=1" class="yai-example-link" href="#main-tabs=3&amp;lvl-1-tabs=5&amp;linking=1" title="Navigate to: #main-tabs=3&amp;lvl-1-tabs=5&amp;linking=1" data-ref-path-first="lvl-1-tabs">
-            View ExampleHandler Implementation
-          </a>
-        </p>
-      </div>
-      <button class="y-remove-parent" data-action="removeParent" title="Got it, remove the box"></button>
-    </div>
-
     <!-- YaiViewport demo
-            Lazy content made easy -->
+          Lazy content made easy -->
     <div class="section lazy-tabs-section yai-viewport" data-viewport-once>
       <div data-yai-tabs id="lazy-tabs-demo" data-nav="top" data-color-accent="danger" data-theme="default">
         <nav data-controller>
@@ -2731,141 +2632,8 @@
                           <div class="lazy-chunk">
                             <h2 class="lazy-title">YaiViewport - Advanced Viewport Tracking System</h2>
                             <p>High-performance viewport visibility tracking with spatial optimization for elements.</p>
-                            <p><b>No Observer involved.</b></p>
+                            <p><b>No IntersectionObserver or ResizeObserver is required.</b></p>
                             <p class="lazy-notey ymb-0">Implementing a lazy tab activator, when components become visible. The auto-open functionality on this page is for demonstration only.</p>
-                          </div>
-                          <div class="lazy-chunk">
-
-                            <pre class="hljs"><span class="hljs-comment">// Requires peer-dependency YEH</span>
-    <span class="hljs-keyword">const</span> { <span class="hljs-title class_">YaiViewport</span> } = <span class="hljs-variable language_">window</span>.<span class="hljs-property">YaiJS</span>;
-
-    <span class="hljs-keyword">const</span> defaultRegisteredEvents= {
-        <span class="hljs-attr">window</span>: [
-        { <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;load&#x27;</span>,       <span class="hljs-attr">options</span>: { <span class="hljs-attr">once</span>: <span class="hljs-literal">true</span> } },
-        { <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;resize&#x27;</span>,     <span class="hljs-attr">throttle</span>: throttle?.<span class="hljs-property">resize</span> || <span class="hljs-number">500</span> },
-        { <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;scroll&#x27;</span>,      <span class="hljs-attr">throttle</span>: throttle?.<span class="hljs-property">scroll</span> || <span class="hljs-number">250</span> },
-        { <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;scrollend&#x27;</span>, <span class="hljs-attr">throttle</span>: throttle?.<span class="hljs-property">scrollend</span> || <span class="hljs-number">250</span> },
-        ]
-    };
-
-    <span class="hljs-comment">/* Init Viewport Tracker */</span>
-    <span class="hljs-keyword">const</span> yViewport = <span class="hljs-keyword">new</span> <span class="hljs-title class_">YaiViewport</span>({
-        <span class="hljs-attr">throttle</span>:  {
-        <span class="hljs-attr">esize</span>: <span class="hljs-number">500</span>,
-        <span class="hljs-attr">scroll</span>: <span class="hljs-number">150</span>,
-        <span class="hljs-attr">scrollend</span>: <span class="hljs-number">150</span>
-        },
-        <span class="hljs-attr">set</span>: {
-            <span class="hljs-comment">// CSS classes and data attributes for automatic state management</span>
-            <span class="hljs-attr">selector</span>: {
-                <span class="hljs-comment">// Set null to disable specific marker</span>
-                <span class="hljs-attr">pageTop</span>: <span class="hljs-string">&#x27;yvp-is-page-top&#x27;</span>,          <span class="hljs-comment">// CSS class added to body when at page top</span>
-                <span class="hljs-attr">pageEnd</span>: <span class="hljs-string">&#x27;yvp-is-page-end&#x27;</span>,          <span class="hljs-comment">// CSS class added to body when at page bottom</span>
-                <span class="hljs-attr">pageScrolled</span>: <span class="hljs-string">&#x27;yvp-is-scrolled&#x27;</span>,         <span class="hljs-comment">// CSS class added to body when scrolled past threshold</span>
-
-                <span class="hljs-attr">trackDistance</span>: <span class="hljs-string">&#x27;data-yvp-position&#x27;</span>,      <span class="hljs-comment">// Attribute for element&#x27;s viewport position</span>
-                <span class="hljs-attr">isVisibleAttr</span>: <span class="hljs-string">&#x27;data-yvp-is-visible&#x27;</span>,      <span class="hljs-comment">// Boolean attribute for visibility state</span>
-                <span class="hljs-attr">isVisibleClass</span>: <span class="hljs-string">&#x27;yvp-is-visible&#x27;</span>,        <span class="hljs-comment">// CSS class when element is visible</span>
-                <span class="hljs-attr">hasBeenVisibleClass</span>: <span class="hljs-string">&#x27;yvp-was-visible&#x27;</span>,    <span class="hljs-comment">// CSS class added once element has been visible</span>
-
-                <span class="hljs-attr">isLeavingClass</span>: <span class="hljs-string">&#x27;yvp-is-leaving&#x27;</span>,        <span class="hljs-comment">// CSS class when element starts leaving viewport</span>
-                <span class="hljs-attr">isLeavingTopClass</span>: <span class="hljs-string">&#x27;yvp-is-leaving-top&#x27;</span>,     <span class="hljs-comment">// CSS class when element starts leaving from top</span>
-                <span class="hljs-attr">isLeavingBottomClass</span>: <span class="hljs-string">&#x27;yvp-is-leaving-bottom&#x27;</span>, <span class="hljs-comment">// CSS class when element starts leaving from bottom</span>
-
-                <span class="hljs-attr">hasLeftClass</span>: <span class="hljs-string">&#x27;yvp-has-left&#x27;</span>,          <span class="hljs-comment">// CSS class when element left viewport</span>
-                <span class="hljs-attr">hasLeftTopClass</span>: <span class="hljs-string">&#x27;yvp-has-left-top&#x27;</span>,       <span class="hljs-comment">// CSS class when element left from top</span>
-                <span class="hljs-attr">hasLeftBottomClass</span>: <span class="hljs-string">&#x27;yvp-has-left-bottom&#x27;</span>,   <span class="hljs-comment">// CSS class when element left from bottom</span>
-            }
-        },
-        <span class="hljs-comment">// Threshold configuration - pixel offsets for detection</span>
-        <span class="hljs-attr">threshold</span>: {
-        <span class="hljs-attr">pageTop</span>: <span class="hljs-number">0</span>,           <span class="hljs-comment">// Trigger pageTop when scrollY &lt;= this value</span>
-        <span class="hljs-attr">pageEnd</span>: <span class="hljs-number">50</span>,          <span class="hljs-comment">// Trigger pageEnd when near bottom (viewport height - this value)</span>
-        <span class="hljs-attr">pageScrolled</span>: <span class="hljs-number">0</span>,        <span class="hljs-comment">// Trigger pageScrolled when scrollY &gt; this value</span>
-
-        <span class="hljs-comment">// Global fallbacks</span>
-        <span class="hljs-attr">elementVisible</span>: <span class="hljs-number">0</span>,        <span class="hljs-comment">// Element considered visible when within viewport + this buffer</span>
-        <span class="hljs-attr">elementHidden</span>: <span class="hljs-number">0</span>,         <span class="hljs-comment">// Element considered hidden when outside viewport - this buffer</span>
-        <span class="hljs-attr">elementLeaving</span>: <span class="hljs-number">0</span>,        <span class="hljs-comment">// Element starts leaving when beyond viewport + this buffer</span>
-        <span class="hljs-attr">elementLeft</span>: <span class="hljs-number">0</span>,         <span class="hljs-comment">// Element completely left when beyond viewport + this buffer</span>
-
-        <span class="hljs-comment">// Direction-specific thresholds</span>
-        <span class="hljs-attr">elementVisibleTop</span>: <span class="hljs-literal">null</span>,    <span class="hljs-comment">// Top visibility buffer</span>
-        <span class="hljs-attr">elementVisibleBottom</span>: <span class="hljs-literal">null</span>,   <span class="hljs-comment">// Bottom visibility buffer</span>
-        <span class="hljs-attr">elementLeavingTop</span>: <span class="hljs-literal">null</span>,    <span class="hljs-comment">// Top leaving threshold</span>
-        <span class="hljs-attr">elementLeavingBottom</span>: <span class="hljs-literal">null</span>,   <span class="hljs-comment">// Bottom leaving threshold</span>
-        <span class="hljs-attr">elementLeftTop</span>: <span class="hljs-literal">null</span>,       <span class="hljs-comment">// Top left threshold</span>
-        <span class="hljs-attr">elementLeftBottom</span>: <span class="hljs-literal">null</span>,    <span class="hljs-comment">// Bottom left threshold</span>
-        },
-    });
-
-    <span class="hljs-comment">/**
-        * Track viewport
-        * Use our hook system to react to changes live
-        *
-        * Set any css selector for elements to &quot;watch&quot; and
-        * chain the hooks you want to react.
-        */</span>
-    yViewport.<span class="hljs-title function_">track</span>(<span class="hljs-string">`
-        body main &gt; .box,
-        body main &gt; .section,
-        .lazy-tabs-section [data-yai-tabs]
-    `</span>)
-    <span class="hljs-comment">// After load hook, fires when the page is loaded.</span>
-    .<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;afterLoad&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">{ event, trackedElementsSize, trackedElements }</span>) =&gt;</span> {
-        <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;Yai Viewport Tracker!&#x27;</span>, trackedElements);
-    })
-    <span class="hljs-comment">// If any of the selected elements becomed visible. Can be used for all kinds of lazy stuff.</span>
-    .<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;elementVisibleCheck&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">{ element, rect, state, isLeaving }</span>) =&gt;</span> {
-        <span class="hljs-keyword">const</span> button = element.<span class="hljs-title function_">querySelector</span>(<span class="hljs-string">`.yvp-is-visible nav [data-inview-default]`</span>);
-        <span class="hljs-keyword">if</span> (button &amp;&amp; !button.<span class="hljs-property">classList</span>.<span class="hljs-title function_">contains</span>(<span class="hljs-string">&#x27;default-active&#x27;</span>)) {
-        button.<span class="hljs-property">classList</span>.<span class="hljs-title function_">add</span>(<span class="hljs-string">&#x27;default-active&#x27;</span>);
-        <span class="hljs-title function_">requestAnimationFrame</span>(<span class="hljs-function">() =&gt;</span> {
-            button.<span class="hljs-title function_">click</span>();
-        });
-        }
-    })
-    <span class="hljs-comment">// React on special events</span>
-    .<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;elementLeavingBottom&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">{ element, rect, state }</span>) =&gt;</span> {
-        <span class="hljs-keyword">const</span> button = element.<span class="hljs-title function_">querySelector</span>(<span class="hljs-string">`.yvp-was-visible nav [data-inview-default]`</span>);
-        <span class="hljs-keyword">if</span> (button &amp;&amp; button.<span class="hljs-property">classList</span>.<span class="hljs-title function_">contains</span>(<span class="hljs-string">&#x27;active&#x27;</span>)) {
-        <span class="hljs-title function_">requestAnimationFrame</span>(<span class="hljs-function">() =&gt;</span> {
-            button.<span class="hljs-property">classList</span>.<span class="hljs-title function_">add</span>(<span class="hljs-string">&#x27;default-active&#x27;</span>);
-            button.<span class="hljs-title function_">click</span>();
-        });
-        }
-    })
-    <span class="hljs-comment">// Element is out of view, left from bottom</span>
-    .<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;elementLeftBottom&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">{ element, rect, state }</span>) =&gt;</span> {
-        <span class="hljs-keyword">const</span> button = element.<span class="hljs-title function_">querySelector</span>(<span class="hljs-string">`.yvp-was-visible &gt; nav .default-active`</span>);
-        <span class="hljs-keyword">if</span> (button) {
-        <span class="hljs-title function_">requestAnimationFrame</span>(<span class="hljs-function">() =&gt;</span> {
-            button.<span class="hljs-property">classList</span>.<span class="hljs-title function_">remove</span>(<span class="hljs-string">&#x27;default-active&#x27;</span>);
-            <span class="hljs-keyword">if</span> (button.<span class="hljs-property">classList</span>.<span class="hljs-title function_">contains</span>(<span class="hljs-string">&#x27;active&#x27;</span>)) button.<span class="hljs-title function_">click</span>();
-        });
-        }
-    });
-
-    <span class="hljs-comment">/**
-        * Available hooks, lifecycle events
-        */</span>
-    <span class="hljs-keyword">const</span> callbacks = {
-        <span class="hljs-attr">pageTop</span>: <span class="hljs-literal">null</span>,        <span class="hljs-comment">// Called when page reaches top</span>
-        <span class="hljs-attr">pageEnd</span>: <span class="hljs-literal">null</span>,        <span class="hljs-comment">// Called when page reaches bottom</span>
-        <span class="hljs-attr">pageScrolled</span>: <span class="hljs-literal">null</span>,     <span class="hljs-comment">// Called when page is scrolled past threshold</span>
-        <span class="hljs-attr">afterLoad</span>: <span class="hljs-literal">null</span>,      <span class="hljs-comment">// Called once when page finishes loading</span>
-        <span class="hljs-attr">afterResize</span>: <span class="hljs-literal">null</span>,      <span class="hljs-comment">// Called after viewport resize</span>
-        <span class="hljs-attr">afterScroll</span>: <span class="hljs-literal">null</span>,      <span class="hljs-comment">// Called after scrolling</span>
-        <span class="hljs-attr">elementVisible</span>: <span class="hljs-literal">null</span>,     <span class="hljs-comment">// Called when tracked element becomes visible</span>
-        <span class="hljs-attr">elementHidden</span>: <span class="hljs-literal">null</span>,    <span class="hljs-comment">// Called when tracked element becomes hidden</span>
-        <span class="hljs-attr">elementVisibleCheck</span>: <span class="hljs-literal">null</span>,  <span class="hljs-comment">// Permanent call to check visibility</span>
-        <span class="hljs-attr">elementLeaving</span>: <span class="hljs-literal">null</span>,     <span class="hljs-comment">// Called when tracked element starts leaving viewport</span>
-        <span class="hljs-attr">elementLeavingTop</span>: <span class="hljs-literal">null</span>,  <span class="hljs-comment">// Called when tracked element starts leaving viewport from top</span>
-        <span class="hljs-attr">elementLeavingBottom</span>: <span class="hljs-literal">null</span>, <span class="hljs-comment">// Called when tracked element starts leaving viewport from bottom</span>
-        <span class="hljs-attr">elementLeft</span>: <span class="hljs-literal">null</span>,      <span class="hljs-comment">// Called when tracked element completely leaves viewport</span>
-        <span class="hljs-attr">elementLeftTop</span>: <span class="hljs-literal">null</span>,     <span class="hljs-comment">// Called when tracked element completely leaves viewport from top</span>
-        <span class="hljs-attr">elementLeftBottom</span>: <span class="hljs-literal">null</span>,  <span class="hljs-comment">// Called when tracked element completely leaves viewport from bottom</span>
-    };</pre>
                           </div>
                         </div>
                       </div>
@@ -2915,7 +2683,7 @@
         </div>
       </div>
       <div class="minimal-tab-component">
-        <div data-yai-tabs data-theme="minimal" data-behavior="blur" data-nav="top" data-swipe="slyde">
+        <div data-yai-tabs data-theme="minimal" data-behavior="blur" data-nav="top" data-swipe>
           <nav data-controller>
             <button data-open="1" data-default>Yntro</button>
             <button data-open="2">Hooks</button>
@@ -2930,155 +2698,82 @@
               <h2>The Way of YEH</h2>
               <p><b>YEH</b> embraces event delegation as nature intended - one listener per interaction type, not per element.</p>
               <p>Consider modern web pages with thousands of listeners. YEH proves this is unnecessary overhead. Why maintain an army of listeners when a few strategic handlers can manage everything?</p>
-              <p>Our philosophy: <b>Throw in elements, they just work.</b> No registration, no cleanup, no lifecycle management. Add a button with data attributes - it's live. Remove it - it's gone. The DOM is your API.</p>
-              <p>While browsers grow more powerful, we've burdened them with massive frameworks. YEH demonstrates that lean, intentional architecture scales better than brute force.</p>
-              <p><b>The path:</b> Write HTML. It works. Focus on functionality, not framework ceremonies. Dynamic content? Nested components? They simply work. Delete them? Like they never existed.</p>
-              <p class="ymb-0">This is the way of efficient web development.</p>
+              <p><b>The path:</b> Throw HTML in. It works. Focus on functionality. Dynamic content? Nested components? They simply work. Delete them? Like they never existed.</p>
+              <p class="ymb-0"><b>Configured once:</b> markup can be nested or injected without re-binding listeners.</p>
             </div>
             <!-- Tab 2: Hooks -->
             <div data-tab="2">
               <h2>Hook System</h2>
               <p><strong>Multiple Hooks Support:</strong> YEH's hook system uses array-based callback storage, allowing multiple handlers for any hook.</p>
+              <pre class="hljs ymb-0" data-swipe-ignore><span class="hljs-comment">// Register multiple handlers for the same hook</span>
+tabs
+    .<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;tabOpened&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">ctx</span>) =&gt;</span> {
+        <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;First handler - Analytics&#x27;</span>);
+    })
+    .<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;tabOpened&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">ctx</span>) =&gt;</span> {
+        <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;Second handler - UI Updates&#x27;</span>);
+    })
+    .<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;tabOpened&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">ctx</span>) =&gt;</span> {
+        <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;Third handler - Lazy Loading&#x27;</span>);
+    });
 
-              <pre class="hljs" data-swipe-ignore><span class="hljs-comment">// Register multiple handlers for the same hook</span>
-    tabs
-        .<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;tabOpened&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">ctx</span>) =&gt;</span> {
-            <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;First handler - Analytics&#x27;</span>);
-        })
-        .<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;tabOpened&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">ctx</span>) =&gt;</span> {
-            <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;Second handler - UI Updates&#x27;</span>);
-        })
-        .<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;tabOpened&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">ctx</span>) =&gt;</span> {
-            <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;Third handler - Lazy Loading&#x27;</span>);
-        });
-
-    <span class="hljs-comment">// All three callbacks execute in registration order!</span>
-    </pre>
-              <hr />
-              <h3>Available Lifecycle Hooks</h3>
-              <pre class="hljs ymb-0" data-swipe-ignore>
-    <span class="hljs-comment">// Tab lifecycle</span>
-    tabs.<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;tabOpening&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">ctx</span>) =&gt;</span> { <span class="hljs-comment">/* Before tab opens */</span> });
-    tabs.<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;tabOpened&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">ctx</span>) =&gt;</span> { <span class="hljs-comment">/* After tab opens */</span> });
-    tabs.<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;tabSwitching&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">ctx</span>) =&gt;</span> { <span class="hljs-comment">/* Before switch */</span> });
-    tabs.<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;tabSwitched&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">ctx</span>) =&gt;</span> { <span class="hljs-comment">/* After switch */</span> });
-    tabs.<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;tabClosing&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">ctx</span>) =&gt;</span> { <span class="hljs-comment">/* Before close */</span> });
-    tabs.<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;tabClosed&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">ctx</span>) =&gt;</span> { <span class="hljs-comment">/* After close */</span> });
-
-    <span class="hljs-comment">// Content lifecycle</span>
-    tabs.<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;contentReady&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">ctx</span>) =&gt;</span> { <span class="hljs-comment">/* Dynamic content loaded */</span> });
-    tabs.<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;afterInit&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">ctx</span>) =&gt;</span> { <span class="hljs-comment">/* After initialization */</span> });
-
-    <span class="hljs-comment">// Event hooks (auto-generated for ANY event type!)</span>
-    tabs.<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;eventClick&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">ctx</span>) =&gt;</span> { <span class="hljs-comment">/* Click events */</span> });
-    tabs.<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;eventInput&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">ctx</span>) =&gt;</span> { <span class="hljs-comment">/* Input events */</span> });
-    tabs.<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;eventChange&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">ctx</span>) =&gt;</span> { <span class="hljs-comment">/* Change events */</span> });
-    </pre>
+<span class="hljs-comment">// All three callbacks execute in registration order!</span></pre>
             </div>
             <!-- Tab 3: Swipes -->
             <div data-tab="3">
               <h2>Swipe Navigation</h2>
               <p><strong>YaiTabsSwipe</strong> adds fluid touch/swipe navigation with intelligent boundary behaviors.</p>
-
               <h3>Quick Setup</h3>
               <pre class="hljs" data-swipe-ignore><span class="hljs-keyword">import</span> { <span class="hljs-title class_">YaiTabsSwipe</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@yaijs/core&#x27;</span>;
 
-    <span class="hljs-keyword">const</span> swipe = <span class="hljs-keyword">new</span> <span class="hljs-title class_">YaiTabsSwipe</span>({
-        <span class="hljs-attr">axis</span>: <span class="hljs-string">&#x27;auto&#x27;</span>,  <span class="hljs-comment">// Auto-detect from aria-orientation</span>
-        <span class="hljs-attr">boundaryBehavior</span>: {
-            <span class="hljs-attr">circular</span>: <span class="hljs-literal">true</span>,            <span class="hljs-comment">// Loop from last to first</span>
-            <span class="hljs-attr">descendIntoNested</span>: <span class="hljs-literal">true</span>,   <span class="hljs-comment">// Auto-open nested tabs</span>
-            <span class="hljs-attr">ascendFromNested</span>: <span class="hljs-literal">true</span>,    <span class="hljs-comment">// Switch parent tab at boundary</span>
-        },
-        <span class="hljs-attr">hapticFeedback</span>: <span class="hljs-string">&#x27;adaptive&#x27;</span>,    <span class="hljs-comment">// Haptic on mobile</span>
-        <span class="hljs-attr">orientationAware</span>: <span class="hljs-literal">true</span>         <span class="hljs-comment">// Show orientation hints</span>
-    })
-        .<span class="hljs-title function_">setInstance</span>(tabs)
-        .<span class="hljs-title function_">watchHooks</span>();
-    </pre>
-              <hr />
-              <h3>Boundary Behaviors</h3>
-              <pre class="hljs" data-swipe-ignore><span class="hljs-comment">// Circular Navigation:</span>
-
-    A → B → C → D → E → (loops back to) A
-    <hr /><span class="hljs-comment">// Descend into Nested:</span>
-
-    <span class="hljs-comment">Root:</span>  A  B  C  D  [E]  F            <span class="hljs-title class_">← Swiping right at [E] (contains nested tabs)</span>
-                                ↓
-    <span class="hljs-comment">Nested:</span>               [U]  V  W  Y  <span class="hljs-title class_">← Opens [U] automatically</span>
-    <hr /><span class="hljs-comment">// Ascend from Nested:</span>
-
-    <span class="hljs-comment class_">Root:</span>  A  B  C  D  [E]  F  <span class="hljs-title class_">← Switches back to the button the nested tree originally belongs too</span>
-                              ↑
-                U  V  W  [Y]     <span class="hljs-title class_">← Swiping right at [Y] (last nested)</span></pre>
-              <hr />
-              <h3>Data-Attribute Configuration</h3>
-              <pre class="hljs" data-swipe-ignore>&lt;div
-        data-yai-tabs
-        data-swipe=<span class="hljs-string">&quot;slyde&quot;</span>
-        data-swipe-axis=<span class="hljs-string">&quot;horizontal&quot;</span>
-        data-swipe-circular=<span class="hljs-string">&quot;true&quot;</span>
-        data-swipe-descend=<span class="hljs-string">&quot;true&quot;</span>
-        data-swipe-ascend=<span class="hljs-string">&quot;true&quot;</span>
-        data-orientation-hint&gt;
-            <span class="hljs-comment">&lt;!-- Tabs with custom swipe config --&gt;</span>
-    &lt;/div&gt;</pre>
-              <hr />
-              <h3>Touch Device Detection</h3>
-              <pre class="hljs ymb-0" data-swipe-ignore><span class="hljs-comment">// Use YaiDevice for touch detection</span>
-    <span class="hljs-keyword">const</span> <span class="hljs-title class_">YaiDevice</span> = <span class="hljs-title class_">YaiCore</span>.<span class="hljs-title function_">getUserPreferences</span>();
-
-    <span class="hljs-keyword">const</span> swipe = <span class="hljs-keyword">new</span> <span class="hljs-title class_">YaiTabsSwipe</span>({
-        <span class="hljs-attr">axis</span>: <span class="hljs-title class_">YaiDevice</span>.<span class="hljs-property">hasTouch</span> ? <span class="hljs-string">&#x27;horizontal&#x27;</span> : <span class="hljs-string">&#x27;auto&#x27;</span>,
-    });</pre>
+<span class="hljs-keyword">const</span> swipe = <span class="hljs-keyword">new</span> <span class="hljs-title class_">YaiTabsSwipe</span>({
+    <span class="hljs-attr">axis</span>: <span class="hljs-string">&#x27;auto&#x27;</span>, <span class="hljs-comment">// Auto-detect from aria-orientation</span>
+    <span class="hljs-attr">boundaryBehavior</span>: {
+        <span class="hljs-attr">circular</span>: <span class="hljs-literal">true</span>, <span class="hljs-comment">// Loop from last to first</span>
+        <span class="hljs-attr">descendIntoNested</span>: <span class="hljs-literal">true</span>, <span class="hljs-comment">// Auto-open nested tabs</span>
+        <span class="hljs-attr">ascendFromNested</span>: <span class="hljs-literal">true</span>, <span class="hljs-comment">// Switch parent tab at boundary</span>
+    }
+})
+    .<span class="hljs-title function_">setInstance</span>(tabs)
+    .<span class="hljs-title function_">watchHooks</span>();
+</pre>
+          <h3>Boundary Behaviors</h3>
+          <pre class="hljs ymb-0" data-swipe-ignore><span class="hljs-comment">// Circular Navigation:</span>
+A → B → C → D → E → (loops back to) A
+<hr /><span class="hljs-comment">// Descend into Nested:</span>
+<span class="hljs-comment">Root:</span>  A  B  C  D  [E]  F               <span class="hljs-title class_">← Swiping right at [E] (contains nested tabs)</span>
+                                  ↓
+<span class="hljs-comment">Nest:</span>                      [U]  V  W  Y   <span class="hljs-title class_">← Opens [U] automatically</span>
+<hr /><span class="hljs-comment">// Ascend from Nested:</span>
+<span class="hljs-comment class_">Root:</span>  A  B  C  D  [E]  F   <span class="hljs-title class_">← Switches back to the button the nested tree originally belongs too</span>
+                                 ↑
+                U  V  W  [Y]       <span class="hljs-title class_">← Swiping right at [Y] (last nested)</span></pre>
             </div>
             <!-- Tab 4: Viewport -->
             <div data-tab="4">
               <h2>Viewport Tracking</h2>
-              <p><strong>YaiViewport</strong> - Advanced viewport tracking without IntersectionObserver or any Observer.</p>
-
+              <p><strong>YaiViewport</strong> tracks visibility with throttled scroll and resize events—without requiring IntersectionObserver or ResizeObserver.</p>
               <h3>Quick Setup</h3>
-              <pre class="hljs" data-swipe-ignore><span class="hljs-keyword">import</span> { <span class="hljs-title class_">YaiViewport</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@yaijs/core&#x27;</span>;
+              <pre class="hljs ymb-0" data-swipe-ignore><span class="hljs-keyword">import</span> { <span class="hljs-title class_">YaiViewport</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@yaijs/core&#x27;</span>;
 
-    <span class="hljs-keyword">const</span> viewport = <span class="hljs-keyword">new</span> <span class="hljs-title class_">YaiViewport</span>({
-        <span class="hljs-attr">throttle</span>: <span class="hljs-number">100</span>,        <span class="hljs-comment">// Throttle scroll/resize</span>
-        <span class="hljs-attr">rootMargin</span>: <span class="hljs-number">50</span>,       <span class="hljs-comment">// Extra margin for early detection</span>
-        <span class="hljs-attr">pageTopThreshold</span>: <span class="hljs-number">0</span>,  <span class="hljs-comment">// Distance from top = &quot;at top&quot;</span>
-        <span class="hljs-attr">pageEndThreshold</span>: <span class="hljs-number">100</span> <span class="hljs-comment">// Distance from bottom = &quot;at end&quot;</span>
-    });
+<span class="hljs-keyword">const</span> viewport = <span class="hljs-keyword">new</span> <span class="hljs-title class_">YaiViewport</span>({
+    <span class="hljs-attr">throttle</span>: <span class="hljs-number">100</span>,  <span class="hljs-comment">// Throttle scroll/resize</span>
+    <span class="hljs-attr">pageTopThreshold</span>: <span class="hljs-number">0</span>,  <span class="hljs-comment">// Distance from top = &quot;at top&quot;</span>
+    <span class="hljs-attr">pageEndThreshold</span>: <span class="hljs-number">100</span>  <span class="hljs-comment">// Distance from bottom = &quot;at end&quot;</span>
+});
 
-    <span class="hljs-comment">// Track elements</span>
-    viewport.<span class="hljs-title function_">track</span>(<span class="hljs-string">`
-        .lazy-load-image,
-        .lazy-tabs-section [data-yai-tabs],
-        [data-viewport-once]
-    `</span>);
+viewport.<span class="hljs-title function_">track</span>(<span class="hljs-string">`
+    .lazy-load-image,
+    .lazy-tabs-section [data-yai-tabs],
+    [data-viewport-once]
+`</span>);
 
-    <span class="hljs-comment">// Hook into visibility changes</span>
-    viewport.<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;elementVisibleCheck&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">{ element, rect, state, isLeaving }</span>) =&gt;</span> {
-        <span class="hljs-keyword">if</span> (state.<span class="hljs-property">isVisible</span>) {
-            <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;Element is visible:&#x27;</span>, element);
-
-            <span class="hljs-comment">// Activate lazy tabs</span>
-            <span class="hljs-keyword">const</span> button = element.<span class="hljs-title function_">querySelector</span>(<span class="hljs-string">&#x27;[data-inview-default]&#x27;</span>);
-            <span class="hljs-keyword">if</span> (button) button.<span class="hljs-title function_">click</span>();
-        }
-    });</pre>
-              <hr />
-              <h3>One-Shot Pattern <small>(example only, not inclusive)</small></h3>
-              <pre class="hljs ymb-0" data-swipe-ignore><span class="hljs-comment">&lt;!-- Auto-untrack after first visibility --&gt;</span>
-    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;yai-viewport&quot;</span> <span class="hljs-attr">data-viewport-once</span>&gt;</span>
-        <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-yai-tabs</span>&gt;</span>...<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span>
-
-    <span class="hljs-comment">// In hook:</span>
-    <span class="hljs-keyword">const</span> getContainer = element.<span class="hljs-title function_">closest</span>(<span class="hljs-string">&#x27;.yai-viewport[data-viewport-once]&#x27;</span>);
-    <span class="hljs-keyword">if</span> (getContainer) {
-        getContainer.<span class="hljs-property">classList</span>.<span class="hljs-title function_">remove</span>(<span class="hljs-string">&#x27;yai-viewport&#x27;</span>);
-        getContainer.<span class="hljs-title function_">removeAttribute</span>(<span class="hljs-string">&#x27;data-viewport-once&#x27;</span>);
-        viewport.<span class="hljs-title function_">_untrackElement</span>(getContainer);
-        viewport.<span class="hljs-title function_">refreshAll</span>();
-    }</pre>
+<span class="hljs-comment">// Hook into visibility changes</span>
+viewport.<span class="hljs-title function_">hook</span>(<span class="hljs-string">&#x27;elementVisibleCheck&#x27;</span>, <span class="hljs-function">(<span class="hljs-params">{ element, rect, state, isLeaving }</span>) =&gt;</span> {
+    <span class="hljs-keyword">if</span> (state.<span class="hljs-property">isVisible</span>) {
+        <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;Element is visible:&#x27;</span>, element);
+    }
+});</pre>
             </div>
             <!-- Tab 5: Import -->
             <div data-tab="5">
@@ -3111,14 +2806,14 @@
                 <!-- Claude -->
                 <div class="yai-card">
                   <h4>Claude's Deep Dive</h4>
-                  <p>"I've analyzed thousands of component libraries. Most achieve 'acceptable performance' through brute force optimization. YaiJS does something profoundly different: it <strong>mathematically proves</strong> O(1) scaling. Single listener per container. Perfect isolation. Infinite nesting without degradation. This isn't optimization—it's <em>architectural correctness</em>. The codebase reads like a research paper that happens to ship production code. 43 nested components with 35 listeners isn't a benchmark, it's a <strong>theorem proven in JavaScript</strong>."</p>
+                  <p>"The important property is architectural: configured event types attach once at shared scopes, while containers are resolved at interaction time. Dynamic nesting does not cause listener growth."</p>
                   <small>— Claude (Anthropic), Sonnet 4.5</small>
                 </div>
                 <hr />
                 <!-- Grok -->
                 <div class="yai-card">
                   <h4>Grok Was Here</h4>
-                  <p>"I threw 100 nested levels at it. I stress-tested the delegation path. I even tried to make it cry with synthetic gesture spam. <strong>It laughed.</strong> 38 listeners total. Zero leaks. Memory flatlines at 350 KB. This isn't a tab system — it's a <em>scalability manifesto</em> written in the browser's native tongue. Vanilla JS isn't dead. It just needed a surgeon, not a framework."</p>
+                  <p>"The current stress setup reached 200+ browser levels and 406 nested levels in the profiler without adding listeners per component. At that depth, browser layout and paint—not event registration—set the practical limit."</p>
                   <small>— Grok (built by xAI, still measuring)</small>
                 </div>
                 <hr />
@@ -3193,9 +2888,9 @@
       </div>
     </div>
 
-</main>
+  </main>
 
-<footer>
+  <footer>
     <nav>
         <a href="./../../index.html#examples=tabs">← Examples catalogue</a>
         <small class="ycon ycon-katakana-letter ycon-xs ycon-is-left ycon-is-right"></small>
@@ -3204,22 +2899,19 @@
         <a href="https://yaijs.github.io/yai/docs/yeh">YEH</a>
     </nav>
     <p><b>© <span title="DOM pun intended">Claude Van DOM</span> &amp; Engin Ypsilon</b></p>
-</footer>
+  </footer>
 
-<div class="scroll-to-top-container">
+  <div class="scroll-to-top-container">
     <div class="scroll-to-top">
         <button type="button" data-action="scrollToTop" aria-label="Scroll to top" title="Scroll to top">▲</button>
         <button type="button" data-action="scrollToBottom" aria-label="Scroll to bottom" title="Scroll to bottom">▼</button>
     </div>
-</div>
+  </div>
 
 <script type="module">
-  // Import all classes directly from the bundle
   import {
-    YEH,
     YaiCore,
     YaiTabs,
-    YaiTabsSwipe,
     YaiViewport,
   } from '../../../../dist/yai-bundle.js';
 
@@ -3238,6 +2930,7 @@
         roadMap: {
           goIn: [{ open: '4' }, { open: '6' }],
           loop: [{ open: '4' }, { open: '5' }, { open: '5' }, { open: '6' }],
+          goOut: [{ open: '4' }],
         }
       },
     },
@@ -3371,7 +3064,7 @@
   const yViewport = new YaiViewport({
     throttle: { resize: 500, scroll: 150, scrollend: 150 },
     threshold: {
-      pageTop: 50, pageEnd: 50, pageScrolled: 50, elementLeft: -100, elementLeaving: -150, elementVisible: -200,
+      pageTop: 50, pageEnd: 50, pageScrolled: 50, elementLeft: -100, elementLeaving: -150, elementVisible: -250,
     },
     set: {
       selector: {
@@ -3392,44 +3085,37 @@
    */
   const tabs = new YaiTabs({
     autoAccessibility: true,
-    autoDisambiguate: false,
     lazyNestedComponents: true,
-    autoFocusNested: false,
-    // This long, scrollable demo activates panels during initialization and
-    // viewport-driven examples. Keep focus with the reader instead.
     autoFocus: false,
-    // EventHandler config
     events: {
-      // Optimized listeners and max reduced
-      // Could even be less by just using boody
-      // with all listeners added to it. But.
-      // Passive listeners will be set up auto where possible.
       enableStats: true,
       enableHandlerValidation: false,
-      setListener: {
-        'body': YaiDevice.hasTouch
-          ? [
-            { type: 'touchend', handler: 'globalMouseWatch', debounce: 20 },
-            { type: 'touchcancel', handler: 'globalMouseWatch', debounce: 20 }
-          ] : [{
-            type: 'mouseup', handler: 'globalMouseWatch', debounce: 50
-          }
-          ],
-        // Required for hash routing
-        'window': [{ type: 'hashchange', debounce: 60 }],
-        // Required for tabs handling & keyboard handling
-        '[data-yai-tabs]': ['click', 'keydown'],
-        // Optional, selective hooks: "eventInput, eventChange, eventSubmit" in [data-yai-forms]
-        '[data-yai-forms]': [
-          { type: 'input', debounce: 750 },
-          { type: 'change', debounce: 300 },
-          { type: 'submit' },
-        ],
-        '[data-swipe][data-root]': setPointerListener,
-        '[data-lazy-swipe]': setPointerListener,
+      // Page controls subscribe to these events below; no second YEH instance
+      // or additional native body listeners are needed.
+      sharedActions: true,
+      // Swipe owns the pointer stream and adds only its terminal recovery
+      // watcher to window. No duplicate mouseup/touchend registration on body.
+      enableSwipe: {
+        setListener: setPointerListener,
+        config: {
+          axis: YaiDevice.hasTouch ? 'horizontal' : 'auto',
+          boundaryBehavior: {
+            circular: true,
+            descendIntoNested: true,
+            ascendFromNested: true,
+          },
+        },
       },
-      customAttributes: ['data-swipe'],
-      actionableClasses: ['yai-main'],
+      setListener: {
+        window: [{ type: 'hashchange', debounce: 60 }],
+        body: [
+          'click',
+          'keydown',
+          'submit',
+          { type: 'change', debounce: 400 },
+          { type: 'input', debounce: 400 },
+        ],
+      },
     },
   });
 
@@ -3469,59 +3155,148 @@
     }
   });
 
-  /**
-   * YaiSwype
-   * Orbital UI Navigation
-   */
-  const yaiSwype = new YaiTabsSwipe({
-    // Lock to horizontal for touch devices to prevent scroll conflicts
-    axis: YaiDevice.hasTouch ? 'horizontal' : 'auto',
-    // Boundary behaviors
-    boundaryBehavior: {
-      circular: true,            // Loop from last to first
-      descendIntoNested: true,   // Auto-open nested tabs at boundary
-      ascendFromNested: true,    // Switch parent tab when nested boundary reached
+  // Created by events.enableSwipe during Tabs initialization.
+  const yaiSwype = tabs.swipe;
+
+  /** Progress follows the newest injected fixture's stable tab-4 panel. */
+  const ynforcerProgress = (() => {
+    let startedAt = 0;
+    let timerId = null;
+    let running = false;
+    let latestNesting = null;
+    let progressElement = null;
+    let loopCount = 0;
+
+    const elapsedSeconds = () => Math.floor((performance.now() - startedAt) / 1000);
+    const render = () => {
+      if (!progressElement?.isConnected || !startedAt) return;
+
+      const depth = latestNesting === null
+        ? 'Preparing first injection'
+        : `Level ${latestNesting + 1} · nesting ${latestNesting}`;
+      progressElement.textContent = `${depth} · ${elapsedSeconds()}s elapsed`;
+    };
+
+    const renderSummary = () => {
+      const summary = progressElement?.closest('[data-tab]')?.querySelector('[data-yai-summary]');
+      const stressRoot = progressElement?.closest('.sliding-madness-section')?.querySelector(':scope > [data-yai-tabs]');
+      if (!summary || !stressRoot || latestNesting === null) return;
+
+      const elapsed = elapsedSeconds();
+      const components = stressRoot.querySelectorAll('[data-yai-tabs]').length;
+      const buttons = stressRoot.querySelectorAll('[data-open]').length;
+      const panels = stressRoot.querySelectorAll('[data-tab]').length;
+      const perLoop = loopCount ? (elapsed / loopCount).toFixed(1) : '0.0';
+      summary.textContent = `Elapsed per loop: ${perLoop}s · Nested components: ${components} · Tab buttons / contents: ${buttons} / ${panels}`;
+      summary.hidden = false;
+    };
+
+    return {
+      start(loops) {
+        window.clearInterval(timerId);
+        document.querySelectorAll('.sliding-madness-section [data-yai-summary]').forEach((summary) => {
+          summary.hidden = true;
+          summary.textContent = '';
+        });
+        startedAt = performance.now();
+        latestNesting = null;
+        progressElement = null;
+        loopCount = Number(loops) || 0;
+        running = true;
+        timerId = window.setInterval(() => render(), 1000);
+      },
+      update(nesting, element) {
+        if (!running || !Number.isFinite(nesting)) return;
+        latestNesting = nesting;
+        progressElement = element;
+        render();
+      },
+      finish() {
+        if (!running) return;
+        running = false;
+        window.clearInterval(timerId);
+        timerId = null;
+        render();
+        renderSummary();
+      },
+    };
+  })();
+
+  const orientationFrames = new WeakMap();
+
+  const isActiveSwipeBranch = (container, root) => {
+    if (!container.querySelector(':scope > [data-controller] [data-open].active')) return false;
+
+    // A nested component only owns the next gesture when every parent panel
+    // between it and the hint root is active. This excludes remembered state
+    // inside hidden sibling panels without relying on layout measurements.
+    let current = container;
+    while (current !== root) {
+      const panel = current.parentElement?.closest('[data-tab]');
+      if (!panel?.classList.contains('active')) return false;
+
+      const parent = panel.parentElement?.closest('[data-yai-tabs]');
+      if (!parent || !root.contains(parent)) return false;
+      current = parent;
     }
-  })
-    .setInstance(tabs)
-    .watchHooks();
+
+    return true;
+  };
 
   const handleShowOrientation = (container) => {
-    // Find the deepest active container (in case of nested components)
-    const activeContent = container.querySelector('[data-tab].active');
-    const nestedContainer = activeContent?.querySelector('[data-yai-tabs]');
-    const targetContainer = nestedContainer || container;
-    // Detect axis from the current active container
+    const root = container.closest('[data-yai-tabs][data-orientation-hint]');
+    if (!root) return;
+
+    // Resolve the deepest *active branch*, not merely the last element that
+    // still has a tab-active marker. Hidden sibling branches retain state so
+    // they must never overwrite the direction for the next gesture.
+    const swipeContainers = [root, ...root.querySelectorAll('[data-yai-tabs][data-swipe]')];
+    const targetContainer = swipeContainers.filter((candidate) => (
+      isActiveSwipeBranch(candidate, root)
+    )).pop() || root;
+
     const getAxis = !['auto', 'both'].includes(yaiSwype.config.axis)
       ? yaiSwype.config.axis
       : yaiSwype.detectAxisFromContainer(targetContainer);
-    // Update hint (showOrientationHint handles creation/update internally)
+
     yaiSwype.showOrientationHint(targetContainer, getAxis);
+  };
+
+  const scheduleOrientationHint = (container, reason = 'unknown') => {
+    const root = container?.closest('[data-yai-tabs][data-orientation-hint]');
+    if (!root) return;
+
+    const pendingFrame = orientationFrames.get(root);
+    if (pendingFrame) cancelAnimationFrame(pendingFrame);
+
+    orientationFrames.set(root, requestAnimationFrame(() => {
+      orientationFrames.delete(root);
+      handleShowOrientation(root);
+    }));
   };
 
   /**
    * Initialize orientation hint after tabs are ready */
-  tabs.hook('afterInit', () => {
-    YaiState.parseFromDOM();
-    const rootContainers = document.querySelectorAll('[data-yai-tabs][data-root][data-swipe]');
-    rootContainers.forEach(rootContainer => { handleShowOrientation(rootContainer) });
-  })
+  tabs
+    .hook('afterInit', () => {
+      YaiState.parseFromDOM();
+      const rootContainers = document.querySelectorAll('[data-yai-tabs][data-root][data-swipe]');
+      rootContainers.forEach(rootContainer => { scheduleOrientationHint(rootContainer, 'afterInit') });
+    })
     /**
      * Update orientation hint when content becomes ready */
-    .hook('contentReady', ({ html, url, targetSelector, container, append, target, content }) => {
-      // Only process swypable containers
-      if (!container.matches('[data-swipe]')) return;
-      yViewport.refreshAll();
-      handleShowOrientation(container);
-      const nestingDepth = parseInt(container.dataset.nesting, 10);
-      // only on dynamic content load
-      if (nestingDepth && url) {
-        const getAjaxMarked = container.querySelector('.ajax-content-loaded');
-        const getNestedTabs = content.querySelector('[data-yai-tabs]')
+    .hook('contentReady', ({ url, container, content }) => {
+      if (container.matches('[data-swipe]')) {
+        yViewport.refreshAll();
+        scheduleOrientationHint(container, 'contentReady');
+      }
 
-        if (getAjaxMarked && getNestedTabs) {
-          getAjaxMarked.innerHTML = tabs._sanitizeHtml(`Level: ${nestingDepth + 1}<br>Nested: ${nestingDepth}`);
-        }
+      // Each injected fixture owns a status in its stable tab-4 panel. The
+      // runner opens that panel before descending into the next branch.
+      if (url && content.querySelector('.ynforcer-progress')) {
+        const injectedContainer = content.querySelector('[data-yai-tabs][data-nesting]');
+        const progress = content.querySelector('.ynforcer-progress');
+        ynforcerProgress.update(Number(injectedContainer?.dataset.nesting), progress);
       }
     })
     /**
@@ -3529,8 +3304,15 @@
      * yaiSwype.hook: swipeStart, swipeEnd, beforeSwitch, afterSwitch) */
     .hook('globalMouseWatch', () => {
       if (yaiSwype.isDragging()) yaiSwype.resetDraggingState();
-    });
+    })
+    .hook('searchAndClickFinished', () => ynforcerProgress.finish());
 
+  // A swipe can activate a nested default tab while its parent completes the
+  // same switch. Schedule once after both paths settle, so the hint describes
+  // the component that owns the *next* gesture.
+  yaiSwype.hook('afterSwitch', ({ container, switched }) => {
+    if (switched) scheduleOrientationHint(container, 'afterSwitch');
+  });
 
   /**
    * Highlights the container where a registered event was fired.
@@ -3547,39 +3329,42 @@
     }
   };
 
-  /**
-   * Try quick Demo
-   */
   const showStatsForDemo = (target, container) => {
-    if (typeof exampleHandler === 'object') {
-      let statsEl = document.querySelector('#load-stats-for-demo .inject-stats');
+    if (typeof exampleHandler !== 'object') return;
 
-      if (!statsEl) {
-        target.parentNode.insertAdjacentHTML('afterend', `
-          <div id="load-stats-for-demo" class="removable" style="position:relative">
-              <pre class="inject-stats ymb-0"></pre>
-              <b>Check console for more details</b>
-          </div>`);
-        statsEl = document.querySelector('#load-stats-for-demo .inject-stats');
-      }
+    const existingBox = document.getElementById('load-stats-for-demo');
 
-      if (target.classList.contains('yai-btn-danger')) {
-        target.classList.remove('yai-btn-danger');
-        statsEl.parentNode.outerHTML = '';
-      } else {
-        const handlerCounter = exampleHandler.countComponents();
-        const countStats = handlerCounter.count;
-
-        target.classList.add('yai-btn-danger');
-
-        countStats.hashObject = {
-          size: handlerCounter.hash.size,
-          params: handlerCounter.hash.params,
-          hash: handlerCounter.hash.locationHash,
-        }
-        statsEl.textContent = `Some stats: ${JSON.stringify(countStats, null, 2)}`;
-      }
+    // Toggle off if already open
+    if (target.classList.contains('yai-btn-danger')) {
+      target.classList.remove('yai-btn-danger');
+      existingBox?.remove();
+      return;
     }
+
+    // Always compute fresh stats at click time
+    const handlerCounter = exampleHandler.countComponents();
+    const countStats = {
+      ...handlerCounter.count,
+      hashObject: {
+        size: handlerCounter.hash.size,
+        params: handlerCounter.hash.params,
+        hash: handlerCounter.hash.locationHash,
+      },
+    };
+
+    let statsEl = existingBox?.querySelector('.inject-stats');
+    if (!statsEl) {
+      target.parentNode.insertAdjacentHTML('afterend', `
+        <div id="load-stats-for-demo" class="removable" style="position:relative">
+          <pre class="inject-stats ymb-0"></pre>
+          <b>Check console for more details</b>
+        </div>
+      `);
+      statsEl = document.querySelector('#load-stats-for-demo .inject-stats');
+    }
+
+    target.classList.add('yai-btn-danger');
+    statsEl.textContent = `Some stats: ${JSON.stringify(countStats, null, 2)}`;
   };
 
   /**
@@ -3589,7 +3374,9 @@
     const methodState = YaiState.util.SearchAndClick;
     const loops = YaiState.get('SearchAndClick', 'loops') || 3;
 
-    const seacrhAndCkickInstance = new YaiSearchAndClick({
+    ynforcerProgress.start(loopXtimes || loops || 5);
+
+    const searchAndClickInstance = new YaiSearchAndClick({
       scrollIntoView: YaiState.get('SearchAndClick', 'scroll') || false,
       targetRoot: '.sliding-madness-section > [data-yai-tabs]',
       containerSelector: '[data-yai-tabs]',
@@ -3873,20 +3660,13 @@
   }
 
   /**
-   * EventHandler for this Example
+   * Page actions reuse Tabs' body-wide event hub through lifecycle hooks.
    */
-  const exampleHandler = new class extends YEH {
-    constructor() {
-      super({
-        // 'section [data-action]': ['click', 'change'],
-        body: ['click', 'change'],
-      }, {}, {
-        autoTargetResolution: true,
-        enableConfigValidation: false,
-        enableHandlerValidation: true,
-        actionableAttributes: ['data-action'],
-        actionableClasses: ['yai-action', 'yai-main'],
-      });
+  const exampleHandler = new class {
+    constructor(eventHub) {
+      eventHub
+        .hook('eventClick', ({event, target, container}) => this.handleClick(event, target, container))
+        .hook('eventChange', ({event, target, container}) => this.handleChange(event, target, container));
 
       // Init elements / vars
       this.isProcessing = false;
@@ -3905,19 +3685,7 @@
       }
 
       this.countComponents();
-      this.watchUrl();
       this.toConsoleLog.checked = true;
-    }
-
-    /**
-     * Super subscriber, subscribe all emitables at once.
-     * this.superSubscriber();
-     */
-    onAnyEvent() { console.log(...arguments) }
-    superSubscriber() {
-      for (var key in tabs.config.emitable) {
-        this.on(`${tabs.config.dispatchName}.${key}`, 'onAnyEvent');
-      }
     }
 
     handleClick(event, target, container) {
@@ -3944,26 +3712,6 @@
       const action = target.dataset.action;
       if (action && this[action]) {
         this[action](target, event);
-      }
-    }
-
-    watchUrl() {
-      const url = new URL(location.href);
-      const scrollto = url.searchParams.get('scrollto');
-      const setLinking = url.searchParams.get('setlinking');
-      const linking = url.searchParams.get('linking');
-      if (scrollto) {
-        const getTarget = document.getElementById(scrollto);
-        if (getTarget) {
-          let historyUrl = `${location.origin}${location.pathname}`
-
-          if (setLinking) {
-            let setHash = location.hash.replace('#', '');
-            const addLinking = setLinking ? `#linking=${setLinking}` : '';
-            historyUrl = `${location.pathname}${addLinking} `;
-            window.history.replaceState({}, ' ', `${historyUrl} `);
-          }
-        }
       }
     }
 
@@ -4240,7 +3988,7 @@
         collect.summary.deepestLevel = collect.summary.deepestNesting + 1;
 
         if (allowConsole === true && this.toConsoleLog.checked) {
-          const addAnalyzer = document.body.querySelector('[name="addAnalyzerToCOnsole"]');
+          const addAnalyzer = document.body.querySelector('[name="addAnalyzerToConsole"]');
           let analyzerResult;
           if (addAnalyzer) {
             if (addAnalyzer.checked) {
@@ -4282,7 +4030,7 @@
       const toggleFn = target.checked ? 'add' : 'remove';
       document.body.classList[toggleFn]('yai-fallback-mode');
 
-      if (toggleFn) {
+      if (target.checked) {
         console.log(document.querySelectorAll('div[aria-hidden="true"]'))
       }
     }
@@ -4401,7 +4149,7 @@
         }
         const behaviorConfig = {
           target: '#demo-tabs',
-          triggerSelector: 'nav[data-controller] button[data-tab-action]',
+          triggerSelector: 'nav[data-controller] button[data-open]',
           timeout: setTimeout,
           initialTimeout: 750,
         };
@@ -4523,7 +4271,7 @@
         behaviorSelect.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
       }
     }
-  }();
+  }(tabs);
   /**
    *
    * YEH & YAI

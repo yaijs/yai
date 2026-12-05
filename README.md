@@ -63,7 +63,7 @@ By switching to a stateless, attribute-driven architecture, Speedtab handles mod
 <!DOCTYPE html>
 <html>
 <head>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@yaijs/core@1.5.3/dist/browser/yai-tabs.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@yaijs/core@1.6.0/dist/browser/yai-tabs.css">
 </head>
 <body>
 
@@ -79,7 +79,7 @@ By switching to a stateless, attribute-driven architecture, Speedtab handles mod
   </div>
 
   <script type="module">
-    import { YaiTabs } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.5.3/dist/browser/yai-bundle-core.js';
+    import { YaiTabs } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.6.0/dist/browser/yai-bundle-core.js';
     new YaiTabs();
   </script>
 </body>
@@ -138,7 +138,7 @@ class AppBus extends YEH {
 - Hash-based routing with state preservation
 - Dynamic content loading via `data-url` with abort controllers
 - Touch/swipe navigation (YaiTabsSwipe)
-- Built-in hooks: `tabClicked`, `eventClick`, `eventInput`, etc.; `yai.tabs.tabReady` is available as a DOM `CustomEvent`
+- Built-in lifecycle hooks: `tabClicked`, `eventClick`, `eventInput`, `contentLoading`, `contentReady`, and `contentSettled`. Set `lifecycle.domEvents` to also receive those exact names as DOM `CustomEvent`s.
 
 ### Utilities
 
@@ -191,16 +191,41 @@ tabs.hook('tabClicked', ({ target, container }) => {
 });
 ```
 
+For page-level controls, opt into `sharedActions` and subscribe a specialized
+controller to the existing Tabs hooks. This adds no second native listener:
+
+```js
+const tabs = new YaiTabs({
+    events: {
+        sharedActions: true,
+        setListener: {body: ['click', 'change']}
+    }
+});
+
+const pageActions = {
+    handleClick(event, target) {
+        this[target.dataset.action]?.(target, event);
+    },
+    save(target) { console.log('save', target); }
+};
+
+tabs.hook('eventClick', ({event, target}) => pageActions.handleClick(event, target));
+```
+
 ```html
 <div data-tab="1">
     <button type="button" data-click="save">Save</button>
     <input data-input="filter" placeholder="Filter results">
 </div>
+
+<button type="button" data-action="save">Page action</button>
 ```
 
-`yai.tabs.tabReady` is a namespaced DOM `CustomEvent`, rather than an internal hook:
+Hooks are the default, synchronous integration point. To additionally expose the exact same payload to external DOM listeners, enable lifecycle DOM events:
 
 ```js
+const tabs = new YaiTabs({lifecycle: {domEvents: true}});
+
 document.addEventListener('yai.tabs.tabReady', ({detail}) => {
     console.log('Tab ready:', detail.id);
 });
