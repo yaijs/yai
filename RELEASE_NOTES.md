@@ -1,3 +1,34 @@
+# YaiJS v1.6.1 Release Notes
+
+## Quiet initial rendering
+
+Initial default Tabs activation now skips transition-only height locking,
+forced height resets, computed-style orientation measurement, and transient
+processing lifecycle state. This removes avoidable startup reflows without
+changing the reliable height stabilization used for real tab switches.
+
+## Deep-tree safety and routing
+
+- Inherited ARIA processing automatically stops at nesting level 100. Use
+  `disableAccessibilityFromLevel: false` to disable the protection, or set
+  `data-accessibility="true"` directly on a deep component to explicitly opt it in.
+- A switch now writes one complete hash route after sibling cleanup, avoiding
+  an intermediate history update.
+- The core debounce helper retains component context and its configured key.
+
+## Verification
+
+- 241 automated tests passed; 5 browser-environment tests remain skipped.
+- Browser bundles were rebuilt, including minified and gzip artifacts.
+
+## Upgrade
+
+```bash
+npm install @yaijs/core@1.6.1
+```
+
+---
+
 # YaiJS v1.6.0 Release Notes
 
 ## Page-wide event orchestration

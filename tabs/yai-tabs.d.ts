@@ -204,6 +204,8 @@ export interface YaiTabsConfig extends YaiCoreConfig {
   autoFocus?: boolean;
   /** Enable comprehensive ARIA accessibility setup */
   autoAccessibility?: boolean;
+  /** Disable inherited ARIA processing from this nesting level onward. Set false to disable the safety limit. */
+  disableAccessibilityFromLevel?: number | false;
   /** Enable URL hash-based routing */
   hashRouting?: boolean;
   /** Enable remote control from content buttons */

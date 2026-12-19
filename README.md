@@ -63,7 +63,7 @@ By switching to a stateless, attribute-driven architecture, Speedtab handles mod
 <!DOCTYPE html>
 <html>
 <head>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@yaijs/core@1.6.0/dist/browser/yai-tabs.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@yaijs/core@1.6.1/dist/browser/yai-tabs.css">
 </head>
 <body>
 
@@ -79,7 +79,7 @@ By switching to a stateless, attribute-driven architecture, Speedtab handles mod
   </div>
 
   <script type="module">
-    import { YaiTabs } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.6.0/dist/browser/yai-bundle-core.js';
+    import { YaiTabs } from 'https://cdn.jsdelivr.net/npm/@yaijs/core@1.6.1/dist/browser/yai-bundle-core.js';
     new YaiTabs();
   </script>
 </body>

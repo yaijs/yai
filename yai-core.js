@@ -625,11 +625,11 @@ class YaiCore {
     }
 
     debounce(callback, timeout, key = 'debounced') {
-        if (this.events) {
-            this.events.debounce(() => callback(key), timeout, key).apply();
-        } else {
-            YEH.debounce(() => callback(), timeout, key).apply();
-        }
+        const invoke = () => callback.call(this, key);
+        const debounced = this.events
+            ? this.events.debounce(invoke, timeout, key)
+            : YEH.debounce(invoke, timeout, key);
+        debounced();
     }
 
     /**
@@ -780,7 +780,15 @@ class YaiCore {
     /**
      * Dynamic content loading via fetch
      */
-    async _loadContent(url, targetSelector, container, append = false, target = null, sourceEvent = null) {
+    async _loadContent(
+        url,
+        targetSelector,
+        container,
+        append = false,
+        target = null,
+        sourceEvent = null,
+        {resetContentHeight = true} = {}
+    ) {
         if (!this.config.dynamicContent) return;
 
         const content = this.find(targetSelector, container);
@@ -883,8 +891,9 @@ class YaiCore {
             // Clear ARIA busy state
             content.setAttribute('aria-busy', 'false');
 
-            // Reset content height after dynamic content settles
-            this._resetContentHeight(container);
+            // Initial tab activation never locked a previous panel height.
+            // Avoid an unnecessary layout flush for that first content load.
+            if (resetContentHeight) this._resetContentHeight(container);
 
             // Terminal cleanup runs once for success, failure, or abort.
             this.dispatchLifecycle('contentSettled', {

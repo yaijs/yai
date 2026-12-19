@@ -949,7 +949,11 @@ export declare class YaiCore extends YEH {
     container: Element,
     append?: boolean,
     target?: Element,
-    sourceEvent?: Event | null
+    sourceEvent?: Event | null,
+    options?: {
+      /** Skip the post-load height reset when no height lock was applied. */
+      resetContentHeight?: boolean;
+    }
   ): Promise<void>;
 
   /**

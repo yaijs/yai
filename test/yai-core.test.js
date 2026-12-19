@@ -71,6 +71,23 @@ describe('YaiCore', () => {
     });
   });
 
+  describe('Debounce helper', () => {
+    it('coalesces repeated calls under one key and preserves the core context', () => {
+      vi.useFakeTimers();
+      const core = new YaiCore();
+      const callback = vi.fn();
+
+      core.debounce(callback, 40, 'core-debounce-regression');
+      core.debounce(callback, 40, 'core-debounce-regression');
+      vi.advanceTimersByTime(40);
+
+      expect(callback).toHaveBeenCalledOnce();
+      expect(callback).toHaveBeenCalledWith('core-debounce-regression');
+      expect(callback.mock.contexts[0]).toBe(core);
+      vi.useRealTimers();
+    });
+  });
+
   describe('Dynamic content safety', () => {
     it('rejects protocol-relative URLs while allowing root-relative URLs', () => {
       const core = new YaiCore();

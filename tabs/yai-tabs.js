@@ -23,8 +23,12 @@ class YaiTabs extends YaiCore {
             defaultBehavior: 'fade',         /** @var string Default animation behavior if no data-behavior is specified */
             autoFocus: true,                 /** @var bool Automatically focus the first container's active tab on init */
             autoAccessibility: true,         /** @var bool Enable comprehensive ARIA accessibility setup */
+            // Protect pathological DOM trees by disabling inherited ARIA work
+            // from this nesting level onward. Set to false to opt out, or use
+            // data-accessibility="true" on a specific container to opt back in.
+            disableAccessibilityFromLevel: 100,
             autoDisambiguate: false,         /** @var bool Automatically make identical data-open/data-tab values unique to prevent cross-contamination */
-            lazyNestedComponents: true,      /** @var bool On init, marks nested tab components as laty "data-yai-tabs-lazy" */
+            lazyNestedComponents: true,      /** @var bool On init, marks nested tab components as lazy "data-yai-tabs-lazy" */
             timeout: {
                 debounce: {
                     hashchange: 500,
@@ -602,7 +606,7 @@ class YaiTabs extends YaiCore {
         }
 
         if (this._hasAccessibilityEnabled(container)) {
-            YaiTabs._setupContainerAccessibility(container);
+            YaiTabs._setupContainerAccessibility(container, this.config);
         }
 
         // Initialize default tab if visible (same logic as _processContainer)
@@ -830,7 +834,7 @@ class YaiTabs extends YaiCore {
             const finalHash = this.buildHashFromRouteMap();
 
             if (finalHash && location.hash !== `#${finalHash}`) {
-                history.replaceState(null, null, `#${finalHash}`);
+                history.replaceState(null, '', `#${finalHash}`);
             }
         });
 
@@ -1133,12 +1137,15 @@ class YaiTabs extends YaiCore {
             return;
         }
 
-        // Update ARIA orientation lazily when user interacts (guaranteed accurate timing)
-        this._updateAriaOrientation(container);
-
-        // Set processing state
-        this._setProcessingState(container, true);
-        this._preserveContentHeight(container);
+        // Initial activation has no previous rendered panel to stabilize. Keep
+        // transition-only layout reads and processing lifecycle work for actual
+        // user/programmatic switches.
+        if (!isDefaultInitialization) {
+            // Update ARIA orientation lazily when user interacts (guaranteed accurate timing)
+            this._updateAriaOrientation(container);
+            this._setProcessingState(container, true);
+            this._preserveContentHeight(container);
+        }
         target.removeAttribute('data-default');
         target.removeAttribute('data-inview-default');
 
@@ -1203,34 +1210,45 @@ class YaiTabs extends YaiCore {
 
             this._markRootContainer(container, true);
 
-            this._setProcessingState(container, false);
+            if (!isDefaultInitialization) {
+                this._setProcessingState(container, false);
+            }
 
             // Load dynamic content if data-url is specified
             if (url) {
                 if (this._validateUrl(url)) {
                     const append = target.dataset.append === 'true';
                     content.classList.remove('active');
-                    this._loadContent(url, `:scope > [data-content] > [data-tab="${tabId}"]`, container, append, target, event);
+                    const selector = `:scope > [data-content] > [data-tab="${tabId}"]`;
+                    if (isDefaultInitialization) {
+                        this._loadContent(url, selector, container, append, target, event, {
+                            resetContentHeight: false,
+                        });
+                    } else {
+                        // Preserve the established protected method call shape
+                        // for normal switches and custom subclasses.
+                        this._loadContent(url, selector, container, append, target, event);
+                    }
                 } else {
                     // URL validation failed - treat as static content
                     console.error('YaiTabs: Dynamic content loading blocked due to invalid URL:', url);
-                    this._resetContentHeight(container);
+                    if (!isDefaultInitialization) this._resetContentHeight(container);
                     this.dispatchLifecycle('contentReady', {content, target, container, event});
                 }
             }
 
-            // Clean up sibling branch parameters when switching at same level (always, not just for ref-path containers)
+            // Clean up sibling branch parameters before reconstructing the route.
+            // The current container is added below so one switch produces one
+            // complete hash update instead of an intermediate partial route.
             if (!isDefaultInitialization) {
                 this._cleanupSiblingContainers(container);
-                // Update hash immediately after cleanup to remove stale parameters
-                this.updateHash(container);
             }
 
             // Emit tab ready event after tab is fully active (for breadcrumbs, analytics, etc.)
             if (!url) {
                 // For static content, manually trigger contentReady hook
                 this.dispatchLifecycle('contentReady', {content, target, container, event});
-                this._resetContentHeight(container);
+                if (!isDefaultInitialization) this._resetContentHeight(container);
             }
             // Verify tab is still active (avoid race conditions)
             if (target.classList.contains('active') && content.classList.contains('active')) {
@@ -1251,8 +1269,8 @@ class YaiTabs extends YaiCore {
                 // Use original ID for hash routing (before disambiguation)
                 const originalTabId = target.dataset.originalId || tabId;
                 this.routeMap.set(refPath, originalTabId);
-                this.updateHash(container);
             }
+            if (!isDefaultInitialization) this.updateHash(container);
         }
     }
 
@@ -1808,7 +1826,7 @@ class YaiTabs extends YaiCore {
             }
 
             if (this.config.autoAccessibility) {
-                YaiTabs._clearInteractiveState(el, isClosing);
+                YaiTabs._clearInteractiveState(el, isClosing, this.config);
             }
 
             if (elements.length === index+1) {
@@ -1858,8 +1876,8 @@ class YaiTabs extends YaiCore {
         });
     }
 
-    static _setupContainerAccessibility(container) {
-        if (!this.hasAccessibilityEnabled(container, this.config)) {
+    static _setupContainerAccessibility(container, config) {
+        if (!this.hasAccessibilityEnabled(container, config)) {
             return; // Skip ARIA updates for this container
         }
 
@@ -1907,8 +1925,8 @@ class YaiTabs extends YaiCore {
         });
     }
 
-    static _clearInteractiveState(element, isClosing = false) {
-        if (!YaiTabs.hasAccessibilityEnabled(element, this.config)) {
+    static _clearInteractiveState(element, isClosing = false, config) {
+        if (!YaiTabs.hasAccessibilityEnabled(element, config)) {
             return;
         }
 
@@ -2121,7 +2139,7 @@ class YaiTabs extends YaiCore {
 
     /**
      * Check if accessibility should be enabled for a container
-     * Priority: container attribute > root attribute > instance config
+     * Priority: container attribute > nesting safety limit > root attribute > instance config
      * @param {HTMLElement} container - The container to check
      * @param {Object} config - The YaiTabs config object (for fallback)
      * @returns {boolean} - Whether accessibility is enabled
@@ -2134,13 +2152,24 @@ class YaiTabs extends YaiCore {
             return containerAccessibility === 'true';
         }
 
-        // 2. Check for root-level accessibility attribute (cascades to all nested)
+        // 2. Protect unusually deep trees from inherited ARIA processing. A
+        // direct data-accessibility="true" above remains an intentional opt-in.
+        const disableFrom = config.disableAccessibilityFromLevel;
+        const nestingLevel = Number.parseInt(container.dataset.nesting, 10);
+        if (Number.isFinite(disableFrom)
+            && Number.isFinite(nestingLevel)
+            && nestingLevel >= disableFrom
+        ) {
+            return false;
+        }
+
+        // 3. Check for root-level accessibility attribute (cascades to all nested)
         const rootContainer = container.closest('[data-yai-tabs][data-root][data-accessibility]');
         if (rootContainer) {
             return rootContainer.dataset.accessibility === 'true';
         }
 
-        // 3. Fall back to instance config (or default true)
+        // 4. Fall back to instance config (or default true)
         return config.autoAccessibility;
     }
 

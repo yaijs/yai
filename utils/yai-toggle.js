@@ -88,7 +88,7 @@ class YaiToggle extends YaiCore {
         const scope = this.resolveScope(trigger, container);
         const targets = this.resolveTargets(spec.query, scope);
         const wasOn = this.isOn(trigger, spec, targets);
-        const on = force === null ? !this.isOn(trigger, spec, targets) : !!force;
+        const on = force === null ? !wasOn : !!force;
         const detail = {trigger, targets, scope, container, event, on, context: this};
         const veto = this.dispatchLifecycle('beforeToggle', detail);
         if (veto === false || (Array.isArray(veto) && veto.includes(false))) return null;

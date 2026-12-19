@@ -86,7 +86,7 @@
     <p class="lede">The catalogue is a small YaiTabs application itself: it dynamically loads focused examples for YaiTabs, YEH, YaiWorker, and utilities.</p>
   </header>
 
-  <main data-yai-tabs data-closable="false" data-theme="catalogue" data-color-scheme="dark" data-color-accent="dark" data-behavior="zoom" data-swipe data-ref-path="examples">
+  <main data-yai-tabs data-abort-loading data-closable="false" data-theme="catalogue" data-color-scheme="dark" data-color-accent="dark" data-behavior="zoom" data-swipe data-ref-path="examples">
     <nav data-controller aria-label="Example categories">
       <a href="./content/overview.html" data-open="overview" data-default data-min-loading="100">Overview</a>
       <a href="./content/yai-tabs.html" data-open="tabs" data-min-loading="350">YaiTabs</a>
@@ -154,8 +154,8 @@
           config: {
             boundaryBehavior: {
               circular: true,
-              descendIntoNested: false,
-              ascendFromNested: false,
+              descendIntoNested: true,
+              ascendFromNested: true,
             },
           },
         },

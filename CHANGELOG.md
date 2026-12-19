@@ -4,6 +4,25 @@ All notable changes to YaiJS are documented here. This file follows the
 spirit of [Keep a Changelog](https://keepachangelog.com/) and uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.6.1] - 2026-12-19
+
+### Changed
+
+- Default Tabs activation no longer performs transition-only height locking,
+  forced height resets, orientation measurement, or processing lifecycle work.
+  Initial renders remain quiet while user-triggered switches retain layout
+  stabilization.
+- Deep trees now stop inherited ARIA processing at nesting level 100 by default.
+  Set `disableAccessibilityFromLevel: false` to opt out, or use an explicit
+  `data-accessibility="true"` on an individual container to opt it back in.
+
+### Fixed
+
+- One tab switch now reconstructs and writes its complete hash route once,
+  after sibling-route cleanup, rather than publishing an intermediate route.
+- YaiCore's debounce helper preserves its component context and consistently
+  supplies its debounce key.
+
 ## [1.6.0] - 2026-12-05
 
 ### Added
@@ -106,6 +125,7 @@ See [GitHub Releases](https://github.com/yaijs/yai/releases) and
 [RELEASE_NOTES.md](./RELEASE_NOTES.md) for the release history before this
 changelog was introduced.
 
-[Unreleased]: https://github.com/yaijs/yai/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/yaijs/yai/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/yaijs/yai/releases/tag/v1.6.1
 [1.6.0]: https://github.com/yaijs/yai/releases/tag/v1.6.0
 [1.5.3]: https://github.com/yaijs/yai/releases/tag/v1.5.3

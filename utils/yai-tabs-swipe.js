@@ -65,7 +65,7 @@ class YaiTabsSwipe {
                 mobile: 30,
                 desktop: 40,
             },
-            // Used to configure YaiTabsSwipe using data-attributes expected in [datai-yai-tabs]
+            // Used to configure YaiTabsSwipe using data attributes on [data-yai-tabs]
             // @example: data-swipe-axis="auto"
             dataConfigKey: 'data-swipe',
             customAttributes: ['data-swipe'],

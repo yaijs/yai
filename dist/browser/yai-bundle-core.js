@@ -1641,11 +1641,9 @@ class YaiCore {
     return hookResults;
   }
   debounce(callback, timeout, key = "debounced") {
-    if (this.events) {
-      this.events.debounce(() => callback(key), timeout, key).apply();
-    } else {
-      YEH.debounce(() => callback(), timeout, key).apply();
-    }
+    const invoke = () => callback.call(this, key);
+    const debounced = this.events ? this.events.debounce(invoke, timeout, key) : YEH.debounce(invoke, timeout, key);
+    debounced();
   }
   /**
    * Processing/Loading state management
@@ -1777,7 +1775,7 @@ class YaiCore {
   /**
    * Dynamic content loading via fetch
    */
-  async _loadContent(url, targetSelector, container, append = false, target = null, sourceEvent = null) {
+  async _loadContent(url, targetSelector, container, append = false, target = null, sourceEvent = null, { resetContentHeight = true } = {}) {
     if (!this.config.dynamicContent) return;
     const content = this.find(targetSelector, container);
     if (!content) return;
@@ -1843,7 +1841,7 @@ class YaiCore {
       this.dispatchLifecycle("contentError", { url, targetSelector, container, content, target, event: sourceEvent, error });
     } finally {
       content.setAttribute("aria-busy", "false");
-      this._resetContentHeight(container);
+      if (resetContentHeight) this._resetContentHeight(container);
       this.dispatchLifecycle("contentSettled", {
         url,
         targetSelector,
@@ -2280,10 +2278,14 @@ class YaiTabs extends YaiCore {
       /** @var bool Automatically focus the first container's active tab on init */
       autoAccessibility: true,
       /** @var bool Enable comprehensive ARIA accessibility setup */
+      // Protect pathological DOM trees by disabling inherited ARIA work
+      // from this nesting level onward. Set to false to opt out, or use
+      // data-accessibility="true" on a specific container to opt back in.
+      disableAccessibilityFromLevel: 100,
       autoDisambiguate: false,
       /** @var bool Automatically make identical data-open/data-tab values unique to prevent cross-contamination */
       lazyNestedComponents: true,
-      /** @var bool On init, marks nested tab components as laty "data-yai-tabs-lazy" */
+      /** @var bool On init, marks nested tab components as lazy "data-yai-tabs-lazy" */
       timeout: {
         debounce: {
           hashchange: 500
@@ -2727,7 +2729,7 @@ class YaiTabs extends YaiCore {
       container.setAttribute("data-behavior", this.config.defaultBehavior);
     }
     if (this._hasAccessibilityEnabled(container)) {
-      YaiTabs._setupContainerAccessibility(container);
+      YaiTabs._setupContainerAccessibility(container, this.config);
     }
     if (defaultButton && defaultButton.dataset.open && isVisible) {
       this.openTab(defaultButton, null, container, true);
@@ -2888,7 +2890,7 @@ class YaiTabs extends YaiCore {
       }
       const finalHash = this.buildHashFromRouteMap();
       if (finalHash && location.hash !== `#${finalHash}`) {
-        history.replaceState(null, null, `#${finalHash}`);
+        history.replaceState(null, "", `#${finalHash}`);
       }
     });
     this.dispatchLifecycle("eventHashchangeSwitched", { event, target });
@@ -3136,9 +3138,11 @@ class YaiTabs extends YaiCore {
       }
       return;
     }
-    this._updateAriaOrientation(container);
-    this._setProcessingState(container, true);
-    this._preserveContentHeight(container);
+    if (!isDefaultInitialization) {
+      this._updateAriaOrientation(container);
+      this._setProcessingState(container, true);
+      this._preserveContentHeight(container);
+    }
     target.removeAttribute("data-default");
     target.removeAttribute("data-inview-default");
     const tabId = target.dataset.open;
@@ -3182,25 +3186,33 @@ class YaiTabs extends YaiCore {
       }
       this._initializeNestedDefaults(content);
       this._markRootContainer(container, true);
-      this._setProcessingState(container, false);
+      if (!isDefaultInitialization) {
+        this._setProcessingState(container, false);
+      }
       if (url) {
         if (this._validateUrl(url)) {
           const append = target.dataset.append === "true";
           content.classList.remove("active");
-          this._loadContent(url, `:scope > [data-content] > [data-tab="${tabId}"]`, container, append, target, event);
+          const selector = `:scope > [data-content] > [data-tab="${tabId}"]`;
+          if (isDefaultInitialization) {
+            this._loadContent(url, selector, container, append, target, event, {
+              resetContentHeight: false
+            });
+          } else {
+            this._loadContent(url, selector, container, append, target, event);
+          }
         } else {
           console.error("YaiTabs: Dynamic content loading blocked due to invalid URL:", url);
-          this._resetContentHeight(container);
+          if (!isDefaultInitialization) this._resetContentHeight(container);
           this.dispatchLifecycle("contentReady", { content, target, container, event });
         }
       }
       if (!isDefaultInitialization) {
         this._cleanupSiblingContainers(container);
-        this.updateHash(container);
       }
       if (!url) {
         this.dispatchLifecycle("contentReady", { content, target, container, event });
-        this._resetContentHeight(container);
+        if (!isDefaultInitialization) this._resetContentHeight(container);
       }
       if (target.classList.contains("active") && content.classList.contains("active")) {
         this.dispatchLifecycle("tabReady", {
@@ -3217,8 +3229,8 @@ class YaiTabs extends YaiCore {
       if (refPath && !isDefaultInitialization) {
         const originalTabId = target.dataset.originalId || tabId;
         this.routeMap.set(refPath, originalTabId);
-        this.updateHash(container);
       }
+      if (!isDefaultInitialization) this.updateHash(container);
     }
   }
   updateHash(container = null, forceReplace = false) {
@@ -3650,7 +3662,7 @@ class YaiTabs extends YaiCore {
         this._markRootContainer(container, false);
       }
       if (this.config.autoAccessibility) {
-        YaiTabs._clearInteractiveState(el, isClosing);
+        YaiTabs._clearInteractiveState(el, isClosing, this.config);
       }
       if (elements.length === index + 1) {
         const id = el.dataset.tab || el.dataset.open;
@@ -3684,8 +3696,8 @@ class YaiTabs extends YaiCore {
       }
     });
   }
-  static _setupContainerAccessibility(container) {
-    if (!this.hasAccessibilityEnabled(container, this.config)) {
+  static _setupContainerAccessibility(container, config) {
+    if (!this.hasAccessibilityEnabled(container, config)) {
       return;
     }
     if (!container.id) {
@@ -3719,8 +3731,8 @@ class YaiTabs extends YaiCore {
       panel.setAttribute("tabindex", "-1");
     });
   }
-  static _clearInteractiveState(element, isClosing = false) {
-    if (!YaiTabs.hasAccessibilityEnabled(element, this.config)) {
+  static _clearInteractiveState(element, isClosing = false, config) {
+    if (!YaiTabs.hasAccessibilityEnabled(element, config)) {
       return;
     }
     if (element.matches("[data-open]")) {
@@ -3870,7 +3882,7 @@ class YaiTabs extends YaiCore {
   }
   /**
    * Check if accessibility should be enabled for a container
-   * Priority: container attribute > root attribute > instance config
+   * Priority: container attribute > nesting safety limit > root attribute > instance config
    * @param {HTMLElement} container - The container to check
    * @param {Object} config - The YaiTabs config object (for fallback)
    * @returns {boolean} - Whether accessibility is enabled
@@ -3880,6 +3892,11 @@ class YaiTabs extends YaiCore {
     const containerAccessibility = container.dataset.accessibility;
     if (containerAccessibility !== void 0) {
       return containerAccessibility === "true";
+    }
+    const disableFrom = config.disableAccessibilityFromLevel;
+    const nestingLevel = Number.parseInt(container.dataset.nesting, 10);
+    if (Number.isFinite(disableFrom) && Number.isFinite(nestingLevel) && nestingLevel >= disableFrom) {
+      return false;
     }
     const rootContainer = container.closest("[data-yai-tabs][data-root][data-accessibility]");
     if (rootContainer) {
