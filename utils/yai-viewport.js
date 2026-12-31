@@ -4,14 +4,14 @@ import {YEH} from '../yeh/yeh.js';
 
 class YaiViewport extends YEH {
     constructor(setConfig = {}) {
-        const { throttle, ...restConfig } = setConfig;
+        const {throttle, ...restConfig} = setConfig;
 
         super({
             window: [
-                { type: 'load',      options: { once: true } },
-                { type: 'resize',    throttle: throttle?.resize || 500 },
-                { type: 'scroll',    throttle: throttle?.scroll || 250 },
-                { type: 'scrollend', throttle: throttle?.scrollend || 250 },
+                {type: 'load', options: {once: true}},
+                {type: 'resize', throttle: throttle?.resize || 500},
+                {type: 'scroll', throttle: throttle?.scroll || 250},
+                {type: 'scrollend', throttle: throttle?.scrollend || 250},
             ]
         });
 
@@ -20,22 +20,22 @@ class YaiViewport extends YEH {
                 // CSS classes and data attributes for automatic state management
                 selector: {
                     // Set null to disable specific marker
-                    pageTop: 'yvp-is-page-top',                    // CSS class added to body when at page top
-                    pageEnd: 'yvp-is-page-end',                    // CSS class added to body when at page bottom
-                    pageScrolled: 'yvp-is-scrolled',               // CSS class added to body when scrolled past threshold
+                    pageTop: 'yvp-is-page-top',              // CSS class added to body when at page top
+                    pageEnd: 'yvp-is-page-end',              // CSS class added to body when at page bottom
+                    pageScrolled: 'yvp-is-scrolled',         // CSS class added to body when scrolled past threshold
 
-                    trackDistance: 'data-yvp-position',            // Attribute for element's viewport position
-                    isVisibleAttr: 'data-yvp-is-visible',          // Boolean attribute for visibility state
-                    isVisibleClass: 'yvp-is-visible',              // CSS class when element is visible
-                    hasBeenVisibleClass: 'yvp-was-visible',        // CSS class added once element has been visible
+                    trackDistance: null,                     // 'data-yvp-position' Attribute for element's viewport position
+                    isVisibleAttr: null,                     // 'data-yvp-is-visible' Boolean attribute for visibility state
+                    isVisibleClass: 'yvp-is-visible',        // CSS class when element is visible
+                    hasBeenVisibleClass: 'yvp-was-visible',  // CSS class added once element has been visible
 
-                    isLeavingClass: 'yvp-is-leaving',              // CSS class when element starts leaving viewport
-                    isLeavingTopClass: 'yvp-is-leaving-top',       // CSS class when element starts leaving from top
-                    isLeavingBottomClass: 'yvp-is-leaving-bottom', // CSS class when element starts leaving from bottom
+                    isLeavingClass: null,                    // 'yvp-is-leaving' CSS class when element starts leaving viewport
+                    isLeavingTopClass: null,                 // 'yvp-is-leaving-top' CSS class when element starts leaving from top
+                    isLeavingBottomClass: null,              // 'yvp-is-leaving-bottom' CSS class when element starts leaving from bottom
 
-                    hasLeftClass: 'yvp-has-left',                  // CSS class when element left viewport
-                    hasLeftTopClass: 'yvp-has-left-top',           // CSS class when element left from top
-                    hasLeftBottomClass: 'yvp-has-left-bottom',     // CSS class when element left from bottom
+                    hasLeftClass: null,                      // 'yvp-has-left' CSS class when element left viewport
+                    hasLeftTopClass: null,                   // 'yvp-has-left-top' CSS class when element left from top
+                    hasLeftBottomClass: null,                // 'yvp-has-left-bottom' CSS class when element left from bottom
                 }
             },
             // Threshold configuration - pixel offsets for detection
@@ -85,6 +85,17 @@ class YaiViewport extends YEH {
             callable
         };
 
+        // YEH normalized this.config.callable at construction time from the
+        // (empty) callable passed to super(). Replace it now that the viewport
+        // callable map exists, then replay the same normalization so
+        // constructor-configured viewport hooks land in this.hooks.
+        // Existing beforeHandleEvent/afterHandleEvent entries are preserved
+        // because this loop only writes non-empty hook lists.
+        for (const [hookName, configured] of Object.entries(this.config.callable)) {
+            const callbacks = YEH._normalizeHooks(configured);
+            if (callbacks.length) this.hooks.set(hookName, [...callbacks]);
+        }
+
         // Spatial optimization system
         this._trackedElements = new Map();
         this._positionGrid = new Map();
@@ -116,6 +127,7 @@ class YaiViewport extends YEH {
             event,
             trackedElementsSize: this._trackedElements.size,
             trackedElements: this._trackedElements,
+            context: this
         });
     }
 
@@ -124,14 +136,20 @@ class YaiViewport extends YEH {
         this._updateViewportState();
         this._executeHook('afterResize', {
             event,
-            viewport: { width: window.innerWidth, height: window.innerHeight }
+            viewport: {width: window.innerWidth, height: window.innerHeight},
+            context: this
         });
     }
-
+    //
     handleScroll(event) {
         this._scrollDirection = window.scrollY >= this._lastScrollY ? 'down' : 'up';
         this._updateViewportState();
-        this._executeHook('afterScroll', { event, scrollY: window.scrollY });
+        this._executeHook('afterScroll', {
+            event,
+            scrollY: window.scrollY,
+            direction: this._scrollDirection,
+            context: this
+        });
         // Fallback for scrollend
         if (!('scrollend' in window)) {
             clearTimeout(this._scrollEndTimer);
@@ -218,15 +236,15 @@ class YaiViewport extends YEH {
      */
     _updateBodyState(scrollY, pageHeight) {
         const body = document.body;
-        const { pageTop, pageScrolled, pageEnd } = this.config.set.selector;
+        const {pageTop, pageScrolled, pageEnd} = this.config.set.selector;
 
         const checkIfTop = scrollY <= this.config.threshold.pageTop;
         const checkIfEnd = scrollY + window.innerHeight >= pageHeight - this.config.threshold.pageEnd;
         const checkIfScrolled = scrollY > this.config.threshold.pageScrolled;
 
-        if (checkIfTop) this._executeHook('pageTop', { scrollY: scrollY });
-        if (checkIfEnd) this._executeHook('pageEnd', { scrollY: scrollY });
-        if (checkIfScrolled) this._executeHook('pageScrolled', { scrollY: scrollY });
+        if (checkIfTop) this._executeHook('pageTop', {scrollY: scrollY, context: this});
+        if (checkIfEnd) this._executeHook('pageEnd', {scrollY: scrollY, context: this});
+        if (checkIfScrolled) this._executeHook('pageScrolled', {scrollY: scrollY, context: this});
 
         if (pageTop) body.classList.toggle(pageTop, checkIfTop);
         if (pageEnd) body.classList.toggle(pageEnd, checkIfEnd);
@@ -305,97 +323,145 @@ class YaiViewport extends YEH {
      * Enhanced element state tracking with scroll direction awareness
      */
     _checkAllElements(viewportHeight, viewportWidth) {
-        this._trackedElements.forEach((data, element) => {
+        // Iterate over a snapshot: _evaluateElement may untrack disconnected
+        // elements, and mutating the Map during forEach is unsafe.
+        for (const [element, data] of Array.from(this._trackedElements)) {
             if (!document.contains(element)) {
                 this._untrackElement(element);
-                return;
+                continue;
             }
+            this._evaluateElement(element, data.rect, viewportHeight, viewportWidth);
+        }
+    }
 
-            const rect = data.rect;
-            const isVisible = this._isElementInViewport(rect, viewportHeight, viewportWidth);
-            const isLeaving = this._isElementLeaving(rect, viewportHeight, viewportWidth);
-            const hasLeft = this._hasElementLeft(rect, viewportHeight, viewportWidth);
+    /**
+     * Re-evaluate one tracked element against the current viewport without
+     * rebuilding the spatial grid or re-checking unrelated elements. Use this
+     * after layout changes (tab switch, dynamic content swap) so a single
+     * element's visibility state stays current when no scroll or resize fires.
+     *
+     * Does not add listeners and does not observe anything; it is a synchronous
+     * one-shot re-check using the existing threshold config.
+     */
+    check(element) {
+        if (!element) return this;
+        if (!this._trackedElements.has(element)) return this;
+        if (!document.contains(element)) {
+            this._untrackElement(element);
+            return this;
+        }
+        const rect = element.getBoundingClientRect();
+        this._evaluateElement(element, rect, window.innerHeight, window.innerWidth);
+        return this;
+    }
 
-            if (isVisible && !data.hasBeenVisible) {
-                data.hasBeenVisible = true;
-            }
+    /**
+     * Evaluate one tracked element against the current viewport and run its
+     * state transitions. Shared by the scroll path (_checkAllElements, which
+     * passes the cached rect) and the one-shot path (check, which passes a
+     * fresh rect after a layout change).
+     * @private
+     */
+    _evaluateElement(element, rect, viewportHeight, viewportWidth) {
+        const data = this._trackedElements.get(element);
+        if (!data) return;
 
-            // Only process transitions if element was previously tracked
-            if (data.lastState !== null) {
-                // Handle transitions from visible to leaving to hidden
-                if (data.lastState === 'visible') {
-                    if (isLeaving.leaving && !data.leaving) {
-                        this._setElementLeaving(element, true, isLeaving.leavingTop ? 'top' : 'bottom');
-                        data.leaving = true;
+        if (!document.contains(element)) {
+            this._untrackElement(element);
+            return;
+        }
 
-                        // Fire specific leaving hooks based on direction
-                        if (isLeaving.leavingTop) {
-                            this._executeHook('elementLeavingTop', { element, rect, state: 'leaving-top' });
-                        }
-                        if (isLeaving.leavingBottom) {
-                            this._executeHook('elementLeavingBottom', { element, rect, state: 'leaving-bottom' });
-                        }
+        data.rect = rect;
+        data.key = this._generatePositionKey(rect);
 
-                        // Also fire the general leaving hook
-                        this._executeHook('elementLeaving', { element, rect, state: 'leaving', direction: isLeaving.leavingTop ? 'top' : 'bottom' });
-                    }
-                    else if (!isLeaving.leaving && data.leaving) {
-                        this._setElementLeaving(element, false);
-                        data.leaving = false;
-                    }
+        const isVisible = this._isElementInViewport(rect, viewportHeight, viewportWidth);
+        const isLeaving = this._isElementLeaving(rect, viewportHeight, viewportWidth);
+        const hasLeft = this._hasElementLeft(rect, viewportHeight, viewportWidth);
 
-                    if (hasLeft.left) {
-                        this._setElementLeft(element, true, hasLeft.leftTop ? 'top' : 'bottom');
-                        // Remove leaving marker
-                        this._setElementLeaving(element, false);
-                        this._updateElementVisualState(element, rect, false);
+        if (isVisible && !data.hasBeenVisible) {
+            data.hasBeenVisible = true;
+        }
 
-                        // FIRE ELEMENT HIDDEN HOOK HERE (when transitioning from visible to hidden)
-                        this._executeHook('elementHidden', { element, rect, state: 'hidden', direction: hasLeft.leftTop ? 'top' : 'bottom' });
-
-                        data.lastState = 'hidden';
-                        data.leaving = false;
-
-                        if (data.hasBeenVisible) {
-                            element.classList.add(this.config.set.selector.hasBeenVisibleClass);
-                        }
-
-                        // Fire specific left hooks based on direction
-                        if (hasLeft.leftTop) {
-                            this._executeHook('elementLeftTop', { element, rect, state: 'left-top' });
-                        }
-                        if (hasLeft.leftBottom) {
-                            this._executeHook('elementLeftBottom', { element, rect, state: 'left-bottom' });
-                        }
-
-                        // Also fire the general left hook
-                        this._executeHook('elementLeft', { element, rect, state: 'left', direction: hasLeft.leftTop ? 'top' : 'bottom' });
-                    }
-                }
-
-                // Handle transitions from hidden to visible
-                if (data.lastState === 'hidden' && isVisible) {
-                    this._setElementLeaving(element, false);
-                    this._setElementLeft(element, false);
-                    this._updateElementVisualState(element, rect, true);
-                    data.lastState = 'visible';
-                    data.leaving = false;
-                    this._executeHook('elementVisible', { element, rect, state: 'visible' });
-                } else if (isVisible) {
-                    // Periodic chck
-                    this._executeHook('elementVisibleCheck', { element, rect, state: isVisible ? 'visible' : 'hidden', isLeaving });
-                }
+        if (data.lastState === null) {
+            data.lastState = isVisible ? 'visible' : 'hidden';
+            if (isVisible) {
+                this._updateElementVisualState(element, rect, true);
+                this._executeHook('elementVisible', {element, rect, state: 'visible', context: this});
             } else {
-                // Initial state
-                data.lastState = isVisible ? 'visible' : 'hidden';
-                if (isVisible) {
-                    this._updateElementVisualState(element, rect, true);
-                    this._executeHook('elementVisible', { element, rect, state: 'visible' });
-                } else {
-                    this._executeHook('elementHidden', { element, rect, state: 'hidden' });
-                }
+                this._executeHook('elementHidden', {element, rect, state: 'hidden', context: this});
             }
-        });
+            return;
+        }
+
+        if (data.lastState === 'visible') {
+            if (isLeaving.leaving && !data.leaving) {
+                this._setElementLeaving(element, true, isLeaving.leavingTop ? 'top' : 'bottom');
+                data.leaving = true;
+
+                if (isLeaving.leavingTop) {
+                    this._executeHook('elementLeavingTop', {element, rect, state: 'leaving-top', context: this});
+                }
+                if (isLeaving.leavingBottom) {
+                    this._executeHook('elementLeavingBottom', {element, rect, state: 'leaving-bottom', context: this});
+                }
+
+                this._executeHook('elementLeaving', {
+                    element, rect, state: 'leaving',
+                    direction: isLeaving.leavingTop ? 'top' : 'bottom',
+                    context: this,
+                });
+            } else if (!isLeaving.leaving && data.leaving) {
+                this._setElementLeaving(element, false);
+                data.leaving = false;
+            }
+
+            if (hasLeft.left) {
+                this._setElementLeft(element, true, hasLeft.leftTop ? 'top' : 'bottom');
+                this._setElementLeaving(element, false);
+                this._updateElementVisualState(element, rect, false);
+
+                this._executeHook('elementHidden', {
+                    element, rect, state: 'hidden',
+                    direction: hasLeft.leftTop ? 'top' : 'bottom',
+                    context: this,
+                });
+
+                data.lastState = 'hidden';
+                data.leaving = false;
+
+                if (data.hasBeenVisible) {
+                    element.classList.add(this.config.set.selector.hasBeenVisibleClass);
+                }
+
+                if (hasLeft.leftTop) {
+                    this._executeHook('elementLeftTop', {element, rect, state: 'left-top', context: this});
+                }
+                if (hasLeft.leftBottom) {
+                    this._executeHook('elementLeftBottom', {element, rect, state: 'left-bottom', context: this});
+                }
+
+                this._executeHook('elementLeft', {
+                    element, rect, state: 'left',
+                    direction: hasLeft.leftTop ? 'top' : 'bottom',
+                    context: this,
+                });
+            }
+        }
+
+        // Fall through: leaving can set lastState to 'hidden' in this same pass.
+        // elementVisibleCheck stays the steady-state hook for elements already visible.
+        if (data.lastState === 'hidden' && isVisible) {
+            this._setElementLeaving(element, false);
+            this._setElementLeft(element, false);
+            this._updateElementVisualState(element, rect, true);
+            data.lastState = 'visible';
+            data.leaving = false;
+            this._executeHook('elementVisible', {element, rect, state: 'visible', context: this});
+        } else if (isVisible) {
+            this._executeHook('elementVisibleCheck', {
+                element, rect, state: 'visible', isLeaving, context: this,
+            });
+        }
     }
 
     /**

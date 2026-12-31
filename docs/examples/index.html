@@ -5,162 +5,911 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A structured catalogue of runnable YaiJS examples.">
 <base href="./">
-<title>YaiJS Examples</title>
+<title>YaiJS Showcase</title>
 <link rel="icon" type="image/x-icon" href="./favicon.ico">
-<link rel="stylesheet" href="../../tabs/yai-tabs.css">
+<link rel="stylesheet" href="../../dist/browser/yai-tabs.min.css">
 <style>
-  :root { color-scheme: dark; --page: #10131a; --ink: #edf2f7; --muted: #b8c2d1; --accent: #7dd3fc; }
-  * { box-sizing: border-box; }
-  html { scrollbar-gutter: stable; }
-  body { max-width: 1280px; min-height: 100vh; margin: 0 auto; padding: 2.5rem 1.25rem; color: var(--ink); background: radial-gradient(circle at top left, #1f3150, transparent 35rem), var(--page); font: 1rem/1.4 "Ubuntu", system-ui, sans-serif;}
-  header { max-width: 72rem; margin-bottom: 2rem; }
-  h1 { margin: 0; font-size: clamp(2rem, 6vw, 4.25rem); letter-spacing: -.05em; }
-  h1 span { color: var(--accent); }
-  h2 { margin-top: 0; }
-  header p { color: var(--muted); }
-  code { color: #e9d5ff; }
-  a { color: var(--yai-tabs-color-text-accent); text-decoration: none; border-bottom: 1px dashed; width: max-content; }
-  a:hover { border-bottom-style: solid; }
-  .eyebrow { margin-bottom: .6rem; color: var(--accent); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-  .eyebrow a { color: inherit; text-decoration: none; }
-  .lede { max-width: 65ch; font-size: 1.2rem; }
-  /* The catalogue is one explicit theme. Nested examples keep their own theme. */
-  main[data-yai-tabs][data-theme="catalogue"] {
-    --yai-tabs-content-min-height: 74px;
-    --yai-tabs-content-padding: 28px;
-    --yai-tabs-content-inactive-background: #1a2840b0;
-    --yai-tabs-content-inactive-color-muted: #aae8fcd9;
-    --yai-tabs-color-text: #eef1f4;
-    --yai-tabs-color-text-muted: #cbd5e1;
-    --yai-tabs-color-background: #0c1528;
-    --yai-tabs-color-surface: #1e293b;
-    --yai-tabs-color-surface-alt: #263448;
-    --yai-tabs-color-accent: #02ffb2;
-    --yai-tabs-color-accent-contrast: #0d1526;
-    --yai-tabs-color-focus: #02ffb2;
-    --yai-tabs-color-focus-ring: rgba(2, 255, 178, 0.3);
-    --yai-loader-color: var(--yai-tabs-color-accent);
-    --yai-tabs-shadow-nav-top: 0 0 0;
-    --yai-tabs-nav-background: #121721;
-    --yai-tabs-nav-button-background: #1e293b;
-    --yai-tabs-nav-button-active-background: #7dd3fc;
-    --yai-tabs-content-background: #0c1528;
-    --yai-tabs-nav-button-hover-background: #7dd3fc;
-    --yai-tabs-orientation-hint-color: var(--yai-tabs-color-dark);
-    overflow: hidden;
-    border: 1px solid var(--yai-tabs-color-surface-alt);
-    border-radius: 1rem;
-    background: var(--yai-tabs-color-background);
-    box-shadow: var(--yai-tabs-shadow-medium);
+:root {
+  color-scheme: light;
+  --page: #e9eff4;
+  --ink: #0f172a;
+  --muted: #556275;
+  --accent: var(--yai-tabs-color-secondary);
+  --accent-soft: #e0f2fe;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #d9d3d3;
+  --success: var(--yai-tabs-color-success);
+  --danger: var(--yai-tabs-color-danger);
+  --warning: var(--yai-tabs-color-warning);
+  --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06);
+  --page-max-width: 1200px;
+  --yai-tabs-content-elements-margin: 0 0 14px;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scrollbar-gutter: stable;
+  min-height: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100%;
+  color: var(--ink);
+  background: var(--page);
+  font: 15px/1.5 "Ubuntu", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body > footer {
+  padding: 4rem 1rem;
+  text-align: center;
+  font-size: .9rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  opacity: 1;
+  transition: opacity .3s ease-in-out;
+}
+body:not(.yvp-is-page-end) > footer:not(.yvp-is-visible) {
+  opacity: 0;
+}
+header a,
+footer a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+code,
+.mono {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .9em;
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+[data-color-scheme="dark"] [data-content] [data-tab] code {
+  --surface-2: #333;
+  --border: #524e4e;
+  --ink: #dcd8d8;
+}
+
+/* ── Catalogue theme (light) ── */
+main[data-yai-tabs][data-theme="catalogue"] {
+  --yai-tabs-content-padding: 1.4rem 1rem;
+  --yai-loader-color: #fff;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+main[data-theme="catalogue"] [data-content] {
+  --yai-loader-color: var(--accent);
+}
+main[data-theme="catalogue"] [data-tab] {
+  --yai-tabs-content-min-height: 66px;
+}
+main[data-theme="catalogue"] [data-content] [data-open] {
+  --yai-tabs-button-min-height: 36px;
+}
+main[data-theme="catalogue"]>[data-controller] {
+  gap: .4rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--border);
+  border-width: 1px 0;
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  box-shadow: 0 1px 0 var(--border);
+}
+main[data-theme="catalogue"] [data-content] [data-tabs-header],
+main[data-theme="catalogue"] [data-content] [data-tabs-footer] {
+  font-size: 90%;
+}
+main[data-theme="catalogue"]>[data-controller] :is(button, a[data-open]) {
+  border: 0;
+  border-radius: 8px;
+  padding: .2rem .85rem;
+  color: var(--muted);
+  line-height: 1;
+}
+main[data-theme="catalogue"]>[data-controller]> :is(button, a[data-open]):hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+main[data-theme="catalogue"]>[data-controller]> :is(button, a[data-open]).active {
+  background: var(--accent);
+  text-shadow: 0.6px 0 currentColor, -0.6px 0 currentColor;
+}
+main[data-theme="catalogue"]>[data-controller]> :is(button, a[data-open]).active:not(.yai-loading) {
+  color: #fff;
+}
+
+[data-yai-tabs] .yai-abort-loading {
+  background: var(--yai-tabs-color-dark-contrast);
+  border-color: var(--yai-tabs-color-dark-contrast);
+}
+
+/* ── Header & Footer ── */
+.header-wrapper {
+  padding: 1.5rem;
+  margin: 0 auto;
+  max-width: var(--page-max-width);
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  margin-bottom: .6rem;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: .75rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.lede {
+  margin: 0;
+  max-width: 58ch;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+/* ── Panels & Cards ── */
+.panel-wrap {
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+  padding: 1rem;
+  display: flex;
+  gap: 1rem;
+  flex-direction: column;
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.panel-body {
+  padding: 1.5rem;
+}
+.panel-body> :first-child {
+  margin-top: 0;
+}
+.panel-body> :last-child {
+  margin-bottom: 0;
+}
+
+.note {
+  margin: 1rem 0;
+  padding: .75rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 8px 8px 0;
+  color: var(--ink);
+  font-size: .92rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: 1.1rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: border-color .15s, box-shadow .15s;
+}
+.card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, .06);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.card p {
+  margin: 0;
+  flex: 1;
+  font-size: .9rem;
+}
+.card a {
+  margin-top: .4rem;
+  font-weight: 600;
+  font-size: .9rem;
+}
+.tag {
+  align-self: flex-start;
+  padding: .15rem .55rem;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.tag.alt {
+  background: #4447e4;
+}
+.tag.ok {
+  background: var(--success);
+}
+
+/* ── Playground & Console ── */
+.playground {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 1rem;
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .playground {
+    grid-template-columns: 1fr;
   }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] {
-    --yai-tabs-color-accent: #1e293b;
-    --yai-loader-color: var(--yai-tabs-color-accent);
-    gap: .75rem;
-    padding: .95rem;
-    border-bottom: 1px solid var(--yai-tabs-color-surface-alt);
-    background: var(--yai-tabs-nav-background);
-  }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] :is(button, a[data-open]) { border: 0; border-radius: .5rem; padding: .6rem .85rem; color: var(--yai-tabs-color-text-muted); background: transparent; font: inherit; cursor: pointer; }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] :is(button, a[data-open]):hover { --yai-tabs-color-text-muted: var(--yai-tabs-color-accent); }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] :is(button, a[data-open]):hover,
-  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] :is(button, a[data-open]).active { color: var(--yai-tabs-color-accent-contrast); background: var(--yai-tabs-nav-button-active-background); text-shadow: 0.6px 0 currentColor, -0.6px 0 currentColor; }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-controller] :is(button, a[data-open]).yai-loading { --yai-tabs-color-accent-contrast: transparent; }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > [data-content-fragment] { padding: var(--yai-tabs-content-padding); }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > [data-content-fragment] hr { opacity: .2; }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > [data-content-fragment] a { color: var(--yai-tabs-color-success); }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > [data-content-fragment] > :last-child { margin-bottom: 0; }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > [data-content-fragment] > .note:not(:last-child) { margin: var(--yai-tabs-content-elements-margin); }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 18.75rem)); justify-content: center; gap: 1rem; padding: 1.25rem var(--yai-tabs-content-padding); border-block: 1px solid var(--yai-tabs-color-surface-alt); background: var(--yai-tabs-nav-background); }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > .grid > .card { display: flex; flex-direction: column; gap: .75rem; min-height: 11rem; padding: 1.1rem; border: 1px solid var(--yai-tabs-color-surface-alt); border-radius: .75rem; background: var(--yai-tabs-color-surface-alt); }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > .grid > .card h3 { margin: 0; } main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > .grid > .card p { margin: 0; color: var(--yai-tabs-color-text-muted); line-height: 1.5; } main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > .grid > .card a { margin-top: auto; font-weight: 700; }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > .grid > .card .tag { align-self: flex-start; padding: 0 .65rem; border-radius: 8px; color: var(--yai-tabs-color-primary-contrast); background: var(--yai-tabs-color-primary); font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; display: inline-flex; align-items: center; min-height: 23px; }
-  main[data-yai-tabs][data-theme="catalogue"] > [data-content] > [data-tab] > [data-content-fragment] > .note { margin: 0; padding: 1rem; border-left: 3px solid var(--yai-tabs-color-accent); background: var(--yai-tabs-color-surface); }
-  footer { margin-top: 1.5rem; color: var(--muted); font-size: .9rem; text-align: center; }
+}
+
+.play-box {
+  --yai-tabs-button-padding: 4px 20px;
+  --yai-tabs-button-min-height: 34px;
+  --yai-tabs-content-min-height: 54px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  padding: 1rem;
+}
+.play-box h2,
+.play-box h3,
+.play-box h4 {
+  margin: var(--yai-tabs-content-elements-margin);
+  font-size: .85rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+.play-box p {
+  font-size: .85rem;
+  letter-spacing: .02em;
+}
+
+.play-box [data-yai-tabs] [data-controller] {
+  flex: auto;
+}
+.play-box [data-yai-tabs] [data-content] {
+  flex: 1 60%;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: .75rem 0;
+  max-height: 50vh;
+  overflow: auto;
+}
+#spawn-host {
+  scrollbar-gutter: stable;
+}
+.btn-row.yai-initialized {
+  padding-top: .75rem;
+  border-top: 1px solid currentColor;
+}
+.live-actions-demo .btn {
+  flex: auto;
+}
+.btn {
+  border: 0;
+  border-radius: 8px;
+  padding: .45rem .85rem;
+  font: inherit;
+  font-weight: 600;
+  font-size: .875rem;
+  cursor: pointer;
+  transition: opacity .3s ease-in-out, filter .25s ease-in-out, background .25s ease-in-out;
+}
+.btn:hover {
+  filter: brightness(1.10);
+}
+.btn:active {
+  transform: scale(.97);
+}
+/* .btn, */
+.btn.ghost {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+.btn.danger {
+  background: var(--yai-tabs-color-danger);
+  color: var(--yai-tabs-color-danger-contrast);
+}
+.btn.primary {
+  background: var(--yai-tabs-color-primary);
+  color: var(--yai-tabs-color-primary-contrast);
+}
+.btn.secondary {
+  background: var(--yai-tabs-color-secondary);
+  color: var(--yai-tabs-color-secondary-contrast);
+}
+.btn.warning {
+  background: var(--yai-tabs-color-warning);
+  color: var(--yai-tabs-color-warning-contrast);
+}
+.btn.light {
+  background: var(--yai-tabs-color-light);
+  color: var(--yai-tabs-color-light-contrast);
+  box-shadow: inset 0 0 2px 0px var(--yai-tabs-color-light-contrast);
+}
+.btn.funky {
+  background: var(--yai-tabs-color-funky);
+  color: var(--yai-tabs-color-funky-contrast);
+  box-shadow: inset 0 0 2px 0px var(--yai-tabs-color-funky-contrast);
+}
+.tag.ok,
+.tag.success,
+.btn.success {
+  background: var(--yai-tabs-color-success);
+  color: var(--yai-tabs-color-success-contrast);
+}
+.btn[disabled] {
+  opacity: .3;
+  pointer-events: none;
+}
+
+.log {
+  min-height: 2rem;
+  max-height: 8rem;
+  overflow: auto;
+  padding: .25rem .25rem;
+  border-radius: 8px;
+  border: 1px solid #1e293b;
+  background: #122f40;
+  color: #e2e8f0;
+  font: 12.5px/1.45 ui-monospace, Menlo, Consolas, monospace;
+}
+.log .line { margin: .15rem 0; }
+.log .t { color: #94a3b8; }
+.log .ok { color: #4ade80; }
+.log .warn { color: #fbbf24; }
+.log .info { color: #38bdf8; }
+
+/* ── Nested tabs & Inject zone ── */
+.nested-tabs {
+  --yai-tabs-content-elements-margin: 0 0 10px;
+}
+.nested-tabs [data-controller] code {
+  background: #222;
+  color: #f8fafc;
+  border-color: transparent;
+}
+.nested-tabs [data-tab] h4 {
+  margin: 0 0 .4rem;
+}
+.inject-zone {
+  scrollbar-gutter: stable both-edges;
+  padding: .25rem .5rem;
+  border: 2px dashed #94a3b8;
+  border-radius: 10px;
+  background: #fff;
+  min-height: 2rem;
+  max-height: 65vh;
+  overflow: auto;
+  display: grid;
+  gap: 1.25rem;
+  align-items: center;
+}
+.inject-zone .placeholder {
+  color: var(--muted);
+  font-size: .8rem;
+  text-align: center;
+}
+.yai-dynamic-content-added {
+  padding: 1.25rem .5rem;
+}
+.yai-dynamic-content-added .placeholder {
+  display: none;
+}
+.inject-zone [data-yai-tabs]:first-child {
+  margin-top: 150px;
+}
+[data-yai-tabs][data-theme="catalogue"] .demo-header {
+  color: #eef7fb;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(125, 211, 252, .18), transparent 34rem),
+    linear-gradient(135deg, #102a3a, #173f56);
+  border-bottom: 3px solid #7dd3fc;
+}
+.demo-header h1 {
+  margin: 0 0 .5rem;
+  font-size: clamp(1.9rem, 3.5vw, 2.5rem);
+  letter-spacing: -.035em;
+  line-height: 1.15;
+  color: #f8fafc;
+}
+.demo-header h1 span {
+  color: #7dd3fc;
+}
+.demo-header .eyebrow,
+.demo-header .eyebrow a {
+  color: #7dd3fc;
+}
+.demo-header .lede {
+  color: #c7d9e3;
+}
+.demo-header a:hover {
+  color: #fff;
+}
+/* Skip links */
+.skiplinks a {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 9999;
+  padding: .75rem 1rem;
+  background: #fff;
+  color: #000;
+  border: 2px solid currentColor;
+}
+.skiplinks a:focus {
+  top: 1rem;
+}
 </style>
 </head>
 <body>
-  <header>
-    <div class="eyebrow"><a href="./index.html">YaiJS example catalogue</a></div>
-    <h1>Working demos, <span>properly findable.</span></h1>
-    <p class="lede">The catalogue is a small YaiTabs application itself: it dynamically loads focused examples for YaiTabs, YEH, YaiWorker, and utilities.</p>
-  </header>
+  <div class="skiplinks">
+    <a href="#header">Skip to header</a>
+    <a href="#navigation">Skip to navigation</a>
+    <a href="#content">Skip to content</a>
+  </div>
 
-  <main data-yai-tabs data-abort-loading data-closable="false" data-theme="catalogue" data-color-scheme="dark" data-color-accent="dark" data-behavior="zoom" data-swipe data-ref-path="examples">
-    <nav data-controller aria-label="Example categories">
-      <a href="./content/overview.html" data-open="overview" data-default data-min-loading="100">Overview</a>
-      <a href="./content/yai-tabs.html" data-open="tabs" data-min-loading="350">YaiTabs</a>
-      <a href="./content/yeh.html" data-open="yeh" data-min-loading="350">YEH</a>
+  <main
+    data-yai-tabs
+    data-abort-loading
+    data-ref-path="examples"
+    data-closable="false"
+    data-theme="catalogue"
+    data-color-scheme="light"
+    data-color-accent="dark"
+    data-behavior="blur"
+    data-swipe
+  >
+    <header id="header" class="demo-header" data-tabs-header>
+      <div class="header-wrapper">
+        <div class="eyebrow"><a href="./">YaiJS · Event Delegation Showcase</a></div>
+        <h1>One listener. <span>Infinite components.</span></h1>
+        <p class="lede ym-0">Constant-time event delegation. Nested tabs, dynamic injection, workers, toggles — all live on a single page with zero manual lifecycle. Paste markup. It just works.</p>
+      </div>
+    </header>
+
+    <nav id="navigation" data-controller data-align="center"   aria-label="Main navigation">
+      <a href="./content/overview.html"  data-open="overview"  data-min-loading="50" data-default>Overview</a>
+      <a href="./content/yai-tabs.html"  data-open="tabs"      data-min-loading="350">YaiTabs</a>
+      <a href="./content/yeh.html"       data-open="yeh"       data-min-loading="350">YEH</a>
       <a href="./content/utilities.html" data-open="utilities" data-min-loading="350">Utilities</a>
-      <a href="./content/worker.html" data-open="worker" data-min-loading="350">YaiWorker</a>
-      <a href="./content/examples.html" data-open="examples" data-min-loading="250">Examples</a>
+      <a href="./content/worker.html"    data-open="worker"    data-min-loading="350">YaiWorker</a>
+      <a href="./content/examples.html"  data-open="examples"  data-min-loading="250">Examples</a>
     </nav>
-    <div data-content>
-      <section data-tab="overview" data-spaceless></section>
-      <section data-tab="tabs" data-spaceless></section>
-      <section data-tab="yeh" data-spaceless></section>
+
+    <div id="content" data-content>
+      <section data-tab="overview"  data-spaceless></section>
+      <section data-tab="tabs"      data-spaceless></section>
+      <section data-tab="yeh"       data-spaceless></section>
       <section data-tab="utilities" data-spaceless></section>
-      <section data-tab="worker" data-spaceless></section>
-      <section data-tab="examples" data-spaceless></section>
+      <section data-tab="worker"    data-spaceless></section>
+      <section data-tab="examples"  data-spaceless></section>
     </div>
   </main>
 
-  <footer><nav><a href="https://github.com/yaijs/yai">YAIJS on Github</a></nav></footer>
+  <footer data-viewport-track>
+    <nav>
+      <a href="https://github.com/yaijs/yai" target="_blank" rel="noopener">YaiJS on GitHub</a>
+      · <a href="./">Overview</a>
+    </nav>
+    <hr>
+    <div class="box">
+      <button data-click="debug">DEBUGGER</button>
+      · <label>List callables
+        <input type="checkbox" name="listCallables" data-change="listCallables">
+      </label>
+    </div>
+  </footer>
 
   <script type="module">
-    import { YaiOnDemand, YaiTabs } from '../../dist/yai-bundle.js';
+    // YaiJS setup
+    const bundleUrl = location.hostname === 'yaijs.github.io'
+      ? '../../dist/browser/yai-bundle.min.js'
+      : '../../dist/yai-bundle.js';
+    const { YaiCore, YaiOnDemand, YaiTabs, YaiToggle, YaiViewport } = await import(bundleUrl);
 
-    // Fragment-safe entry route for tools that do not retain #hash values.
-    // Example: ?yaiq=examples%3Dexamples%26examples-sandbox%3Dhooks
-    // Normalize it before Tabs reads the hash; the normal hash router remains
-    // the single source of navigation state afterwards.
-    const requestUrl = new URL(window.location.href);
-    const queryRoute = requestUrl.searchParams.get('yaiq');
-    if (!window.location.hash && queryRoute) {
-      const entries = [...new URLSearchParams(queryRoute)]
-        .filter(([key, value]) => key && value);
-      if (entries.length) {
-        requestUrl.searchParams.delete('yaiq');
-        requestUrl.hash = new URLSearchParams(entries).toString();
-        history.replaceState(null, '', requestUrl);
-      }
+    YaiCore.promoteQueryRouteToHash();
+
+    // State
+    const yai = {
+      app: {
+        title: document.title,
+      },
+      route: {
+        lastHash: null,
+      },
+      liveAction: {
+        enable: []
+      },
+      debug: {
+        listCallables: false,
+      },
+      onDemandSetup: [
+        {
+          namespace: 'catalogue',
+          name: 'hooks',
+          exportName: 'mountHooksExample',
+          loader: () => import('./modules/hooks-example.js'),
+        }, {
+          namespace: 'catalogue',
+          name: 'radioactive',
+          exportName: 'mountRadioActiveExample',
+          loader: () => import('./modules/radioactive-example.js'),
+        }, {
+          namespace: 'catalogue',
+          name: 'colorMatrix',
+          exportName: 'mountColorMatrix',
+          loader: () => import('./modules/color-matrix/color-matrix.js'),
+        },
+      ]
     }
 
-    YaiOnDemand.register('catalogue.hooks', async context => {
-      const {mountHooksExample} = await import('./modules/hooks-example.js');
-      mountHooksExample(context);
-    });
+    YaiOnDemand.registerManifest(yai.onDemandSetup, { strictExports: true });
 
+    // YaiTabs
     const tabs = new YaiTabs({
+      tabSwitchHeightGuard: '[data-content]',
       callable: {
-        // Fragments use document-relative href values for direct requests.
-        // Once injected into this catalogue, switch only marked links to the
-        // catalogue-relative route without changing their no-JS fallback.
-        contentPostLoading: [({container}) => {
+        contentPostLoading: [({ container }) => {
           container.querySelectorAll('[data-catalogue-href]').forEach(link => {
             link.setAttribute('href', link.dataset.catalogueHref);
           });
         }],
       },
       events: {
+        sharedActions: true,
         setListener: {
-          window: [{type: 'hashchange', debounce: 500}],
+          window: [{ type: 'hashchange', debounce: 400 }],
           body: [
-            'click', 'keydown', 'submit',
-            { type: 'input', debounce: 300, perElement: true },
+            'click', 'keydown', 'submit', 'change',
+            { type: 'input', debounce: 280, perElement: true },
           ],
         },
         enableSwipe: {
           config: {
             boundaryBehavior: {
               circular: true,
-              descendIntoNested: true,
-              ascendFromNested: true,
             },
           },
         },
       },
     });
+
+    // YaiToggle, instead adding more listeners, re-use tabs instance
+    const toggles = new YaiToggle({ listen: false })
+      .setInstance(tabs)
+      .watchHooks();
+
+    // Lazy elements tracker, no observer. One element must betracked in order to have it qork.
+    const yaiViewport = new YaiViewport({
+      throttle: { resize: 500, scroll: 150, scrollend: 150 },
+      threshold: { pageTop: 50, pageEnd: 50, pageScrolled: 50, elementVisible: 50 },
+    });
+
+    // Tabs hooks
+    tabs
+      .hook('afterInit', () => {
+        yaiViewport.track(` body > main > header, [data-viewport-once], [data-viewport-track] `);
+      })
+      .hook('contentReady', ({ event, target, context, container }) => {
+        if (container.dataset.nesting === '0') {
+          document.title = `${yai.app.title} - ${target.textContent}`;
+        }
+        context.debounce(() => { yaiViewport.refresh() }, 250);
+      })
+      .hook('eventClick', ({ event, target, action, context }) => {
+        if (!target || !action) return;
+        const log = target.closest('.play-box')?.querySelector('.log') || document.querySelector('#global-log');
+        handleEventClick(event, action, target, log, context);
+      })
+      .hook('eventChange', ({ event, target, action, context }) => {
+        if (!target.dataset[event.type]) return;
+        handleEventChange(event, action, target, context);
+      });
+
+    // Viewport hooks
+    yaiViewport.hook('elementVisibleCheck', ({ element, rect, state, isLeaving, context }) => {
+      /** One-shot tracker, untracks each element, once it becomes visible */
+      if (element.hasAttribute('data-viewport-once')) {
+        element.classList.remove('yai-viewport');
+        element.removeAttribute('data-viewport-once');
+        yaiViewport._untrackElement(element);
+        yaiViewport.refreshAll();
+      }
+    });
+
+    // YaiJS setup ends
+
+    // App
+
+    const RANDOM_YAI_TABS = {
+      theme:       ['default'],
+      colorScheme: ['light', 'dark'],
+      colorAccent: ['primary', 'secondary', 'success', 'warning', 'danger', 'dark', 'light', 'funky'],
+      // Misc
+      behavior:    ['zoom', 'flip', 'blur', 'fade', 'slide-up', 'slide-down'],
+      nav:         ['top', 'bottom', 'right', 'left'],
+      align:       ['start', 'center', 'end'],
+      grow:        ['true', 'false'],
+      nestedTabs:  ['nested-tabs', 'yai-skip']
+    };
+
+    function getRandomAttribute(forAttr) {
+      const values = RANDOM_YAI_TABS[forAttr];
+      if (!values?.length) return '';
+      return values[Math.floor(Math.random() * values.length)];
+    }
+
+    const findIn = (scope, selector) => scope?.querySelector?.(selector) ?? null;
+    const setHidden = (element, hidden) => element?.toggleAttribute?.('disabled', hidden);
+
+    const getClearSpawnedComponentsButton = scope => findIn(scope, '[data-click="clear-buttons"]');
+    const getComponentsPlaceholder = scope => findIn(scope, '.placeholder');
+    const getClearComponentsButton = scope => findIn(scope, '[data-click="clear-components"]');
+    const getClearLogButton = scope => findIn(scope, '[data-click="clear-log"]');
+
+    const getGlobalLog = () => document.getElementById('global-log');
+    const getInjectZone = () => document.getElementById('inject-zone');
+
+    // General change handler `<inpuut type="checkbox">`
+    function handleEventChange(event, action, target, context) {
+      switch (action) {
+        case 'listCallables':
+          yai.debug.listCallables = !!target.checked;
+          return;
+      }
+    }
+
+    // General click handler
+    function handleEventClick(event, action, btn, log, context) {
+      const spawnTo = btn.dataset.spawnTo || btn.dataset.spawnedTo || 'spawn-host';
+      let zone, host, searchIn = btn.closest('.play-box');
+
+      switch (action) {
+        case 'clear-log':
+          const getClearBtn = getClearLogButton(searchIn);
+          if (getClearBtn) {
+            getClearBtn.disabled = true;
+            yai.liveAction.enable.push(getClearBtn);
+          }
+          log?.replaceChildren('');
+        return;
+
+        case 'ping':
+          logLine(log, 'ping', btn.textContent);
+        return;
+
+        case 'burst':
+          let n = 0;
+          const iv = setInterval(() => {
+            n++;
+            logLine(log, 'burst', `event ${n}/30`);
+            if (n >= 30) clearInterval(iv);
+          }, 16);
+        return;
+
+        case 'inject':
+          zone = getInjectZone();
+          if (!zone || !searchIn) return;
+          zone.classList.add('hot');
+
+          const frag = document.createElement('div');
+          const nestedTabs = getRandomAttribute('nestedTabs');
+          frag.innerHTML = tabs._sanitizeHtml(`
+            <div
+              data-yai-tabs
+              data-swipe
+              data-behavior="${getRandomAttribute('behavior')}"
+              data-nav="${getRandomAttribute('nav')}"
+              data-theme="${getRandomAttribute('theme')}"
+              data-color-scheme="${getRandomAttribute('colorScheme')}"
+              data-color-accent="${getRandomAttribute('colorAccent')}"
+              ${(nestedTabs ? `class="${nestedTabs}"` : '')}
+              >
+              <nav
+                data-controller
+                data-align="${getRandomAttribute('align')}"
+                ${(getRandomAttribute('grow') === 'true' ? 'data-grow' : '')}
+              >
+                <button data-open="a" data-default>Injected</button>
+                <button data-open="b">Delegated</button>
+                <button data-open="c">Nested</button>
+              </nav>
+              <div data-content>
+                <section data-tab="a">
+                  <strong>Injected via <code>innerHTML</code>.</strong> No init call ran on this root
+                  after insertion, so no tab opens automatically on its own.
+                </section>
+                <section data-tab="b">
+                  <strong>Zero re-wiring.</strong> YEH resolves scope at interaction time, so delegated
+                  events work immediately without re-mounting the root or registering extra listeners.
+                </section>
+                <section data-tab="c">
+                  <p>
+                    Because this demo skips post-injection initialization, <code>data-default</code> won't
+                    auto-open the outer root.
+                  </p>
+                  <div
+                    data-yai-tabs
+                    data-swipe
+                    data-behavior="${getRandomAttribute('behavior')}"
+                    data-nav="${getRandomAttribute('nav')}"
+                    data-theme="${getRandomAttribute('theme')}"
+                    data-color-scheme="${getRandomAttribute('colorScheme')}"
+                    data-color-accent="${getRandomAttribute('colorAccent')}">
+                    <nav
+                      data-controller
+                      data-align="${getRandomAttribute('align')}"
+                      ${(getRandomAttribute('grow') === 'true' ? 'data-grow' : '')}
+                    >
+                      <button data-open="a" data-default>Auto-default</button>
+                      <button data-open="b">Lazy init</button>
+                      <button data-open="c">Scope</button>
+                      <button data-open="d">Tip</button>
+                    </nav>
+                    <div data-content>
+                      <section data-tab="a">
+                        <strong><code>data-default</code> works here.</strong> Nested tabs honor their defaults automatically
+                        once activated—no manual re-init pass required.
+                      </section>
+                      <section data-tab="b">
+                        Nested components stay dormant until needed, then initialize through normal delegation and traversal.
+                      </section>
+                      <section data-tab="c">
+                        Each nested instance keeps its own state boundary without needing a global reminder from the parent.
+                      </section>
+                      <section data-tab="d">
+                        If you want a pre-opened tab on inject, mark both the button and matching <code>[data-tab]</code>
+                        with <code>class="active"</code>. Once any component is interacted with, nested instances and
+                        their <code>data-default</code> attributes kick in automatically.
+                      </section>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          `);
+          zone.appendChild(frag.firstElementChild);
+          zone.classList.remove('hot');
+          zone.classList.add('yai-dynamic-content-added');
+
+          setHidden(getComponentsPlaceholder(zone), true);
+          setHidden(getClearComponentsButton(searchIn), false);
+
+          logLine(log, 'inject', 'nested YaiTabs via innerHTML');
+        return;
+
+        case 'clear-components':
+          zone = getInjectZone();
+          if (!zone) return;
+
+          const getSpawnedComponents = zone.querySelectorAll(`[data-yai-tabs]`);
+          if (!getSpawnedComponents.length) return;
+
+          setHidden(getComponentsPlaceholder(zone), false);
+          setHidden(getClearComponentsButton(searchIn), true);
+
+          zone.classList.remove('yai-dynamic-content-added');
+
+          getSpawnedComponents.forEach((component) => component.remove());
+        return;
+
+        case 'spawn-buttons':
+          host = document.getElementById(spawnTo);
+          if (!host || !searchIn) return;
+
+          host.classList.remove('ym-0');
+          host.classList.add('yai-initialized');
+          setHidden(getClearSpawnedComponentsButton(searchIn), false);
+
+          for (let i = 0; i < 5; i++) {
+            const b = document.createElement('button');
+            b.className = `btn yai-btn-${getRandomAttribute('colorAccent')}`;
+            b.dataset.click = 'ping';
+            b.textContent = `Dynamic #${host.children.length + 1}`;
+            host.appendChild(b);
+          }
+
+          logLine(log, 'spawn', '5 buttons — still zero new listeners');
+        return;
+
+        case 'clear-buttons':
+          host = document.getElementById(spawnTo);
+          if (!host || !searchIn) return;
+
+          const buttons = host?.querySelectorAll('button');
+          if (!buttons.length) return;
+
+          buttons.forEach((button) => button.remove());
+          host.classList.add('ym-0');
+          host.classList.remove('yai-initialized');
+
+          setHidden(getClearSpawnedComponentsButton(searchIn), true);
+        return;
+
+        // Misc
+        case 'debug':
+          console.log(
+            location,
+            `yai\n`, yai,
+            `\ntabs\n`, tabs,
+            `\ntoggles\n`, toggles,
+            `\nyaiViewport\n`, yaiViewport,
+            `\nURL`, location.hash
+              ? `${location.origin}${location.pathname}?yaiq=${encodeURIComponent(location.hash.replace('#', '')) }`
+              : null
+          );
+
+          if (yai.debug.listCallables) {
+            getListOfCallables('tabs', tabs);
+            getListOfCallables('yaiViewport', yaiViewport);
+          }
+          return;
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function logLine(logEl, action, label) {
+      if (yai.liveAction.enable.length) {
+        yai.liveAction.enable.forEach(button => button.disabled = false);
+        yai.liveAction.enable.length = 0;
+      }
+      if (!logEl) return;
+      const t = new Date().toLocaleTimeString('en', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const line = document.createElement('div');
+      line.className = 'line';
+      line.innerHTML = `<span class="t">${t}</span> <span class="ok">→</span> <span class="info">${escapeHtml(action)}</span> · ${escapeHtml(label)}`;
+      logEl.prepend(line);
+      while (logEl.children.length > 30) logEl.lastChild.remove();
+    }
+
+    function getListOfCallables(instName, instance) {
+      const copyAndPastable = { names: '', full: '' };
+      const getCallables = instance?.events?.config?.callable
+        || instance?.config?.callable
+        || instance?.callable
+
+      Object.keys(getCallables).forEach(hookname => {
+        if (!['eventMouseup', 'eventMousedown', 'eventMousemove',
+          'eventTouchstart', 'eventTouchmove', 'eventTouchend', 'eventTouchcancel',
+        ].includes(hookname)) {
+          copyAndPastable.full += `\n  .hook('${hookname}', () => { console.log('${hookname}') })`
+        }
+      });
+
+      console.log(`${instName}`, copyAndPastable.full);
+      return copyAndPastable;
+    }
   </script>
 </body>
 </html>

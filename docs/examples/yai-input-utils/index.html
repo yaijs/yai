@@ -21,17 +21,16 @@ html { scrollbar-gutter: stable; }
 body { font-size: 1.15rem; padding: 1.5rem 2rem; color: var(--text); background: var(--bg); }
 hr, footer, h1 { margin: .5rem 0; }
 
-/* Scroll-to-top functionality */
-.scroll-to-top-container { position: fixed; bottom: 1.5rem; right: 1.25rem; z-index: 1001; }
-[data-click="scrollToTop"] { line-height: 1; padding: 10px; opacity: 0; transform: translateY(80px); transition: all 0.3s ease-in-out; }
-body.page-is-scrolled [data-click="scrollToTop"] { opacity: 1; transform: translateY(0); }
-/* Scroll-to-top ends */
-
 /* Example */
 .app-form-group { padding: 10px 0; }
 .yai-util-body { display: flex; gap: 4px; }
 .yai-util-body label, .fancy-label-wrapper { margin-right: .5rem; }
 .yai-error { color: var(--error); border-color: currentColor; box-shadow: 0 0 1px 1px var(--error); position: relative; }
+
+/* Scroll-to-top functionality */
+.scroll-to-top-container { position: fixed; bottom: 1.5rem; right: 1.25rem; z-index: 1001; }
+[data-click="scrollToTop"] { line-height: 1; padding: 10px; opacity: 0; transform: translateY(80px); transition: all 0.3s ease-in-out; }
+body.page-is-scrolled [data-click="scrollToTop"] { opacity: 1; transform: translateY(0); }
 </style>
 </head>
 <body>
@@ -367,6 +366,6 @@ body.page-is-scrolled [data-click="scrollToTop"] { opacity: 1; transform: transl
 
 <footer><nav><a href="./../index.html#examples=utilities">← Examples catalogue</a></nav></footer>
 
-<style>.hljs{margin-top:1rem;white-space:pre-wrap;}.hljs{display:block;overflow-x:auto;padding:1rem;color:#abb2bf;background:#070b15}.hljs-comment,.hljs-quote{color:#5c6370;font-style:italic}.hljs-doctag,.hljs-formula,.hljs-keyword{color:#c678dd}.hljs-deletion,.hljs-name,.hljs-section,.hljs-selector-tag,.hljs-subst{color:#e06c75}.hljs-literal{color:#56b6c2}.hljs-addition,.hljs-attribute,.hljs-meta .hljs-string,.hljs-regexp,.hljs-string{color:#98c379}.hljs-attr,.hljs-number,.hljs-selector-attr,.hljs-selector-class,.hljs-selector-pseudo,.hljs-template-variable,.hljs-type,.hljs-variable{color:#d19a66}.hljs-bullet,.hljs-link,.hljs-meta,.hljs-selector-id,.hljs-symbol,.hljs-title{color:#61aeee}.hljs-built_in,.hljs-class .hljs-title,.hljs-title.class_{color:#e6c07b}.hljs-emphasis{font-style:italic}.hljs-strong{font-weight:700}.hljs-link{text-decoration:underline}</style>
+<style>.hljs{margin-top:1rem;max-height:50vh;white-space:pre-wrap;}.hljs{display:block;overflow-x:auto;padding:1rem;color:#abb2bf;background:#070b15}.hljs-comment,.hljs-quote{color:#5c6370;font-style:italic}.hljs-doctag,.hljs-formula,.hljs-keyword{color:#c678dd}.hljs-deletion,.hljs-name,.hljs-section,.hljs-selector-tag,.hljs-subst{color:#e06c75}.hljs-literal{color:#56b6c2}.hljs-addition,.hljs-attribute,.hljs-meta .hljs-string,.hljs-regexp,.hljs-string{color:#98c379}.hljs-attr,.hljs-number,.hljs-selector-attr,.hljs-selector-class,.hljs-selector-pseudo,.hljs-template-variable,.hljs-type,.hljs-variable{color:#d19a66}.hljs-bullet,.hljs-link,.hljs-meta,.hljs-selector-id,.hljs-symbol,.hljs-title{color:#61aeee}.hljs-built_in,.hljs-class .hljs-title,.hljs-title.class_{color:#e6c07b}.hljs-emphasis{font-style:italic}.hljs-strong{font-weight:700}.hljs-link{text-decoration:underline}</style>
 </body>
 </html>

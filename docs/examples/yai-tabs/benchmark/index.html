@@ -121,7 +121,6 @@
     }
 
     h1,
-    h1 a,
     body>header h2 {
       margin: 0;
       min-height: 52px;
@@ -226,6 +225,63 @@
     .box,
     .option-switch {
       box-shadow: var(--yai-box-shadow);
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 0;
+      margin-bottom: 0;
+      font-weight: var(--yai-font-weight);
+      line-height: 1;
+      font-size: 1.3rem;
+    }
+    h1, h1 a, body > header h2 {
+      margin: 0;
+      min-height: 52px;
+      font-size: 1.4rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      color: #3c3861;
+      text-decoration: none;
+    }
+    .header-group {
+      background: #fff8f8aa;
+    }
+    body > header {
+      background: linear-gradient(44deg, #e5f4ffc4, #1d57729e) !important;
+      padding: 30px;
+      text-align: center;
+    }
+    body > header h1 {
+      font-size: 2.5rem;
+    }
+    body > header p {
+      font-size: 1.2rem;
+      opacity: 0.9;
+    }
+    body > header hr {
+      margin: 0;
+      border-width: 1px 0 0;
+    }
+    h1 .ycon, h1 a .ycon {
+      margin-right: 6px;
+    }
+    h1 a {
+      color: #408fbd;
+      display: inline-flex;
+      align-items: center;
+      width: 100%;
+    }
+    .header-group:hover {
+      background-color: #fff;
+    }
+    h1 a:hover,
+    h1 a:hover::after {
+      color: #3572b2;
+    }
+    body > header h2 {
+      font-size: 1.15rem;
+      font-weight: normal;
     }
 
     .section>.box {
@@ -526,6 +582,13 @@
       justify-content: center;
     }
 
+    [data-nesting="9"] .yai-dynamic-comment {
+      display: none;
+    }
+    [data-nesting="9"] .dynamic-loaded-content-hint {
+      --yai-tabs-content-elements-margin: 0;
+    }
+
     .yai-slidy {
       margin: 1rem;
       padding: 1rem;
@@ -628,14 +691,18 @@
       padding: .75rem 0;
     }
 
+    [data-tab],
+    [data-tab].active,
+    [data-controller] button,
+    [data-open],
     .yai-disable-effects [data-yai-tabs] nav[data-controller] button,
     .yai-disable-effects [data-yai-tabs][data-behavior]>[data-content]>[data-tab].active,
     .yai-disable-effects [data-yai-tabs] [data-content] [data-tab].active,
     .yai-disable-effects [data-yai-tabs]:not(.tab-active) [data-content]::before,
     .yai-disable-effects .yai-loading::after {
-      filter: none;
-      transition: none;
-      animation: none;
+      filter: none !important;
+      transition: none !important;
+      animation: none !important;
     }
   </style>
 </head>
@@ -646,8 +713,8 @@
     <div class="header-group">
       <h1>
         <a href="./index.html">
-          YaiTabs StressTest
-          <small style="margin-left: 10px;font-weight: bolder;" class="yai-badge">v1.0.x</small>
+          ✨ YaiTabs StressTest
+          <small style="margin-left: 10px;font-weight: bolder;" class="yai-badge">v1.6.x</small>
         </a>
       </h1>
       <hr>
@@ -657,26 +724,23 @@
 
   <main class="yai-main">
 
+    <div class="box" data-viewport-once>
+      <h2>Swipe to Infinity <small class="yai-badge yai-badge-warning">Experimental</small></h2>
+      <hr>
+      <p id="mad-swipers-desc">
+        Pushing the limits: recursive AJAX creates deeply nested tab trees without registering additional listeners.
+        <br><small><em>Runs with <code>autoAccessibility: false</code> for extreme depth (200+ levels).
+            For accessible implementations, use 0-50 levels.</em></small>
+      </p>
+      <p><small><strong>Animations are intentionally disabled.</strong> At deep nesting levels, cumulative tab transitions become the rendering bottleneck (noticeable from roughly level +80), even while delegated clicks and swipes remain responsive.</small></p>
+      <div class="yp-0 yai-tools-grid">
+        <pre aria-describedby="mad-swipers-desc"><b>Cheatsheet:<br>  D → Dynamic » D → E → E → Recursive Swipe ∞</b></pre>
+      </div>
+    </div>
+
     <!-- Swipers Paradise (Mad Edition) -->
     <div class="section sliding-madness-section yai-viewport">
       <div data-yai-tabs data-swipe data-yai-forms data-theme="default" data-nav="top" data-color-scheme="dark" data-color-accent-disabled="warning" data-swipe="slyde">
-        <header data-tabs-header data-swipe-ignore>
-          <div data-header-content class="yp-2">
-            <h2>Swipe to Infinity <small class="yai-badge yai-badge-warning">Experimental</small></h2>
-            <hr>
-            <p id="mad-swipers-desc">
-              Pushing the limits: recursive AJAX creates deeply nested tab trees without registering additional listeners.
-              <br><small><em>Runs with <code>autoAccessibility: false</code> for extreme depth (200+ levels).
-                  For accessible implementations, use 0-50 levels.</em></small>
-            </p>
-            <p><small><strong>Animations are intentionally disabled.</strong> At deep nesting levels, cumulative tab transitions become the rendering bottleneck (noticeable from roughly level +80), even while delegated clicks and swipes remain responsive.</small></p>
-            <div class="yp-0 yai-tools-grid">
-              <pre aria-describedby="mad-swipers-desc"><b>Cheatsheet:<br>  D → Dynamic » D → E → E → Recursive Swipe « ∞</b></pre>
-            </div>
-            <p class="ymb-0"><small>🎪 Just a gimmick to prove the point - because why not test the absolute limits?</small></p>
-          </div>
-        </header>
-
         <nav data-controller>
           <button data-open="1">A</button>
           <button data-open="2" data-default>Y</button>
@@ -739,7 +803,6 @@
                   </div>
                 </div>
               </div>
-
 
             </div>
           </div>
@@ -838,7 +901,7 @@
           </div>
           <div data-tab="4" data-spaceless>
             <div class="yai-slidy yai-slidy-warning draggable ymb-0">
-              <h2 class="ymb-0">Welcome To Swipers Paradise</h2>
+              <h2 class="ymb-0">Welcome To Swypers Paradise</h2>
             </div>
             <div class="yp-3">
               <div data-yai-tabs data-theme="default" data-nav="top" data-color-scheme="dark" data-color-accent="funky" data-swipe="slyde">
@@ -848,7 +911,13 @@
                   <button data-open="3">C</button>
                   <button data-open="4">D</button>
                   <button data-open="5">E</button>
-                  <button data-tab-action="open" data-open="6" data-delay="150" data-min-loading="250" data-url-refresh-disabled data-url="../fixtures/mega-tree-full-max.html">Dynamic</button>
+                  <button
+                    data-tab-action="open"
+                    data-open="6"
+                    data-delay="150"
+                    data-min-loading="250"
+                    data-url-refresh-disabled
+                    data-url="../fixtures/mega-tree-full.html">Dynamic</button>
                 </nav>
                 <div data-content>
                   <div data-tab="1" data-spaceless>
@@ -1163,19 +1232,6 @@
       </div>
     </div>
 
-
-    <div class="box xp-boost knowledge-sharing" data-viewport-once>
-      <h3>Observed stress-test results</h3>
-      <ul>
-        <li>Each recursive injection adds 15 tab components: one root component and 14 nested components.</li>
-        <li>That payload contains 76 tab buttons and their matching content panels. Ten loops add 150 components and 760 button/panel pairs.</li>
-        <li>On an i7-9700 system with 16 GB RAM, SSD storage, and Ubuntu 24, interaction remained clean through roughly +300 levels; manual clicking and swiping still worked precisely.</li>
-        <li>Repeated runs reached about +450 levels before the browser tab renderer crashed. The browser itself remained open.</li>
-      </ul>
-      <p class="ymb-0"><small>This is a deliberately extreme experiment, not a recommended application depth. Up to roughly 100 levels the current setup feels seamless; beyond that, browser rendering—not event delegation—is the limiting factor.</small></p>
-    </div>
-
-
     <div class="box docs-section" data-viewport-once>
       <!-- Docs Tab -->
       <div data-tab="docs" class="yai-tab-panel">
@@ -1319,46 +1375,39 @@
 
     YaiState.parseFromDOM();
 
+    const YaiDevice = YaiCore.getUserPreferences();
+
     /**
      * Enhanced YaiTabs Configuration
      */
     const tabs = new YaiTabs({
-      defaultBehavior: 'instant',
+      defaultBehavior: 'fade',
       autoAccessibility: false,
-      autoDisambiguate: false,
-      lazyNestedComponents: true,
-      autoFocusNested: false,
       autoFocus: false,
+      tabSwitchHeightGuard: '[data-content]',
       events: {
+        sharedActions: true,
         enableStats: false,
-        enableDistanceCache: false,
         enableHandlerValidation: false,
         setListener: {
-          body: [
-            'click',
-            'input',
-            'mousedown',
-            'mousemove',
-            'mouseup',
-          ],
+          body: [ 'click', 'input', 'keydown' ],
+        },
+        /**
+         * YaiSwype
+         * Orbital UI Navigation
+         */
+        enableSwipe: {
+          config: {
+            axis: YaiDevice.hasTouch ? 'vertical' : 'both',
+            boundaryBehavior: {
+              circular: true,
+              descendIntoNested: true,
+              ascendFromNested: true,
+            },
+          },
         },
       },
     });
-
-    /**
-     * YaiSwype
-     * Orbital UI Navigation
-     */
-    const yaiSwype = new YaiTabsSwipe({
-      axis: 'auto',
-      boundaryBehavior: {
-        circular: false,            // Loop from last to first
-        descendIntoNested: false,   // Auto-open nested tabs at boundary
-        ascendFromNested: false,    // Switch parent tab when nested boundary reached
-      }
-    })
-      .setInstance(tabs)
-      .watchHooks();
 
     /** Progress follows the newest injected fixture's stable tab-4 panel. */
     const ynforcerProgress = (() => {
@@ -1565,7 +1614,7 @@
         YaiState.util.SearchAndClick.loops
       );
       const getStepInfo = document.getElementById('searchAndClickCalculated');
-      if (getStepInfo) getStepInfo.textContent = getMetric.steps;
+      if (getStepInfo) getStepInfo.textContent = getMetric.steps + 1;
     });
 
     // Toggle effetcs

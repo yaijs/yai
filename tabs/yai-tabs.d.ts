@@ -727,7 +727,7 @@ export declare class YaiTabs extends YaiCore {
    *
    * @param container - Container to preserve height for
    */
-  protected _preserveContentHeight(container: Element): void;
+  protected _preserveContentHeight(): void;
 
   /**
    * 👀 **Manage Focus for Hidden Elements**

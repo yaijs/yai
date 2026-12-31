@@ -4,6 +4,56 @@ All notable changes to YaiJS are documented here. This file follows the
 spirit of [Keep a Changelog](https://keepachangelog.com/) and uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.6.2]
+
+### Added
+
+- Interactive Example Showcase demo application presenting YaiJS features in a
+  working app rather than standalone prose snippets, alongside the existing
+  recipes.
+- `tabSwitchHeightGuard` optionally applies a temporary height token to one
+  explicit layout owner during user-triggered tab changes. It is disabled by
+  default and never guesses an ancestor from a nested component.
+- `YaiCore.promoteQueryRouteToHash()` promotes an encoded query route such as
+  `?yaiq=parent%3Done` into the existing hash router before initialization.
+- A Puppeteer-based Chromium deep-tree profiler (`npm run profile:browser`)
+  complements the jsdom attribution profiler with handler and click-to-frame
+  timings, browser layout/style metrics, and configurable long-run timeouts.
+- The examples catalogue adds an on-demand Color Matrix recipe that generates
+  Tabs across both color schemes and all eight accent variants, then
+  initializes them in place. It exercises `YaiOnDemand` with generated markup
+  alongside the existing `data-url` router: reopening a matrix tab from its
+  hash route reconstructs the generated tree and reopens the exact panel.
+
+### Changed
+
+- Hot tab-switch paths use the direct controller/content markup contract rather
+  than repeatedly running scoped selectors through a deep nested tree.
+- The examples catalogue adds an on-demand RadioActive YEH recipe and uses the
+  explicit height guard to keep its dynamically loaded content stable.
+- Push-mode Tabs routers (`data-history-mode="push"`) now fire
+  `eventHashchange` and `eventHashchangeSwitched` on tab clicks as well as on
+  manual URL edits and back/forward navigation, because the push branch
+  assigns `window.location.hash` and triggers the native `hashchange` event.
+  Replace-mode routers remain silent on programmatic updates by design.
+
+### Fixed
+
+- YEH computes target-to-container distance in one ancestor walk instead of
+  combining `contains()` with a second traversal. Distance caching no longer
+  stores non-contained relationships that later dynamic injection could make
+  valid.
+- Remote-content cancel controls wait briefly before appearing, avoiding UI
+  flicker for quick requests.
+- Lifecycle hooks registered through `YaiCore.hook()` or `YEH.hook()` now
+  actually fire. `YaiCore._executeHook()` previously delegated to
+  `YEH._executeHook()` with the `YaiCore` instance, which made
+  `YEH._getHookList()` fall through to `YaiCore.config.callable` (empty after
+  construction) instead of reading the canonical `YEH.hooks` Map. Hooks now
+  resolve from the correct store, and `YEH.hook()`, `unhook()`, and
+  `clearHooks()` keep `config.callable` mirrored so inspection and debugging
+  reflect the live registrations.
+
 ## [1.6.1] - 2026-12-19
 
 ### Changed

@@ -18,7 +18,7 @@ class YEH {
             autoTargetResolution: false,
             targetResolutionEvents: null,
             enableConfigValidation: false,
-            enableHandlerValidation: false,
+            enableHandlerValidation: true,
             stopPropagation: true,
             stopPropagationEvents: null,
             enableDistanceCache: false,
@@ -35,6 +35,7 @@ class YEH {
         this.eventListeners = new Map();
         this.elementHandlers = new WeakMap();
         this.eventHandlerMap = new Map();
+        this.hooks = new Map();
         this.registrationIndex = 0;
         this.elementIds = new WeakMap();
         this.nextElementId = 0;
@@ -54,6 +55,10 @@ class YEH {
             beforeHandleEvent: this.config.callable?.beforeHandleEvent || [],
             afterHandleEvent: this.config.callable?.afterHandleEvent || []
         };
+        for (const [hookName, configured] of Object.entries(this.config.callable)) {
+            const callbacks = YEH._normalizeHooks(configured);
+            if (callbacks.length) this.hooks.set(hookName, [...callbacks]);
+        }
         this.handlerPrefix = this.config.handlerPrefix !== undefined ? this.config.handlerPrefix : 'handle';
         this.abortController = this.config.abortController ? new AbortController() : null;
         this.autoTargetResolution = this.config.autoTargetResolution;
@@ -171,17 +176,37 @@ class YEH {
         }
     }
 
+    static _normalizeHooks(configured) {
+        if (typeof configured === 'function') return [configured];
+        if (Array.isArray(configured)) return configured.filter(cb => typeof cb === 'function');
+        return [];
+    }
+
+    _getHookList(hookName, instance = this, create = false) {
+        // The canonical store is this YEH's `hooks` Map. When the caller asks
+        // about this same instance (or omits one), read it directly.
+        if (instance === this || !instance) {
+            let list = this.hooks.get(hookName);
+            if (!list && create) {
+                list = [];
+                this.hooks.set(hookName, list);
+            }
+            return list || [];
+        }
+        // A different instance may have its own hook resolver.
+        if (typeof instance._getHookList === 'function') {
+            return instance._getHookList(hookName, instance, create);
+        }
+        // Last resort: a foreign instance's static callable config.
+        return YEH._normalizeHooks(instance.config?.callable?.[hookName]);
+    }
+
     _executeHook(hookName, context = {}, instance = this) {
-        const configured = instance.config?.callable?.[hookName];
-        const callbacks = typeof configured === 'function'
-            ? [configured]
-            : Array.isArray(configured)
-                ? configured
-                : [];
+        const callbacks = this._getHookList(hookName, instance, false);
         if (!callbacks.length) return;
 
         const results = [];
-        for (const callback of callbacks) {
+        for (const callback of [...callbacks]) {
             if (typeof callback === 'function') {
                 results.push(callback(context, instance));
             }
@@ -191,36 +216,80 @@ class YEH {
     }
 
     hook(hookName, callback, instance = this) {
-        if (!instance.config.callable) {
-            instance.config.callable = {};
+        if (typeof callback !== 'function') return instance;
+
+        if (instance === this) {
+            const list = this._getHookList(hookName, instance, true);
+            if (!list.includes(callback)) list.push(callback);
+            // Mirror into config.callable so inspection/debugging sees reality.
+            if (!this.config.callable) this.config.callable = {};
+            const current = YEH._normalizeHooks(this.config.callable[hookName]);
+            if (!current.includes(callback)) current.push(callback);
+            this.config.callable[hookName] = current;
+            return instance;
         }
-        const configured = instance.config.callable[hookName];
-        instance.config.callable[hookName] = typeof configured === 'function'
-            ? [configured]
-            : Array.isArray(configured)
-                ? configured
-                : [];
-        instance.config.callable[hookName].push(callback);
+
+        if (instance?.events === this && typeof this.hook === 'function') {
+            const list = this._getHookList(hookName, this, true);
+            if (!list.includes(callback)) list.push(callback);
+            if (!this.config.callable) this.config.callable = {};
+            const current = YEH._normalizeHooks(this.config.callable[hookName]);
+            if (!current.includes(callback)) current.push(callback);
+            this.config.callable[hookName] = current;
+            return instance;
+        }
+
+        if (typeof instance?.hook === 'function') {
+            instance.hook(hookName, callback);
+        }
+
         return instance;
     }
 
     unhook(hookName, callback, instance = this) {
-        const configured = instance.config?.callable?.[hookName];
-        const callbacks = typeof configured === 'function'
-            ? [configured]
-            : Array.isArray(configured)
-                ? configured
-                : [];
-        if (callbacks.length) {
-            instance.config.callable[hookName] = callbacks.filter(cb => cb !== callback);
+        if (instance === this) {
+            const list = this.hooks.get(hookName);
+            if (list) {
+                const filtered = list.filter(cb => cb !== callback);
+                if (filtered.length) this.hooks.set(hookName, filtered);
+                else this.hooks.delete(hookName);
+            }
+
+            if (this.config.callable?.[hookName] != null) {
+                const filtered = YEH._normalizeHooks(this.config.callable[hookName])
+                    .filter(cb => cb !== callback);
+                this.config.callable[hookName] = filtered.length ? filtered : null;
+            }
+
+            return instance;
         }
+
+        if (typeof instance.unhook === 'function') instance.unhook(hookName, callback);
+
         return instance;
     }
 
     clearHooks(hookName, instance = this) {
-        if (instance.config?.callable) {
-            delete instance.config.callable[hookName];
+        if (instance === this) {
+            if (hookName) {
+                this.hooks.delete(hookName);
+                if (this.config.callable) this.config.callable[hookName] = null;
+            }
+            else {
+                this.hooks.clear();
+
+                if (this.config.callable) {
+                    for (const key of Object.keys(this.config.callable)) {
+                        this.config.callable[key] = null;
+                    }
+                }
+            }
+
+            return instance;
         }
+
+        if (typeof instance.clearHooks === 'function') instance.clearHooks(hookName);
+
         return instance;
     }
 
@@ -277,27 +346,21 @@ class YEH {
             return 1000;
         }
 
-        // Check if target is even contained by container
-        if (!container.contains?.(target)) {
-            return Infinity;
-        }
-
-        // Get or create target's cache
-        let targetCache;
-        if (this.distanceCache.has(target)) {
-            targetCache = this.distanceCache.get(target);
-        } else {
-            targetCache = new WeakMap();
-            this.distanceCache.set(target, targetCache);
-        }
+        const targetCache = this.distanceCache.get(target);
 
         // Check container cache
-        if (targetCache.has(container)) {
+        if (targetCache?.has(container)) {
             return targetCache.get(container);
         }
 
         const distance = this.calculateDOMDistance(target, container);
-        targetCache.set(container, distance);
+        // A non-contained target can become contained after DOM injection, so
+        // only cache proven ancestor relationships.
+        if (distance !== Infinity) {
+            const cache = targetCache || new WeakMap();
+            cache.set(container, distance);
+            if (!targetCache) this.distanceCache.set(target, cache);
+        }
 
         return distance;
     }
@@ -311,10 +374,6 @@ class YEH {
             return 1000; // Low priority for document/window
         }
 
-        if (!container.contains || !container.contains(target)) {
-            return Infinity; // Not contained
-        }
-
         let distance = 0;
         let current = target;
 
@@ -323,7 +382,7 @@ class YEH {
             distance++;
         }
 
-        return distance;
+        return current === container ? distance : Infinity;
     }
 
     /**
@@ -697,7 +756,6 @@ class YEH {
             } else if (!isIdSelector && !isClassSelector && current.tagName && current.tagName.toLowerCase() === selector.toLowerCase()) {
                 return current;
             }
-
             current = current.parentElement;
         }
 

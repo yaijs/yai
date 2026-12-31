@@ -96,5 +96,5 @@ const createElement = definition => {
     }).join('');
 };
 
-export {SEPARATORS, POSITIONS, tokens, each, pair, classes, attrs, content, nodes, createElement};
+export {attrs, classes, content, createElement, each, nodes, pair, POSITIONS, SEPARATORS, tokens};
 export default {SEPARATORS, POSITIONS, tokens, each, pair, classes, attrs, content, nodes, createElement};

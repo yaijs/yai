@@ -1,8 +1,8 @@
 "use strict";
 
 import {YaiCore} from '../yai-core.js';
-import * as util from './yai-util.js';
 import {YaiOnDemand} from './yai-on-demand.js';
+import * as util from './yai-util.js';
 
 /**
  * Declarative, delegation-first toggle utility. State lives on the trigger;

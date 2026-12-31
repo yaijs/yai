@@ -192,10 +192,9 @@ toggle.<span class="hljs-title function_">hook</span>(<span class="hljs-string">
 
   <script type="module">
     import {
-      YEH, YaiTabs
-    } from '../../../dist/yai-bundle-core.js';
+      YEH, YaiTabs, YaiToggle
+    } from '../../../dist/yai-bundle.js';
 
-    import { YaiToggle } from '../../../utils/yai-toggle.js';
     import { createElement } from '../../../utils/yai-util.js';
 
     const log = (text) => (document.querySelector("#log").textContent = text);
@@ -214,7 +213,7 @@ toggle.<span class="hljs-title function_">hook</span>(<span class="hljs-string">
       if (handler) handler.call(this, event, target);
     };
 
-    const app = new YEH({ "#app": ["click", "change"] }, {}, {
+    const app = new YEH({ "body": ["click", "change"] }, {}, {
       stopPropagation: false,
       autoTargetResolution: true,
       actionableAttributes: ["data-click", "data-change"],
@@ -242,28 +241,25 @@ toggle.<span class="hljs-title function_">hook</span>(<span class="hljs-string">
   </script>
 
   <hr/>
+  <h3>Example | <a href="https://jsfiddle.net/wa5xtLg4/" target="_blank" rel="noopener">YaiToggle Live Demo On JSFiddle</a></h3>
 
-  <h3>Example | <a href="https://jsfiddle.net/vwnf9o7z/" target="_blank" rel="noopener">YaiToggle Live Demo On JSFiddle</a></h3>
+<div class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">button</span>
+    <span class="hljs-attr">data-click</span>=<span class="hljs-string">&quot;toggleTarget&quot;</span>
+    <span class="hljs-attr">data-toggle-target</span>=<span class="hljs-string">&quot;.details&quot;</span>
+    <span class="hljs-attr">data-toggle-target-attr</span>=<span class="hljs-string">&quot;!hidden&quot;</span>
+&gt;</span>
+    Show
+<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
 
-  <div class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">data-yai-toggle</span>&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">button</span>
-      <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;button&quot;</span>
-      <span class="hljs-attr">data-click</span>=<span class="hljs-string">&quot;toggleTarget&quot;</span>
-      <span class="hljs-attr">data-toggle-target</span>=<span class="hljs-string">&quot;.details&quot;</span>
-      <span class="hljs-attr">data-toggle-target-attr</span>=<span class="hljs-string">&quot;!hidden&quot;</span>&gt;</span>
-        Show
-    <span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;details&quot;</span> <span class="hljs-attr">hidden</span>&gt;</span>
+  Docs: https://yaijs.github.io/yai/docs/utilities/overview.html#yaitoggle
+<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
 
-    <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;details&quot;</span> <span class="hljs-attr">hidden</span>&gt;</span>
-      Docs: https://yaijs.github.io/yai/docs/utilities/overview.html#yaitoggle
-    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
-  <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;module&quot;</span>&gt;</span><span class="language-javascript">
+  <span class="hljs-keyword">import</span> { <span class="hljs-title class_">YaiToggle</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle.js&#x27;</span>;
 
-  <span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;module&quot;</span>&gt;</span><span class="language-javascript">
-    <span class="hljs-keyword">import</span> { <span class="hljs-title class_">YaiToggle</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;https://cdn.jsdelivr.net/npm/@yaijs/core@latest/dist/yai-bundle.js&#x27;</span>;
-
-    <span class="hljs-keyword">new</span> <span class="hljs-title class_">YaiToggle</span>();
-  </span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span></div>
+  <span class="hljs-keyword">new</span> <span class="hljs-title class_">YaiToggle</span>();
+</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span></div>
 
   <footer><nav><a href="./../index.html#examples=utilities">← Examples catalogue</a></nav></footer>
 </body>

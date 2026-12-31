@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="icon" type="image/x-icon" href="./favicon.ico">
+  <link rel="stylesheet" href="../../dist/browser/yai-tabs.css">
+</head>
+<body>
+  <p>This component can be used in content sections as is, or as App Shell, where this outer tab component acts as
+    an app router, using the `data-ref-path` with a unique key, to make the page navigatable via URL.</p>
+
+  <div data-yai-tabs data-swipe data-theme="default" data-color-scheme="light" data-color-accent="secondary" data-ref-path="page">
+    <notes hidden>
+      * [data-swipe] Enable/disable swipe per component. This is not inheritable, each component that needs swipe, must use the `data-swipe` attribute
+      * [data-theme] You can override colors and contrast-colors using a theme name
+      * [data-color-scheme] Currently ['dark', 'light'].
+      * [data-color-accent] Semantic color system ['primary', 'secondary', 'success', 'warning', 'danger', 'dark', 'light', 'funky'].
+      * [data-ref-path] are used like GET-parameters, but using `location.hash`. When user clicks `Infos` (tab="2"), the hash becomes: `#page=2`
+      * Scheme and accent can be individually overridden using CSS token.
+    </notes>
+    <nav data-controller>
+      <button type="button" data-open="1" data-default data-min-loading="1000">Heavy Task</button>
+      <notes hidden>
+        * `[data-open]` value can be re-used in nesting components. No collisions, no interferences.
+        * `[data-default]` attribute marks this button as default. If `location.hash` is empty, this tab will be activated, when the component is loaded.
+        * `[data-min-loading]` attribute can be used for tabs, where heavy tasks are expected to be triggered.
+      </notes>
+
+      <button type="button" data-open="2">Infos</button>
+    </nav>
+    <div data-content>
+      <div data-tab="1" data-spaceless>
+        Executing some heavy tasks...
+        <notes hidden>
+          * The `default` theme sets a default padding for `[data-tab]` as fallback. Use `data-spaceless` to use a custom padding.
+        </notes>
+      </div>
+      <div data-tab="2" data-spaceless data-yai-on-demand="catalogue.colorMatrix">
+        Info tab with a button <button type="button" data-click="methodToRun">Infos</button>
+        <notes hidden>
+          * [data-yai-on-demand] is a basic callback mechanism. Use `YaiOnDemand.register` with the correct name. The callback will be executed, when the tab opens.
+        </notes>
+      </div>
+    </div>
+  </div>
+
+  <notes hidden>
+    The following setup enables the events 'click', 'keydown', 'submit', 'change', and 'input' everywhere. Add
+    all events, you need to listen, upfront. They get added to body once and are never called again. To access
+    the events, use the hook system. With this setup, all events are delegated and re-used. Don't remove listeners
+    from body.
+  </notes>
+  <script type="module">
+    import { YaiCore, YaiOnDemand, YaiTabs, YaiToggle, YaiViewport } from '../../dist/yai-bundle.js';
+
+    YaiOnDemand.register('catalogue.colorMatrix', async context => {
+      const { mountColorMatrixExample } = await import('./modules/color-matrix.js');
+      mountColorMatrixExample(context);
+    });
+
+    // YaiTabs
+    const tabs = new YaiTabs({
+      tabSwitchHeightGuard: '[data-content]',
+      events: {
+        sharedActions: true,
+        autoAccessibility: true,
+        lazyNestedComponents: true,
+        setListener: {
+          window: [{ type: 'hashchange', debounce: 400 }],
+          body: [
+            'click', 'keydown', 'submit', 'change',
+            { type: 'input', debounce: 280, perElement: true },
+          ],
+        },
+        enableSwipe: {
+          config: {
+            boundaryBehavior: {
+              circular: true,
+            },
+          },
+        },
+      },
+    });
+
+    tabs.hook('eventClick', ({ event, target, action }) => {
+      if (!target || !action) return;
+      // ...
+    });
+  </script>
+</body>
+</html>

@@ -25,7 +25,9 @@ Complete documentation for YaiJS - Advanced web components with YEH (Yai Event H
 ### YEH (Yai Event Hub)
 
 - **[YEH Overview](https://yaijs.github.io/yai/docs/yeh/)** - Event system foundation
+- **[Multi-handler orchestration](https://yaijs.github.io/yai/docs/examples/yeh/multi-handler/)** - Multi-layer example
 - **[RadioActive YEH Demo](https://yaijs.github.io/yai/docs/examples/yeh/radioactive/)** - Delegated event-routing examples
+
 
 ### Installation & Bundles
 
@@ -55,21 +57,6 @@ Complete documentation for YaiJS - Advanced web components with YEH (Yai Event H
 - Event hub foundation → [YEH Overview](https://yaijs.github.io/yai/docs/yeh/)
 
 ---
-
-## 📝 Documentation Structure
-
-```
-docs/
-├── README.md (you are here)       # Documentation index
-├── BUNDLES.md                     # Bundle comparison guide
-├── components/
-│   └── tabs.md                    # YaiTabs complete guide
-├── utilities/
-│   ├── overview.md                # All utilities with working examples
-│   └── yai-toggle/                # Toggle guide and live demo
-└── yeh/
-    └── README.md                  # YEH event system overview
-```
 
 ## Author
 

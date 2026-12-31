@@ -33,7 +33,7 @@
  * @see https://github.com/yaijs/Yai/tree/main/tabs
  */
 
-import { EventMapping, HandlerConfig, YEH } from '../../yeh/yeh.js';
+import {EventMapping, HandlerConfig, YEH} from '../../yeh/yeh.js';
 
 /**
  * ⚙️ **Base Configuration Interface**
@@ -64,6 +64,12 @@ export interface YaiCoreConfig extends HandlerConfig {
 
   /** Error message displayed when content loading fails */
   errorPlaceholder?: string;
+
+  /**
+   * Exact selector for the one content element that receives YaiTabs' temporary
+   * switch-height guard. Disabled by default; no parent/root inference occurs.
+   */
+  tabSwitchHeightGuard?: string | null;
 
   /** Automatically set ARIA attributes for accessibility compliance (default: true) */
   autoAccessibility?: boolean;
@@ -838,37 +844,41 @@ export declare class YaiCore extends YEH {
    */
   parseHash(): Record<string, string>;
 
+  /**
+   * Promotes an encoded query route (for example `?yaiq=parent%3Done`) into
+   * the hash before a hash router initializes. Returns true when it changed
+   * the current URL and leaves unrelated query parameters intact.
+   */
+  static promoteQueryRouteToHash(parameter?: string): boolean;
+
   // === Content Height Management ===
 
   /**
    * 📏 **Preserve Content Height**
    *
-   * Maintain container height during content transitions to prevent layout shift.
-   * Essential for smooth animations and user experience.
-   *
-   * @param container - Container to preserve height for
-   * @param selector - Selector for content area (default: '[data-content]')
+   * Maintain the explicitly configured layout owner's height during content
+   * transitions. Sets `--yai-tabs-content-guard-height` without overwriting
+   * the configured minimum-height token.
    *
    * @example
    * ```typescript
    * // Preserve height during content swap
-   * this._preserveContentHeight(container);
+   * this._preserveContentHeight();
    * await this.updateContent(newContent);
-   * this._resetContentHeight(container);
+   * this._resetContentHeight();
    * ```
+   * @param container - Container to preserve height for
    */
-  protected _preserveContentHeight(container: Element, selector?: string): void;
+  protected _preserveContentHeight(): void;
 
   /**
    * 🔄 **Reset Content Height**
    *
-   * Remove height preservation and allow natural content height.
-   * Called after content transitions complete.
-   *
-   * @param container - Container to reset height for
-   * @param selector - Selector for content area (default: '[data-content]')
+   * Remove the temporary height guard and allow natural content height after
+   * content transitions complete.
+   * @param container - Container to preserve height for
    */
-  protected _resetContentHeight(container: Element, selector?: string): void;
+  protected _resetContentHeight(): void;
 
   // === Dynamic Content Loading System ===
 

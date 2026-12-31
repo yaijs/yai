@@ -72,7 +72,7 @@ class YaiTabsSwipe {
             // Allowed swipe directions (can be 'horizontal', 'vertical', or 'both', or 'auto' to detect from aria-orientation)
             axis: 'auto',
             // Minimum movement to determine axis lock (prevents accidental diagonal swipes)
-            axisLockThreshold: 10,
+            axisLockThreshold: 100,
             // Reverse swipe direction (true: swipe left = prev, swipe right = next)
             reverseDirection: false,
             // Boundary behavior when reaching first/last tab
@@ -80,7 +80,7 @@ class YaiTabsSwipe {
                 circular: false,        // Loop from last to first tab and vice versa
                 descendIntoNested: false, // Auto-open first tab of nested component when reaching boundary
                 ascendFromNested: false,  // Auto-switch to parent's next tab when reaching nested boundary
-                transitionDelay: 2500,     // Delay (ms) before switching after showing parent chain (0 to disable)
+                transitionDelay: 500,     // Delay (ms) before switching after showing parent chain (0 to disable)
             },
             orientationAware: true,     // New: Show orientation hints
             hapticFeedback: 'adaptive', // 'none' | 'light' | 'adaptive' | 'heavy'
@@ -695,13 +695,13 @@ class YaiTabsSwipe {
             let semanticDirection = this.getSemanticDirection(deltaX, deltaY);
 
             if (this.swipeState.lockedAxis === 'x' && (this._currentAxis === 'horizontal' || ['horizontal', 'both'].includes(effectiveConfig.axis))) {
-                transform = `translateX(${deltaX * .5}px)`;
+                transform = `translateX(${deltaX * .4}px)`;
             }
             else if (this.swipeState.lockedAxis === 'y' && (this._currentAxis === 'vertical' || ['vertical', 'both'].includes(effectiveConfig.axis))) {
-                transform = `translateY(${deltaY * .5}px)`;
+                transform = `translateY(${deltaY * .4}px)`;
             }
             else {
-                transform = `translateX(${deltaX * .5}px)`;
+                transform = `translateX(${deltaX * .4}px)`;
             }
 
             panel.style.transform = transform;

@@ -19,7 +19,7 @@ const _YEH = class _YEH {
       autoTargetResolution: false,
       targetResolutionEvents: null,
       enableConfigValidation: false,
-      enableHandlerValidation: false,
+      enableHandlerValidation: true,
       stopPropagation: true,
       stopPropagationEvents: null,
       enableDistanceCache: false,
@@ -36,6 +36,7 @@ const _YEH = class _YEH {
     this.eventListeners = /* @__PURE__ */ new Map();
     this.elementHandlers = /* @__PURE__ */ new WeakMap();
     this.eventHandlerMap = /* @__PURE__ */ new Map();
+    this.hooks = /* @__PURE__ */ new Map();
     this.registrationIndex = 0;
     this.elementIds = /* @__PURE__ */ new WeakMap();
     this.nextElementId = 0;
@@ -66,6 +67,10 @@ const _YEH = class _YEH {
       beforeHandleEvent: ((_a = this.config.callable) == null ? void 0 : _a.beforeHandleEvent) || [],
       afterHandleEvent: ((_b = this.config.callable) == null ? void 0 : _b.afterHandleEvent) || []
     };
+    for (const [hookName, configured] of Object.entries(this.config.callable)) {
+      const callbacks2 = _YEH._normalizeHooks(configured);
+      if (callbacks2.length) this.hooks.set(hookName, [...callbacks2]);
+    }
     this.handlerPrefix = this.config.handlerPrefix !== void 0 ? this.config.handlerPrefix : "handle";
     this.abortController = this.config.abortController ? new AbortController() : null;
     this.autoTargetResolution = this.config.autoTargetResolution;
@@ -141,13 +146,31 @@ const _YEH = class _YEH {
       }
     }
   }
-  _executeHook(hookName, context = {}, instance = this) {
+  static _normalizeHooks(configured) {
+    if (typeof configured === "function") return [configured];
+    if (Array.isArray(configured)) return configured.filter((cb) => typeof cb === "function");
+    return [];
+  }
+  _getHookList(hookName, instance = this, create = false) {
     var _a, _b;
-    const configured = (_b = (_a = instance.config) == null ? void 0 : _a.callable) == null ? void 0 : _b[hookName];
-    const callbacks2 = typeof configured === "function" ? [configured] : Array.isArray(configured) ? configured : [];
+    if (instance === this || !instance) {
+      let list = this.hooks.get(hookName);
+      if (!list && create) {
+        list = [];
+        this.hooks.set(hookName, list);
+      }
+      return list || [];
+    }
+    if (typeof instance._getHookList === "function") {
+      return instance._getHookList(hookName, instance, create);
+    }
+    return _YEH._normalizeHooks((_b = (_a = instance.config) == null ? void 0 : _a.callable) == null ? void 0 : _b[hookName]);
+  }
+  _executeHook(hookName, context = {}, instance = this) {
+    const callbacks2 = this._getHookList(hookName, instance, false);
     if (!callbacks2.length) return;
     const results = [];
-    for (const callback of callbacks2) {
+    for (const callback of [...callbacks2]) {
       if (typeof callback === "function") {
         results.push(callback(context, instance));
       }
@@ -155,28 +178,64 @@ const _YEH = class _YEH {
     return results;
   }
   hook(hookName, callback, instance = this) {
-    if (!instance.config.callable) {
-      instance.config.callable = {};
+    if (typeof callback !== "function") return instance;
+    if (instance === this) {
+      const list = this._getHookList(hookName, instance, true);
+      if (!list.includes(callback)) list.push(callback);
+      if (!this.config.callable) this.config.callable = {};
+      const current = _YEH._normalizeHooks(this.config.callable[hookName]);
+      if (!current.includes(callback)) current.push(callback);
+      this.config.callable[hookName] = current;
+      return instance;
     }
-    const configured = instance.config.callable[hookName];
-    instance.config.callable[hookName] = typeof configured === "function" ? [configured] : Array.isArray(configured) ? configured : [];
-    instance.config.callable[hookName].push(callback);
+    if ((instance == null ? void 0 : instance.events) === this && typeof this.hook === "function") {
+      const list = this._getHookList(hookName, this, true);
+      if (!list.includes(callback)) list.push(callback);
+      if (!this.config.callable) this.config.callable = {};
+      const current = _YEH._normalizeHooks(this.config.callable[hookName]);
+      if (!current.includes(callback)) current.push(callback);
+      this.config.callable[hookName] = current;
+      return instance;
+    }
+    if (typeof (instance == null ? void 0 : instance.hook) === "function") {
+      instance.hook(hookName, callback);
+    }
     return instance;
   }
   unhook(hookName, callback, instance = this) {
-    var _a, _b;
-    const configured = (_b = (_a = instance.config) == null ? void 0 : _a.callable) == null ? void 0 : _b[hookName];
-    const callbacks2 = typeof configured === "function" ? [configured] : Array.isArray(configured) ? configured : [];
-    if (callbacks2.length) {
-      instance.config.callable[hookName] = callbacks2.filter((cb) => cb !== callback);
+    var _a;
+    if (instance === this) {
+      const list = this.hooks.get(hookName);
+      if (list) {
+        const filtered = list.filter((cb) => cb !== callback);
+        if (filtered.length) this.hooks.set(hookName, filtered);
+        else this.hooks.delete(hookName);
+      }
+      if (((_a = this.config.callable) == null ? void 0 : _a[hookName]) != null) {
+        const filtered = _YEH._normalizeHooks(this.config.callable[hookName]).filter((cb) => cb !== callback);
+        this.config.callable[hookName] = filtered.length ? filtered : null;
+      }
+      return instance;
     }
+    if (typeof instance.unhook === "function") instance.unhook(hookName, callback);
     return instance;
   }
   clearHooks(hookName, instance = this) {
-    var _a;
-    if ((_a = instance.config) == null ? void 0 : _a.callable) {
-      delete instance.config.callable[hookName];
+    if (instance === this) {
+      if (hookName) {
+        this.hooks.delete(hookName);
+        if (this.config.callable) this.config.callable[hookName] = null;
+      } else {
+        this.hooks.clear();
+        if (this.config.callable) {
+          for (const key of Object.keys(this.config.callable)) {
+            this.config.callable[key] = null;
+          }
+        }
+      }
+      return instance;
     }
+    if (typeof instance.clearHooks === "function") instance.clearHooks(hookName);
     return instance;
   }
   /**
@@ -217,28 +276,22 @@ const _YEH = class _YEH {
    * @private
    */
   calculateDistanceWithCache(target, container) {
-    var _a;
     if (!this.enableDistanceCache) {
       return this.calculateDOMDistance(target, container);
     }
     if (container === document || container === window) {
       return 1e3;
     }
-    if (!((_a = container.contains) == null ? void 0 : _a.call(container, target))) {
-      return Infinity;
-    }
-    let targetCache;
-    if (this.distanceCache.has(target)) {
-      targetCache = this.distanceCache.get(target);
-    } else {
-      targetCache = /* @__PURE__ */ new WeakMap();
-      this.distanceCache.set(target, targetCache);
-    }
-    if (targetCache.has(container)) {
+    const targetCache = this.distanceCache.get(target);
+    if (targetCache == null ? void 0 : targetCache.has(container)) {
       return targetCache.get(container);
     }
     const distance = this.calculateDOMDistance(target, container);
-    targetCache.set(container, distance);
+    if (distance !== Infinity) {
+      const cache = targetCache || /* @__PURE__ */ new WeakMap();
+      cache.set(container, distance);
+      if (!targetCache) this.distanceCache.set(target, cache);
+    }
     return distance;
   }
   /**
@@ -249,16 +302,13 @@ const _YEH = class _YEH {
     if (container === document || container === window) {
       return 1e3;
     }
-    if (!container.contains || !container.contains(target)) {
-      return Infinity;
-    }
     let distance = 0;
     let current = target;
     while (current && current !== container) {
       current = current.parentNode;
       distance++;
     }
-    return distance;
+    return current === container ? distance : Infinity;
   }
   /**
    * Clear distance cache (useful for dynamic DOM changes)
@@ -1046,6 +1096,7 @@ const callbacks = /* @__PURE__ */ new Map();
 const states = /* @__PURE__ */ new WeakMap();
 const owners = /* @__PURE__ */ new WeakMap();
 const warnings = /* @__PURE__ */ new WeakMap();
+const loadedStyles = /* @__PURE__ */ new Set();
 const NAME = /^[A-Za-z][A-Za-z0-9_.-]*$/;
 const diagnostic = (element, name, message) => {
   let names = warnings.get(element);
@@ -1058,6 +1109,96 @@ const diagnostic = (element, name, message) => {
 const result = (status, element, name, mode, reused = false, extra = {}) => ({ status, element, name, mode, reused, ...extra });
 const reason = (error) => ({ name: (error == null ? void 0 : error.name) || "Error", message: String((error == null ? void 0 : error.message) || error || "Callback failed") });
 const isThenable = (value) => value && typeof value.then === "function";
+const normalizeStyles = (styles) => {
+  if (!styles) return [];
+  const list = Array.isArray(styles) ? styles : [styles];
+  return list.filter((href) => typeof href === "string" && href.trim().length > 0).map((href) => href.trim());
+};
+const loadStylesheet = (href, signal) => {
+  if (typeof document === "undefined") return Promise.resolve();
+  if (signal == null ? void 0 : signal.aborted) return Promise.resolve();
+  const resolved = new URL(href, document.baseURI || location.href).href;
+  if (loadedStyles.has(resolved)) return Promise.resolve();
+  const existing = [...document.querySelectorAll('link[rel="stylesheet"]')].find((el) => el.href === resolved);
+  if (existing) {
+    loadedStyles.add(resolved);
+    return Promise.resolve();
+  }
+  return new Promise((resolve, reject) => {
+    var _a;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = resolved;
+    link.dataset.yaiOnDemandStyles = "";
+    const onAbort = () => {
+      cleanup();
+      resolve();
+    };
+    const cleanup = () => {
+      var _a2;
+      link.onload = null;
+      link.onerror = null;
+      (_a2 = signal == null ? void 0 : signal.removeEventListener) == null ? void 0 : _a2.call(signal, "abort", onAbort);
+    };
+    link.onload = () => {
+      cleanup();
+      loadedStyles.add(resolved);
+      resolve();
+    };
+    link.onerror = () => {
+      cleanup();
+      reject(new Error(`Failed to load stylesheet: ${href}`));
+    };
+    (_a = signal == null ? void 0 : signal.addEventListener) == null ? void 0 : _a.call(signal, "abort", onAbort, { once: true });
+    document.head.appendChild(link);
+  });
+};
+const applyStyles = async (styles, signal) => {
+  const hrefs = normalizeStyles(styles);
+  for (const href of hrefs) {
+    if (signal == null ? void 0 : signal.aborted) return;
+    await loadStylesheet(href, signal);
+  }
+};
+const resolveKey = (entry) => {
+  if (!entry || typeof entry !== "object") throw new TypeError("YaiOnDemand: manifest entry must be an object");
+  const name = typeof entry.name === "string" ? entry.name.trim() : "";
+  const namespace = typeof entry.namespace === "string" ? entry.namespace.trim() : "";
+  const key = namespace ? `${namespace}.${name}` : name;
+  if (!key || !NAME.test(key)) throw new TypeError(`YaiOnDemand: invalid manifest key (${key || "empty"})`);
+  return key;
+};
+const createManifestCallback = (entry, loaders, options = {}) => {
+  const key = resolveKey(entry);
+  const exportName = entry.exportName || entry.export || "default";
+  const strictExports = options.strictExports ?? true;
+  const loader = typeof entry.loader === "function" ? entry.loader : loaders && typeof loaders[key] === "function" ? loaders[key] : null;
+  if (typeof loader !== "function") {
+    throw new TypeError(`YaiOnDemand: missing loader for manifest entry (${key})`);
+  }
+  return async (context) => {
+    var _a, _b, _c;
+    if ((_a = context == null ? void 0 : context.signal) == null ? void 0 : _a.aborted) return;
+    await applyStyles(entry.styles, context == null ? void 0 : context.signal);
+    if ((_b = context == null ? void 0 : context.signal) == null ? void 0 : _b.aborted) return;
+    const mod = await loader(context);
+    if ((_c = context == null ? void 0 : context.signal) == null ? void 0 : _c.aborted) return;
+    let handler = null;
+    if (typeof mod === "function") {
+      handler = mod;
+    } else if (mod && typeof mod === "object") {
+      handler = mod[exportName] ?? (exportName === "default" ? mod.mount : null);
+    }
+    if (typeof handler !== "function") {
+      const msg = `export "${exportName}" is not a function`;
+      if (strictExports) throw new TypeError(`YaiOnDemand: ${msg} (${key})`);
+      diagnostic(context.element, key, msg);
+      return;
+    }
+    const mergedContext = entry.options ? { ...context, metadata: { ...entry.options, ...context.metadata } } : context;
+    return handler(mergedContext);
+  };
+};
 class YaiOnDemand {
   static register(name, callback, options = {}) {
     if (typeof name !== "string" || !NAME.test(name)) throw new TypeError("YaiOnDemand: invalid callback name");
@@ -1066,6 +1207,19 @@ class YaiOnDemand {
     if (existing && existing !== callback && !options.replace) throw new Error(`YaiOnDemand: callback already registered (${name})`);
     callbacks.set(name, callback);
     return callback;
+  }
+  static registerManifest(entries, options = {}) {
+    if (!Array.isArray(entries)) throw new TypeError("YaiOnDemand: manifest must be an array");
+    const loaders = options.loaders && typeof options.loaders === "object" ? options.loaders : null;
+    const registered = [];
+    for (const entry of entries) {
+      const key = resolveKey(entry);
+      const callback = createManifestCallback(entry, loaders, options);
+      const entryOptions = { ...options, ...entry.replace !== void 0 ? { replace: entry.replace } : {} };
+      this.register(key, callback, entryOptions);
+      registered.push(key);
+    }
+    return registered;
   }
   static unregister(name, callback) {
     return callbacks.get(name) === callback ? (callbacks.delete(name), true) : false;
@@ -1165,6 +1319,9 @@ class YaiCore {
         throw new Error(`YaiCore: lifecycle hook "${name}" was removed; use a current canonical lifecycle name.`);
       }
     }
+    if (customConfig.tabSwitchHeightGuard != null && typeof customConfig.tabSwitchHeightGuard !== "string") {
+      throw new TypeError('YaiCore: "tabSwitchHeightGuard" must be a CSS selector string or null.');
+    }
     const baseConfig = this.getDefaultConfig();
     this.config = baseConfig;
     this._safeShallowMerge(this.config, customConfig);
@@ -1179,15 +1336,19 @@ class YaiCore {
     };
     this.events = null;
     this._isDestroyed = false;
+    this._pendingHooks = [];
   }
   /**
    * Default configuration shared across all Yai components
    */
   getDefaultConfig() {
     return {
-      // Dynamic content
+      // Enable fetching URLs using `data-url` attribute on tab opener button.
       dynamicContent: true,
       errorPlaceholder: "Failed to load content",
+      // Optional exact selector for one layout owner whose direct content
+      // receives the temporary tab-switch height guard.
+      tabSwitchHeightGuard: null,
       // HTML sanitization - configurable list of elements to remove
       dangerousElements: ["script", "object", "embed", 'link[rel="import"]'],
       // Accessibility
@@ -1219,13 +1380,7 @@ class YaiCore {
         // in tabs, where devs can hook in
         eventClick: null,
         eventKeydown: null,
-        eventInput: null,
-        eventChange: null,
-        eventSubmit: null,
-        eventBlur: null,
-        eventFocus: null,
         eventHashchange: null,
-        eventHashchangeSwitched: null,
         // Essential hooks only
         routeLoading: null,
         // On hash change, while opening tabs based on location.hash
@@ -1324,11 +1479,19 @@ class YaiCore {
     const finalOptions = {
       ...eventOptions,
       ...options,
+      callable: {
+        ...this.config.callable,
+        ...options.callable || {}
+      },
       actionableAttributes: eventOptions.actionableAttributes,
       methods,
       enableHandlerValidation: true
     };
     this.events = new YEH(selectors, aliases, finalOptions);
+    for (const { hookName, callback } of this._pendingHooks) {
+      this.events.hook(hookName, callback, this.events);
+    }
+    this._pendingHooks.length = 0;
     return this.events;
   }
   /**
@@ -1692,6 +1855,27 @@ class YaiCore {
     }
   }
   /**
+   * Promote an encoded route from a query parameter into location.hash.
+   * Useful for crawlers and share targets that do not retain URL fragments.
+   * Leaves unrelated query parameters intact and returns whether it changed
+   * the current URL. Call before a hash-based router initializes.
+   */
+  static promoteQueryRouteToHash(parameter = "yaiq") {
+    var _a;
+    if (typeof window === "undefined" || typeof ((_a = window.history) == null ? void 0 : _a.replaceState) !== "function" || !parameter) {
+      return false;
+    }
+    const requestUrl = new URL(window.location.href);
+    const queryRoute = requestUrl.searchParams.get(parameter);
+    if (window.location.hash || !queryRoute) return false;
+    const entries = [...new URLSearchParams(queryRoute)].filter(([key, value]) => key && value);
+    if (!entries.length) return false;
+    requestUrl.searchParams.delete(parameter);
+    requestUrl.hash = new URLSearchParams(entries).toString();
+    window.history.replaceState(null, "", requestUrl);
+    return true;
+  }
+  /**
    * Update URL hash from routeMap (immediate)
    * @param {Element} container - Optional container to determine history mode
    * @param {boolean} forceReplace - Force replace state (for programmatic sync)
@@ -1726,31 +1910,37 @@ class YaiCore {
     }
   }
   /**
-   * Set minimum height on content area to prevent layout shifts
-   * @param {Element} container - Container element
-   * @param {string} selector - Content selector (default: '[data-content]')
+   * Resolve the element that should carry the temporary height token.
+   * Preference:
+   *   1. Explicit `tabSwitchHeightGuard` selector (first match inside container).
+   *   2. Nearest [data-yai-tabs] ancestor of container.
+   *   3. Matching [data-yai-tabs] child of container.
+   * Returns null when none exists.
    */
-  _preserveContentHeight(container, selector = "[data-content]") {
-    const content = this.find(selector, container);
-    if (content) {
-      const currentHeight = content.offsetHeight;
-      if (currentHeight > 0) {
-        content.style.minHeight = currentHeight + "px";
-      }
+  _findPreserveContentHeight(container = document) {
+    var _a, _b;
+    const selector = this.config.tabSwitchHeightGuard;
+    if (typeof selector === "string" && selector.trim()) {
+      const match = container.querySelector(selector);
+      if (match) return match;
     }
+    if (!this.config.rootSelector) return;
+    const parent = (_a = container.closest) == null ? void 0 : _a.call(container, this.config.rootSelector);
+    if (parent) return parent;
+    const child = (_b = container.querySelector) == null ? void 0 : _b.call(container, this.config.rootSelector);
+    return child || null;
   }
-  /**
-   * Reset content height constraints and force recalculation
-   * @param {Element} container - Container element
-   * @param {string} selector - Content selector (default: '[data-content]')
-   */
-  _resetContentHeight(container, selector = "[data-content]") {
-    const content = this.find(selector, container);
-    if (content) {
-      content.style.minHeight = "";
-      content.style.height = "";
-      content.offsetHeight;
-    }
+  _preserveContentHeight(container = document) {
+    const owner = this._findPreserveContentHeight(container);
+    if (!owner) return;
+    const height = owner.offsetHeight;
+    owner.style.setProperty("--yai-tabs-content-guard-height", `${height}px`);
+  }
+  _resetContentHeight(container = document) {
+    const owner = this._findPreserveContentHeight(container);
+    if (!owner) return;
+    owner.style.removeProperty("--yai-tabs-content-guard-height");
+    owner.offsetHeight;
   }
   /**
    * Cancel any in-flight fetch request for a container
@@ -1918,15 +2108,17 @@ class YaiCore {
    * @returns {*} Result from callback execution
    */
   _executeHook(hookName, context = {}, instance = this) {
-    var _a, _b;
+    var _a, _b, _c, _d;
     if (!this.events || typeof this.events._executeHook !== "function") {
-      const hook = (_b = (_a = this.config) == null ? void 0 : _a.callable) == null ? void 0 : _b[hookName];
-      const callbacks2 = YaiCore._normalizeCallable(hook);
+      const queued = this._pendingHooks.filter((entry) => entry.hookName === hookName).map((entry) => entry.callback);
+      const configured = YaiCore._normalizeCallable((_b = (_a = this.config) == null ? void 0 : _a.callable) == null ? void 0 : _b[hookName]);
+      const callbacks2 = [...configured, ...queued];
       if (!callbacks2.length) return void 0;
       const results = callbacks2.map((callback) => callback(context, instance));
-      return Array.isArray(hook) ? results : results[0];
+      return Array.isArray((_d = (_c = this.config) == null ? void 0 : _c.callable) == null ? void 0 : _d[hookName]) ? results : results[0];
     }
-    return this.events._executeHook(hookName, context, instance);
+    const targetInstance = instance === this ? this.events : instance;
+    return this.events._executeHook(hookName, context, targetInstance);
   }
   /**
    * Normalize configured hooks without requiring callers to choose between
@@ -1946,16 +2138,31 @@ class YaiCore {
    */
   hook(hookName, callback, instance = this) {
     if (!this.events) {
-      if (!this.config.callable) {
-        this.config.callable = {};
+      for (const cb of YaiCore._normalizeCallable(callback)) {
+        this._pendingHooks.push({ hookName, callback: cb });
       }
-      this.config.callable[hookName] = [
-        ...YaiCore._normalizeCallable(this.config.callable[hookName]),
-        ...YaiCore._normalizeCallable(callback)
-      ];
       return this;
     }
-    this.events.hook(hookName, callback, instance);
+    const targetInstance = instance === this ? this.events : instance;
+    this.events.hook(hookName, callback, targetInstance);
+    return this;
+  }
+  unhook(hookName, callback) {
+    if (!this.events) {
+      this._pendingHooks = this._pendingHooks.filter(
+        (entry) => !(entry.hookName === hookName && entry.callback === callback)
+      );
+      return this;
+    }
+    this.events.unhook(hookName, callback, this.events);
+    return this;
+  }
+  clearHooks(hookName) {
+    if (!this.events) {
+      this._pendingHooks = hookName ? this._pendingHooks.filter((entry) => entry.hookName !== hookName) : [];
+      return this;
+    }
+    this.events.clearHooks(hookName, this.events);
     return this;
   }
   /**
@@ -2281,9 +2488,9 @@ class YaiTabs extends YaiCore {
       // Protect pathological DOM trees by disabling inherited ARIA work
       // from this nesting level onward. Set to false to opt out, or use
       // data-accessibility="true" on a specific container to opt back in.
-      disableAccessibilityFromLevel: 100,
+      disableAccessibilityFromLevel: 50,
       autoDisambiguate: false,
-      /** @var bool Automatically make identical data-open/data-tab values unique to prevent cross-contamination */
+      /** @var bool Logacy function, was never used; 500 Level DOM depth with copy & pase */
       lazyNestedComponents: true,
       /** @var bool On init, marks nested tab components as lazy "data-yai-tabs-lazy" */
       timeout: {
@@ -2314,6 +2521,7 @@ class YaiTabs extends YaiCore {
       // prefix for optional lifecycle CustomEvents
     };
     super(YaiCore.deepMerge(tabsConfig, customConfig));
+    this.device = YaiCore.getUserPreferences();
     this.tabOpenAttribute = this.config.autoDisambiguate ? "data-original-id" : "data-open";
     this.tabTabAttribute = this.config.autoDisambiguate ? "data-original-id" : "data-tab";
     this.rootIndex = 0;
@@ -2323,6 +2531,7 @@ class YaiTabs extends YaiCore {
     this.swipe = null;
     this._swipeReset = null;
     this._markRootContainers();
+    this.routeMap = /* @__PURE__ */ new Map();
     this.createEventHandler(
       this._getEventListeners(),
       this.config.events.setAliases,
@@ -2333,7 +2542,6 @@ class YaiTabs extends YaiCore {
     if (this.config.lazyNestedComponents) {
       this._activateLazyComponents();
     }
-    this.routeMap = /* @__PURE__ */ new Map();
     if (this.config.autoDisambiguate) {
       this._autoDisambiguateIds();
     }
@@ -2365,8 +2573,7 @@ class YaiTabs extends YaiCore {
     }
     const swipe = this._getSwipeSetup();
     if (!swipe) return listeners;
-    const device = YaiCore.getUserPreferences();
-    const pointerEvents = swipe.setListener || (device.hasTouch ? ["touchstart", "touchmove", "touchend", "touchcancel"] : ["mousedown", "mousemove", "mouseup"]);
+    const pointerEvents = swipe.setListener || (this.device.hasTouch ? ["touchstart", "touchmove", "touchend", "touchcancel"] : ["mousedown", "mousemove", "mouseup"]);
     if (!Array.isArray(pointerEvents)) {
       throw new TypeError("YaiTabs: events.enableSwipe.setListener must be an array.");
     }
@@ -2374,7 +2581,7 @@ class YaiTabs extends YaiCore {
       listeners[selector] = [...listeners[selector] || [], ...events];
     };
     addEvents("body", pointerEvents);
-    const globalReleaseEvents = device.hasTouch ? ["touchend", "touchcancel"] : ["mouseup"];
+    const globalReleaseEvents = this.device.hasTouch ? ["touchend", "touchcancel"] : ["mouseup"];
     globalReleaseEvents.forEach((type) => {
       const alreadyRegistered = (listeners.window || []).some(
         (listener) => (typeof listener === "string" ? listener : listener.type) === type
@@ -2404,9 +2611,8 @@ class YaiTabs extends YaiCore {
     if (typeof SwipeImplementation !== "function") {
       throw new Error("YaiTabs: Swipe support requires YaiTabsSwipe from the standard bundle or YaiTabs.registerSwipe(YaiTabsSwipe).");
     }
-    const device = YaiCore.getUserPreferences();
     this.swipe = new SwipeImplementation({
-      axis: device.hasTouch ? "horizontal" : "auto",
+      axis: this.device.hasTouch ? "horizontal" : "auto",
       ...setup.config
     }).setInstance(this).watchHooks();
     return this.swipe;
@@ -2529,6 +2735,7 @@ class YaiTabs extends YaiCore {
     });
   }
   /**
+   * @DEPRECATED Never needed this. YEH can iterate hundreds of nested level with equal identifiers
    * Auto-disambiguate identical data-open/data-tab values across different containers
    * Runs before hash processing to ensure reproducible, deterministic results
    * @param {Element} [scope=document] - Optional scope to limit processing to new content
@@ -2762,6 +2969,41 @@ class YaiTabs extends YaiCore {
     const controller = (_a = opener.closest) == null ? void 0 : _a.call(opener, "[data-controller]");
     return (controller == null ? void 0 : controller.closest(this.config.rootSelector)) === tabContainer ? opener : null;
   }
+  /** Direct children are part of the stable Tabs markup contract. */
+  _getDirectController(container) {
+    return Array.from((container == null ? void 0 : container.children) || []).find((element) => {
+      var _a;
+      return (_a = element.matches) == null ? void 0 : _a.call(element, "[data-controller]");
+    }) || null;
+  }
+  _getDirectContent(container) {
+    return Array.from((container == null ? void 0 : container.children) || []).find((element) => {
+      var _a;
+      return (_a = element.matches) == null ? void 0 : _a.call(element, "[data-content]");
+    }) || null;
+  }
+  _getDirectPanel(container, tabId) {
+    var _a;
+    return Array.from(((_a = this._getDirectContent(container)) == null ? void 0 : _a.children) || []).find((panel) => {
+      var _a2;
+      return ((_a2 = panel.matches) == null ? void 0 : _a2.call(panel, "[data-tab]")) && panel.dataset.tab === String(tabId);
+    }) || null;
+  }
+  _getDirectActiveButton(container) {
+    var _a;
+    return ((_a = this._getDirectController(container)) == null ? void 0 : _a.querySelector("[data-open].active")) || null;
+  }
+  _getDirectActivePanel(container) {
+    var _a;
+    return Array.from(((_a = this._getDirectContent(container)) == null ? void 0 : _a.children) || []).find((panel) => {
+      var _a2;
+      return (_a2 = panel.matches) == null ? void 0 : _a2.call(panel, "[data-tab].active");
+    }) || null;
+  }
+  _getDirectButtons(container) {
+    var _a;
+    return Array.from(((_a = this._getDirectController(container)) == null ? void 0 : _a.querySelectorAll("[data-open]")) || []);
+  }
   /** Keep native new-tab, download, and modified-link behavior intact. */
   _isInterceptableTabLink(event, target) {
     if ((target == null ? void 0 : target.tagName) !== "A") return true;
@@ -2797,9 +3039,9 @@ class YaiTabs extends YaiCore {
     return true;
   }
   /**
-   * Universal event proxy - properly routes events to handlers or hooks
+   * Click event handler - properly routes events to handlers or hooks
    */
-  handleEventProxy(event, target, container) {
+  handleEventProxy(event, target) {
     if (event.type !== "click") return;
     const tabContainer = this.events.findClosest(target, this.config.rootSelector);
     if (!tabContainer) {
@@ -2839,8 +3081,7 @@ class YaiTabs extends YaiCore {
       this.dispatchLifecycle("tabClicked", {
         event,
         target: opener,
-        container: tabContainer,
-        context: this
+        container: tabContainer
       });
       return method.call(this, opener, event, tabContainer);
     }
@@ -2850,8 +3091,7 @@ class YaiTabs extends YaiCore {
         event,
         target: actionTarget,
         container: tabContainer,
-        action,
-        context: this
+        action
       });
     }
   }
@@ -2917,15 +3157,12 @@ class YaiTabs extends YaiCore {
    * handlers are fun, but they have their limitations, for example here.
    */
   handleKeydown(event, target, container) {
-    var _a;
     container = this.events.findClosest(target, this.config.rootSelector);
     if (!container) return;
     if (!["Escape", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) {
-      if ((_a = this.config.callable) == null ? void 0 : _a.eventKeydown) {
-        event.stopPropagation();
-        const action = target.dataset[event.type] || null;
-        this.dispatchLifecycle("eventKeydown", { event, target, container, action, key: event.key });
-      }
+      const action = target.dataset[event.type] || null;
+      const results = this.dispatchLifecycle("eventKeydown", { event, target, container, action, key: event.key });
+      if (results == null ? void 0 : results.some((r) => r === false)) event.stopPropagation();
       return;
     }
     if (event.key === "Escape") {
@@ -3138,15 +3375,13 @@ class YaiTabs extends YaiCore {
       }
       return;
     }
-    if (!isDefaultInitialization) {
-      this._updateAriaOrientation(container);
-      this._setProcessingState(container, true);
-      this._preserveContentHeight(container);
-    }
+    if (!isDefaultInitialization) this._updateAriaOrientation(container);
+    this._setProcessingState(container, true);
+    if (!isDefaultInitialization) this._preserveContentHeight(container);
     target.removeAttribute("data-default");
     target.removeAttribute("data-inview-default");
     const tabId = target.dataset.open;
-    const content = this.find(`:scope > [data-content] > [data-tab="${tabId}"]`, container);
+    const content = this._getDirectPanel(container, tabId);
     this.dispatchLifecycle("tabOpening", { target, event, container, id: tabId });
     if (content) {
       this._onDemandDetails.set(content, { id: tabId, isDefaultInitialization });
@@ -3154,13 +3389,13 @@ class YaiTabs extends YaiCore {
       const autoAccessibility = this._hasAccessibilityEnabled(container);
       if (url) {
         this._contentLoadStates.set(content, {
-          button: this.find(":scope > [data-controller] [data-open].active", container),
-          content: this.find(":scope > [data-content] > [data-tab].active", container)
+          button: this._getDirectActiveButton(container),
+          content: this._getDirectActivePanel(container)
         });
       }
       this._removeActive(target, container);
       if (autoAccessibility) {
-        this.findAll(":scope > [data-controller] [data-open]", container).forEach((btn) => {
+        this._getDirectButtons(container).forEach((btn) => {
           btn.setAttribute("aria-selected", "false");
           btn.setAttribute("tabindex", "-1");
         });
@@ -3169,7 +3404,7 @@ class YaiTabs extends YaiCore {
       }
       target.classList.add("active");
       content.classList.add("active");
-      this._setLastActiveTab(container);
+      this._setLastActiveTab(container, target);
       if (autoAccessibility) {
         content.removeAttribute("aria-hidden");
         content.setAttribute("tabindex", "0");
@@ -3186,9 +3421,7 @@ class YaiTabs extends YaiCore {
       }
       this._initializeNestedDefaults(content);
       this._markRootContainer(container, true);
-      if (!isDefaultInitialization) {
-        this._setProcessingState(container, false);
-      }
+      this._setProcessingState(container, false);
       if (url) {
         if (this._validateUrl(url)) {
           const append = target.dataset.append === "true";
@@ -3286,14 +3519,19 @@ class YaiTabs extends YaiCore {
     const existing = this._abortButtons.get(content);
     (_a = existing == null ? void 0 : existing.button) == null ? void 0 : _a.remove();
     const button = document.createElement("button");
-    button.type = "button";
-    button.className = "yai-abort-loading";
     button.setAttribute("data-yai-abort-control", "");
+    button.type = "button";
+    button.className = "yai-abort-loading yai-invisible";
     button.textContent = container.dataset.abortLoadingLabel || abortConfig.dataset.abortLoadingLabel || "Cancel loading";
     button.setAttribute("aria-label", button.textContent);
     container.classList.add("yai-has-abort-loading");
     container.append(button);
     this._abortButtons.set(content, { controller, button });
+    this.debounce(() => {
+      if (!button.isConnected) return;
+      button.classList.remove("yai-invisible");
+      button.classList.add("yai-fade-in");
+    }, 1e3, `abort-control-${container.id}`);
   }
   /** Remove a cancel control only when its request is the one that settled. */
   _removeAbortControl(container, content, controller) {
@@ -3545,9 +3783,10 @@ class YaiTabs extends YaiCore {
       }
     }
   }
-  _setLastActiveTab(container) {
+  _setLastActiveTab(container, activeButton = null) {
+    var _a;
     const getTabWrapper = container.matches(this.config.rootSelector) ? container : container.closest(`${this.config.rootSelector}`);
-    const activeButton = getTabWrapper.querySelector(`:scope > [data-controller] [${this.tabOpenAttribute}].active`);
+    activeButton = activeButton || ((_a = this._getDirectController(getTabWrapper)) == null ? void 0 : _a.querySelector(`[${this.tabOpenAttribute}].active`));
     if (activeButton) {
       getTabWrapper.dataset.lastActive = activeButton.getAttribute(this.tabOpenAttribute);
     }
@@ -3636,9 +3875,14 @@ class YaiTabs extends YaiCore {
    */
   _removeActive(target, container, selectors = ["[data-open]", "[data-tab]"]) {
     const selectorButton = [selectors[0] || "[data-open]", selectors[1] || "[data-tab]"];
+    const controller = this._getDirectController(container);
+    const contentArea = this._getDirectContent(container);
     const elements = [
-      this.find(`:scope > [data-controller] .active${selectorButton[0]}`, container),
-      this.find(`:scope > [data-content] > .active${selectorButton[1]}`, container)
+      Array.from((controller == null ? void 0 : controller.querySelectorAll(selectorButton[0])) || []).find((element) => element.classList.contains("active")) || null,
+      Array.from((contentArea == null ? void 0 : contentArea.children) || []).find((element) => {
+        var _a;
+        return ((_a = element.matches) == null ? void 0 : _a.call(element, selectorButton[1])) && element.classList.contains("active");
+      }) || null
     ];
     const isClosing = target.classList.contains("active");
     const [button, content] = elements;
@@ -3791,45 +4035,6 @@ class YaiTabs extends YaiCore {
     }, 20);
   }
   /**
-   * Get route data for a given data-ref-path
-   *
-   * @param {string} targetRef - The ref-path to find (e.g., "lvl-2-tabs-repeat")
-   * @param {Element} [containerElement=document] - Root element to search within
-   * @returns {Object} Path data with parents, target, and reconstruction info
-   */
-  static getRefPath(targetRef, containerElement = document) {
-    var _a;
-    if (!targetRef) {
-      return { parents: [], target: null, fullPath: [], error: "No target reference provided" };
-    }
-    const targetContainer = containerElement.querySelector(`[data-yai-tabs][data-ref-path="${targetRef}"]`);
-    if (!targetContainer) {
-      return { parents: [], target: null, fullPath: [], error: `Target ref-path "${targetRef}" not found` };
-    }
-    const pathChain = [];
-    let openerChain = {};
-    let currentElement = targetContainer;
-    while (currentElement) {
-      const parentTabPanel = currentElement.closest("[data-tab]");
-      if (!parentTabPanel) break;
-      const parentTabContainer = parentTabPanel.closest(`[data-yai-tabs]`);
-      if (!parentTabContainer) break;
-      const parentRefPath = parentTabContainer.dataset.refPath;
-      if (parentRefPath) {
-        pathChain.unshift(parentRefPath);
-        openerChain[parentRefPath] = parentTabPanel.dataset.originalId || parentTabPanel.dataset.tab;
-      }
-      currentElement = (_a = parentTabPanel.parentElement) == null ? void 0 : _a.closest(`[data-yai-tabs]`);
-    }
-    return {
-      opener: openerChain,
-      parents: pathChain,
-      target: targetRef,
-      fullPath: [...pathChain, targetRef],
-      container: targetContainer
-    };
-  }
-  /**
    * Clear the URL reconstruction cache
    * Should be called whenever routeMap changes to prevent stale deep-link URLs
    */
@@ -3879,6 +4084,45 @@ class YaiTabs extends YaiCore {
     const result2 = urlParts.length > 0 ? "#" + urlParts.join("&") : "";
     YaiTabs._urlReconstructionCache.set(cacheKey, result2);
     return result2;
+  }
+  /**
+   * Get route data for a given data-ref-path
+   *
+   * @param {string} targetRef - The ref-path to find (e.g., "lvl-2-tabs-repeat")
+   * @param {Element} [containerElement=document] - Root element to search within
+   * @returns {Object} Path data with parents, target, and reconstruction info
+   */
+  static getRefPath(targetRef, containerElement = document) {
+    var _a;
+    if (!targetRef) {
+      return { parents: [], target: null, fullPath: [], error: "No target reference provided" };
+    }
+    const targetContainer = containerElement.querySelector(`[data-yai-tabs][data-ref-path="${targetRef}"]`);
+    if (!targetContainer) {
+      return { parents: [], target: null, fullPath: [], error: `Target ref-path "${targetRef}" not found` };
+    }
+    const pathChain = [];
+    let openerChain = {};
+    let currentElement = targetContainer;
+    while (currentElement) {
+      const parentTabPanel = currentElement.closest("[data-tab]");
+      if (!parentTabPanel) break;
+      const parentTabContainer = parentTabPanel.closest(`[data-yai-tabs]`);
+      if (!parentTabContainer) break;
+      const parentRefPath = parentTabContainer.dataset.refPath;
+      if (parentRefPath) {
+        pathChain.unshift(parentRefPath);
+        openerChain[parentRefPath] = parentTabPanel.dataset.originalId || parentTabPanel.dataset.tab;
+      }
+      currentElement = (_a = parentTabPanel.parentElement) == null ? void 0 : _a.closest(`[data-yai-tabs]`);
+    }
+    return {
+      opener: openerChain,
+      parents: pathChain,
+      target: targetRef,
+      fullPath: [...pathChain, targetRef],
+      container: targetContainer
+    };
   }
   /**
    * Check if accessibility should be enabled for a container

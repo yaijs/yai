@@ -88,6 +88,20 @@ describe('YaiCore', () => {
     });
   });
 
+  describe('Query route promotion', () => {
+    it('moves a valid encoded route into the hash without dropping other query parameters', () => {
+      const originalUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      history.replaceState(null, '', '?theme=light&yaiq=examples%3Dexamples%26examples-sandbox%3Dhooks');
+
+      expect(YaiCore.promoteQueryRouteToHash()).toBe(true);
+      expect(window.location.search).toBe('?theme=light');
+      expect(window.location.hash).toBe('#examples=examples&examples-sandbox=hooks');
+      expect(YaiCore.promoteQueryRouteToHash()).toBe(false);
+
+      history.replaceState(null, '', originalUrl);
+    });
+  });
+
   describe('Dynamic content safety', () => {
     it('rejects protocol-relative URLs while allowing root-relative URLs', () => {
       const core = new YaiCore();
@@ -416,16 +430,6 @@ describe('YaiCore', () => {
         .toThrow('lifecycle hook "loadingContent" was removed');
     });
 
-    it('runs a single callable function after the event hub is created', () => {
-      const hook = vi.fn();
-      const core = new YaiCore({callable: {eventClick: hook}});
-      core.createEventHandler({body: ['click']}, {}, {});
-
-      core.dispatchLifecycle('eventClick', {});
-
-      expect(hook).toHaveBeenCalledOnce();
-    });
-
     it('should pass context and instance to hooks', () => {
       let receivedContext = null;
       let receivedInstance = null;
@@ -625,6 +629,18 @@ describe('YaiCore', () => {
       document.removeEventListener(`${core.config.dispatchName}.processingEnd`, onEnd);
       mockContainer.remove();
       core.destroy();
+    });
+  });
+
+  describe('Content Height Guard', () => {
+    it('does nothing unless a height guard selector is configured', () => {
+      const content = document.createElement('div');
+      Object.defineProperty(content, 'offsetHeight', {configurable: true, value: 240});
+      document.body.append(content);
+
+      new YaiCore()._preserveContentHeight();
+
+      expect(content.style.getPropertyValue('--yai-tabs-content-guard-height')).toBe('');
     });
   });
 

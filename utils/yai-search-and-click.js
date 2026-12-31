@@ -350,12 +350,8 @@ class YaiSearchAndClick {
                     // Update progress
                     this.stepProgress();
 
-                    if (eachIteration === 0
-                        || eachIteration === totalLength - 1
-                        || eachIteration % 2 === 0
-                    ) {
-                        const block = eachIteration === totalLength - 1 ? 'start' : 'center';
-                        this.scrollIntoView(currentContainer, { block });
+                    if (eachIteration === 0 || eachIteration % 4 === 0) {
+                        this.scrollIntoView(currentContainer, { block: 'start' });
                     }
                     eachIteration++;
 

@@ -1,16 +1,143 @@
-<div data-yai-tabs
+<style>
+  main[data-yai-tabs]>[data-content] {
+    max-width: 1900px;
+    margin: 0 auto;
+  }
+
+  [data-ref-path="examples-sandbox"] {
+    min-height: 50vh;
+  }
+
+  [data-ref-path="examples-sandbox"]>[data-controller] {
+    padding: .6rem;
+  }
+
+  /**
+ * Color matrix
+ */
+  [data-tab="color-matrix"] [data-yai-tabs] {
+    min-width: 280px;
+  }
+
+  .theme-section {
+    --yai-color-matrix-padding: 1.5rem;
+    --yai-color-matrix-gap: 1.5rem;
+    --yai-color-matrix-surface: #ffffff;
+    --yai-color-matrix-border: #dedcdc;
+  }
+
+  .theme-section {
+    background: var(--yai-color-matrix-surface);
+    display: grid;
+  }
+
+  [data-yai-tabs] .theme-title {
+    margin: 0;
+    padding: .25rem var(--yai-color-matrix-padding);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 76px;
+    font-size: 1.5rem;
+    border-bottom: 1px solid var(--yai-color-matrix-border);
+  }
+
+  [data-yai-tabs] .scheme-title {
+    margin: 0;
+    padding: .15rem var(--yai-color-matrix-padding);
+    display: flex;
+    align-items: center;
+    min-height: 64px;
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    border-bottom: 1px solid var(--yai-color-matrix-border);
+  }
+
+  .tabs-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--yai-color-matrix-gap);
+    padding: var(--yai-color-matrix-padding);
+    background: #e9e9e9aa;
+  }
+
+  .matrix-card {
+    flex: 1 auto;
+  }
+
+  .matrix-card [data-yai-tabs] {
+    height: 100%;
+  }
+
+  @media (min-width: 900px) {
+    .matrix-card {
+      flex: 1 26%;
+    }
+  }
+
+  [data-yai-tabs].btn-matrix {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    justify-content: center;
+    padding: .75rem;
+    color: var(--yai-tabs-content-inactive-color-muted);
+    background: var(--yai-tabs-content-inactive-background);
+  }
+
+  .variants-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--yai-color-matrix-gap);
+    padding: var(--yai-color-matrix-padding);
+    background: #e9e9e9aa;
+  }
+
+  .variants-grid[data-scheme="dark"] {
+    background: #111827;
+  }
+
+  .variant-tile {
+    flex: 1 1 26%;
+    min-width: 0;
+    display: grid;
+  }
+
+  .variant-tile>nav[data-controller] {
+    width: 100%;
+  }
+</style>
+
+<div
+  data-yai-tabs
   data-swipe
   data-swipe-axis="both"
-  data-nav="left"
   data-ref-path="examples-sandbox"
   data-theme="default"
   data-color-scheme="light"
   data-color-accent="dark"
-  data-color-variant="dark">
+  data-color-variant="dark"
+  data-nav="left"
+>
   <nav data-controller aria-label="Focused examples">
-    <button data-open="overview" data-default>Examples hub</button>
-    <a href="./examples/hooks.html" data-open="hooks" data-url="./content/examples/hooks.html" data-min-loading="250">Hooks</a>
-    <button data-open="about">How it works</button>
+    <button
+      data-open="overview"
+      data-default
+    >Examples hub</button>
+    <a
+      href="./examples/hooks.html"
+      data-url="./content/examples/hooks.html"
+      data-open="hooks"
+      data-min-loading="250"
+    >Hooks</a>
+    <a
+      href="./modules/color-matrix/color-matrix.tpl.html"
+      data-url="./modules/color-matrix/color-matrix.tpl.html"
+      data-open="color-matrix"
+      data-min-loading="150"
+      data-delay="150"
+    >Color Matrix</a>
   </nav>
   <div data-content>
     <section data-tab="overview">
@@ -20,19 +147,7 @@
         <p>Each entry demonstrates one useful YaiJS capability in a small, runnable form. Open an example, inspect its markup and module, then adapt the pattern directly in your own page.</p>
       </article>
     </section>
-    <section data-tab="hooks" data-yai-on-demand="catalogue.hooks" data-spaceless></section>
-    <section data-tab="about">
-      <div class="note">Fetched HTML is markup only: embedded scripts do not run. The catalogue registers <code>catalogue.hooks</code> in its main module; this panel requests that <code>YaiOnDemand</code> callback only after its HTML has loaded and become active, then the callback dynamically imports the example module.</div>
-    </section>
+    <section data-tab="hooks"        data-yai-on-demand="catalogue.hooks" data-spaceless></section>
+    <section data-tab="color-matrix" data-yai-on-demand="catalogue.colorMatrix" data-spaceless></section>
   </div>
 </div>
-
-<style>
-  [data-ref-path="examples-sandbox"] {
-    min-height: 50vh;
-  }
-
-  [data-ref-path="examples-sandbox"]>nav[data-controller] {
-    padding: 8px;
-  }
-</style>

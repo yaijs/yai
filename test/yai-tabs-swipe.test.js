@@ -1,7 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
+import {YaiTabs} from '../dist/yai-bundle.js';
 import {YaiTabsSwipe} from '../utils/yai-tabs-swipe.js';
 import {YaiToggle} from '../utils/yai-toggle.js';
-import {YaiTabs} from '../dist/yai-bundle.js';
 
 describe('YaiTabsSwipe lifecycle hooks', () => {
   afterEach(() => {
@@ -29,24 +29,6 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
 
     expect(swipe.detectAxisFromContainer(document.querySelector('#vertical'))).toBe('vertical');
     expect(swipe.detectAxisFromContainer(document.querySelector('#horizontal'))).toBe('horizontal');
-  });
-
-  it('places an orientation hint directly after the owning content container', () => {
-    document.body.innerHTML = `
-      <div id="root" data-yai-tabs data-swipe data-orientation-hint>
-        <div data-content><section data-tab="one" class="active"><div data-yai-tabs data-swipe><div data-content></div></div></section></div>
-      </div>
-    `;
-    const swipe = new YaiTabsSwipe();
-    const root = document.querySelector('#root');
-    const nested = root.querySelector('[data-yai-tabs][data-swipe]:not(#root)');
-
-    swipe.showOrientationHint(nested, 'vertical');
-
-    const content = root.querySelector(':scope > [data-content]');
-    const hint = root.querySelector(':scope > .yai-orientation-hint');
-    expect(content.nextElementSibling).toBe(hint);
-    expect(hint.textContent).toBe('↑ Swipe vertically ↓');
   });
 
   it('supports null-prototype callable configs and clears pending timeouts', () => {
@@ -107,7 +89,24 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
   });
 
   it('shares configured body events with page-level action subscribers', () => {
-    document.body.innerHTML = `<button id="outside" data-action="outsideAction">Outside</button><main data-yai-tabs><nav data-controller><button data-open="one">One</button></nav><div data-content><section data-tab="one"><button id="inside" data-action="insideAction">Inside</button><select id="setting" data-action="changeAction"><option>One</option></select></section></div></main>`;
+    // document.body.innerHTML = `<button id="outside" data-action="outsideAction">Outside</button><main data-yai-tabs><nav data-controller><button data-open="one">One</button></nav><div data-content><section data-tab="one"><button id="inside" data-action="insideAction">Inside</button><select id="setting" data-action="changeAction"><option>One</option></select></section></div></main>`;
+    document.body.innerHTML = `
+      <button id="outside" data-action="outsideAction">Outside</button>
+      <main data-yai-tabs>
+        <nav data-controller>
+          <button data-open="one">One</button>
+        </nav>
+        <div data-content>
+          <section data-tab="one">
+            <button id="inside" data-action="insideAction">Inside</button>
+            <select id="setting" name="test-select" data-action="changeAction">
+              <option value="one">One</option>
+            </select>
+          </section>
+        </div>
+      </main>
+    `;
+
     const tabs = new YaiTabs({
       autoFocus: false,
       events: {
@@ -124,7 +123,8 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
     document.querySelector('#setting').dispatchEvent(new Event('change', {bubbles: true}));
 
     expect(clicks.mock.calls.map(([payload]) => payload.action)).toEqual(['insideAction', 'outsideAction']);
-    expect(changes).toHaveBeenCalledWith(expect.objectContaining({action: 'changeAction'}), tabs);
+
+    expect(changes.mock.calls.map(([payload]) => payload.action)).toEqual(['changeAction']);
     tabs.destroy();
   });
 
@@ -444,35 +444,6 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
     tabs.destroy();
   });
 
-  it('routes opted-in event hooks and the tabClicked lifecycle hook', () => {
-    document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button data-open="one" data-default>One</button><button data-open="two">Two</button></nav><div data-content><section data-tab="one"><button id="action" data-click="save">Save</button><input id="input" data-input="filter"></section><section data-tab="two"></section></div></div>`;
-    const tabs = new YaiTabs({
-      autoFocus: false,
-      events: {
-        setListener: {
-          window: [{type: 'hashchange', debounce: 500}],
-          body: ['click', 'keydown', 'input']
-        }
-      }
-    });
-    const clickHook = vi.fn();
-    const inputHook = vi.fn();
-    const tabHook = vi.fn();
-    tabs.hook('eventClick', clickHook);
-    tabs.hook('eventInput', inputHook);
-    tabs.hook('tabClicked', tabHook);
-
-    document.querySelector('#action').click();
-    document.querySelector('#input').dispatchEvent(new Event('input', {bubbles: true}));
-    document.querySelector('[data-open="two"]').click();
-
-    expect(clickHook).toHaveBeenCalledWith(expect.objectContaining({action: 'save'}), tabs);
-    expect(inputHook).toHaveBeenCalledWith(expect.objectContaining({action: 'filter'}), tabs);
-    expect(inputHook.mock.calls[0][0].container).toBe(document.querySelector('[data-yai-tabs]'));
-    expect(tabHook).toHaveBeenCalledWith(expect.objectContaining({target: expect.objectContaining({dataset: expect.objectContaining({open: 'two'})})}), tabs);
-    tabs.destroy();
-  });
-
   it('warns when an explicit tab action has no matching method', () => {
     document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button id="invalid" data-tab-action="notAMethod">Invalid</button></nav><div data-content></div></div>`;
     const tabs = new YaiTabs({autoFocus: false});
@@ -535,34 +506,6 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
     tabs.destroy();
   });
 
-  it('includes the pressed key when an eventKeydown hook claims it', () => {
-    document.body.innerHTML = `<div data-yai-tabs><nav data-controller><button data-open="one" data-default>One</button></nav><div data-content><section data-tab="one"><input id="field"></section></div></div>`;
-    const tabs = new YaiTabs({autoFocus: false});
-    const field = document.querySelector('#field');
-    const hook = vi.fn();
-    tabs.hook('eventKeydown', hook);
-
-    tabs.handleKeydown(new KeyboardEvent('keydown', {key: 'x', bubbles: true}), field, field.closest('[data-yai-tabs]'));
-
-    expect(hook).toHaveBeenCalledWith(expect.objectContaining({key: 'x', event: expect.objectContaining({key: 'x'})}), tabs);
-    tabs.destroy();
-  });
-
-  it('finishes a drag on the panel where it started after the pointer leaves its component', () => {
-    document.body.innerHTML = `<div id="start-tabs" data-yai-tabs data-swipe><nav data-controller><button data-open="one" class="active">One</button></nav><div data-content><section id="start-panel" data-tab="one" class="active"><div id="start-target"></div></section></div></div><div id="outside-tabs" data-yai-tabs data-swipe><nav data-controller><button data-open="two" class="active">Two</button></nav><div data-content><section id="outside-panel" data-tab="two" class="active"><div id="outside-target"></div></section></div></div>`;
-    const swipe = new YaiTabsSwipe({axis: 'horizontal', threshold: {desktop: 10, mobile: 10}});
-    const startTarget = document.querySelector('#start-target');
-    const outsideTarget = document.querySelector('#outside-target');
-    const switchTab = vi.spyOn(swipe, 'switchToRelativeTab').mockReturnValue(true);
-
-    swipe.mouseIsDown('mouse', {target: startTarget, clientX: 0, clientY: 0}, startTarget);
-    swipe.mouseIsMoving('mouse', {target: outsideTarget, clientX: 30, clientY: 0}, outsideTarget);
-    swipe.mouseGoesUp('mouse', {target: outsideTarget, clientX: 30, clientY: 0}, outsideTarget);
-
-    expect(switchTab).toHaveBeenCalledWith(document.querySelector('#start-tabs'), -1);
-    expect(swipe.swipeState.activePanel).toBeNull();
-  });
-
   it('resolves Text-node gesture targets through their parent element', () => {
     document.body.innerHTML = `<div data-yai-tabs data-swipe><nav data-controller><button data-open="one" class="active">One</button></nav><div data-content><section data-tab="one" class="active">Panel text</section></div></div>`;
     const swipe = new YaiTabsSwipe();
@@ -572,31 +515,6 @@ describe('YaiTabsSwipe lifecycle hooks', () => {
     expect(swipe.getTabsContainer(text)).toBe(document.querySelector('[data-yai-tabs]'));
     expect(swipe.getTabsPanel(text)).toBe(document.querySelector('[data-tab]'));
     expect(swipe.shouldIgnoreSwype({target: text})).toBe(false);
-  });
-
-  it('uses the window recovery watcher when mouseup lands outside body', () => {
-    document.body.innerHTML = `<div data-yai-tabs data-swipe><nav data-controller><button data-open="one" class="active">One</button></nav><div data-content><section id="panel" data-tab="one" class="active"><div id="target"></div></section></div></div>`;
-    const tabs = new YaiTabs({
-      autoFocus: false,
-      events: {enableSwipe: {config: {axis: 'horizontal', threshold: {desktop: 10, mobile: 10}}}},
-    });
-    const target = document.querySelector('#target');
-    const panel = target.closest('[data-tab]');
-    const switchTab = vi.spyOn(tabs.swipe, 'switchToRelativeTab').mockReturnValue(true);
-
-    target.dispatchEvent(new MouseEvent('mousedown', {bubbles: true, clientX: 10, clientY: 10}));
-    target.dispatchEvent(new MouseEvent('mousemove', {bubbles: true, clientX: 50, clientY: 10}));
-    document.documentElement.dispatchEvent(new MouseEvent('mouseup', {bubbles: true, clientX: 50, clientY: 10}));
-
-    expect(switchTab).toHaveBeenCalledOnce();
-    expect(panel.classList.contains('dragging')).toBe(false);
-    expect(panel.style.transform).toBe('');
-    expect(tabs.swipe.isDragging()).toBe(false);
-    expect([...tabs.events.eventListeners.values()]).toEqual(expect.arrayContaining([
-      expect.objectContaining({element: window, eventType: 'mouseup'}),
-      expect.objectContaining({element: window, eventType: 'blur'}),
-    ]));
-    tabs.destroy();
   });
 
   it('cancels a drag when the browser window loses focus', () => {

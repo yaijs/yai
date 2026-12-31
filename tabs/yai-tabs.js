@@ -26,8 +26,8 @@ class YaiTabs extends YaiCore {
             // Protect pathological DOM trees by disabling inherited ARIA work
             // from this nesting level onward. Set to false to opt out, or use
             // data-accessibility="true" on a specific container to opt back in.
-            disableAccessibilityFromLevel: 100,
-            autoDisambiguate: false,         /** @var bool Automatically make identical data-open/data-tab values unique to prevent cross-contamination */
+            disableAccessibilityFromLevel:   50,
+            autoDisambiguate: false,          /** @var bool Logacy function, was never used; 500 Level DOM depth with copy & pase */
             lazyNestedComponents: true,      /** @var bool On init, marks nested tab components as lazy "data-yai-tabs-lazy" */
             timeout: {
                 debounce: {
@@ -59,6 +59,8 @@ class YaiTabs extends YaiCore {
 
         super(YaiCore.deepMerge(tabsConfig, customConfig));
 
+        this.device = YaiCore.getUserPreferences();
+
         this.tabOpenAttribute = this.config.autoDisambiguate ? 'data-original-id' : 'data-open';
         this.tabTabAttribute = this.config.autoDisambiguate ? 'data-original-id' : 'data-tab';
         this.rootIndex = 0;
@@ -70,6 +72,9 @@ class YaiTabs extends YaiCore {
 
         // Mark root containers
         this._markRootContainers();
+
+        // Hash routing state
+        this.routeMap = new Map();
 
         /**
          * Create event handler using YaiCore factory | this.events
@@ -89,9 +94,6 @@ class YaiTabs extends YaiCore {
         if (this.config.lazyNestedComponents) {
             this._activateLazyComponents();
         }
-
-        // Hash routing state
-        this.routeMap = new Map();
 
         // Auto-disambiguate identical IDs before any processing (if enabled)
         if (this.config.autoDisambiguate) {
@@ -130,8 +132,7 @@ class YaiTabs extends YaiCore {
         const swipe = this._getSwipeSetup();
         if (!swipe) return listeners;
 
-        const device = YaiCore.getUserPreferences();
-        const pointerEvents = swipe.setListener || (device.hasTouch
+        const pointerEvents = swipe.setListener || (this.device.hasTouch
             ? ['touchstart', 'touchmove', 'touchend', 'touchcancel']
             : ['mousedown', 'mousemove', 'mouseup']);
         if (!Array.isArray(pointerEvents)) {
@@ -147,7 +148,7 @@ class YaiTabs extends YaiCore {
         // land on <html> after the pointer has left a component, which body
         // does not contain. Route just the terminal event through the existing
         // global watcher on window so Swipe can finish or clean up that drag.
-        const globalReleaseEvents = device.hasTouch
+        const globalReleaseEvents = this.device.hasTouch
             ? ['touchend', 'touchcancel']
             : ['mouseup'];
         globalReleaseEvents.forEach(type => {
@@ -181,9 +182,8 @@ class YaiTabs extends YaiCore {
             throw new Error('YaiTabs: Swipe support requires YaiTabsSwipe from the standard bundle or YaiTabs.registerSwipe(YaiTabsSwipe).');
         }
 
-        const device = YaiCore.getUserPreferences();
         this.swipe = new SwipeImplementation({
-            axis: device.hasTouch ? 'horizontal' : 'auto',
+            axis: this.device.hasTouch ? 'horizontal' : 'auto',
             ...setup.config,
         })
             .setInstance(this)
@@ -239,6 +239,7 @@ class YaiTabs extends YaiCore {
             // This metadata is needed for the current ready cycle only:
             // autofocus behavior and an optional YaiOnDemand callback.
             const activation = this._onDemandDetails.get(content);
+
             if (target) {
                 if (target.style.minWidth) {
                     target.style.minWidth = 'auto';
@@ -335,6 +336,7 @@ class YaiTabs extends YaiCore {
     }
 
     /**
+     * @DEPRECATED Never needed this. YEH can iterate hundreds of nested level with equal identifiers
      * Auto-disambiguate identical data-open/data-tab values across different containers
      * Runs before hash processing to ensure reproducible, deterministic results
      * @param {Element} [scope=document] - Optional scope to limit processing to new content
@@ -651,6 +653,35 @@ class YaiTabs extends YaiCore {
         return controller?.closest(this.config.rootSelector) === tabContainer ? opener : null;
     }
 
+    /** Direct children are part of the stable Tabs markup contract. */
+    _getDirectController(container) {
+        return Array.from(container?.children || [])
+            .find(element => element.matches?.('[data-controller]')) || null;
+    }
+
+    _getDirectContent(container) {
+        return Array.from(container?.children || [])
+            .find(element => element.matches?.('[data-content]')) || null;
+    }
+
+    _getDirectPanel(container, tabId) {
+        return Array.from(this._getDirectContent(container)?.children || [])
+            .find(panel => panel.matches?.('[data-tab]') && panel.dataset.tab === String(tabId)) || null;
+    }
+
+    _getDirectActiveButton(container) {
+        return this._getDirectController(container)?.querySelector('[data-open].active') || null;
+    }
+
+    _getDirectActivePanel(container) {
+        return Array.from(this._getDirectContent(container)?.children || [])
+            .find(panel => panel.matches?.('[data-tab].active')) || null;
+    }
+
+    _getDirectButtons(container) {
+        return Array.from(this._getDirectController(container)?.querySelectorAll('[data-open]') || []);
+    }
+
     /** Keep native new-tab, download, and modified-link behavior intact. */
     _isInterceptableTabLink(event, target) {
         if (target?.tagName !== 'A') return true;
@@ -671,9 +702,8 @@ class YaiTabs extends YaiCore {
     _getContentUrl(target) {
         // YaiCore marks successfully cached remote panels. Reopening them must
         // restore their existing DOM, not treat an anchor fallback href as a
-        // second fetch URL from the catalogue document.
-        if (target.hasAttribute('data-yai-url-loaded')
-            && !target.hasAttribute('data-url-refresh')) {
+        // second fetch URL from the document.
+        if (target.hasAttribute('data-yai-url-loaded') && !target.hasAttribute('data-url-refresh')) {
             return null;
         }
         const dataUrl = target.dataset.url?.trim();
@@ -702,12 +732,9 @@ class YaiTabs extends YaiCore {
     }
 
     /**
-     * Universal event proxy - properly routes events to handlers or hooks
+     * Click event handler - properly routes events to handlers or hooks
      */
-    handleEventProxy(event, target, container) {
-        // This proxy owns declarative click actions only. Other configured
-        // event types receive generated event{Type} handlers in YaiCore
-        // (keydown is routed to the dedicated keyboard navigation handler).
+    handleEventProxy(event, target) {
         if (event.type !== 'click') return;
 
         // Body delegation deliberately reports body as YEH's matched element.
@@ -752,8 +779,7 @@ class YaiTabs extends YaiCore {
         // 1. Handle tab actions first (open/close) - Core functionality
         // data-open is the normal Tabs contract. data-tab-action remains an
         // optional explicit override for existing and enhanced markup.
-        const tabAction = opener?.dataset.tabAction
-            || (opener?.hasAttribute('data-open') ? 'open' : null);
+        const tabAction = opener?.dataset.tabAction || (opener?.hasAttribute('data-open') ? 'open' : null);
 
         if (tabAction) {
             const method = this[tabAction];
@@ -768,7 +794,7 @@ class YaiTabs extends YaiCore {
             if (opener.tagName === 'A') event.preventDefault();
             event.stopPropagation();
             this.dispatchLifecycle('tabClicked', {
-                event, target: opener, container: tabContainer, context: this
+                event, target: opener, container: tabContainer
             });
             return method.call(this, opener, event, tabContainer);
         }
@@ -781,7 +807,7 @@ class YaiTabs extends YaiCore {
             // YaiToggle listening on document) receive the same data-click.
             // Tab controllers and abort controls above remain exclusive.
             this.dispatchLifecycle(`event${this._capitalize(event.type)}`, {
-                event, target: actionTarget, container: tabContainer, action, context: this
+                event, target: actionTarget, container: tabContainer, action
             });
         }
     }
@@ -876,11 +902,9 @@ class YaiTabs extends YaiCore {
         if (!['Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
             // Keys not used by YaiTabs continue bubbling unless an explicit
             // keydown hook has claimed them.
-            if (this.config.callable?.eventKeydown) {
-                event.stopPropagation();
-                const action = target.dataset[event.type] || null;
-                this.dispatchLifecycle('eventKeydown', {event, target, container, action, key: event.key});
-            }
+            const action = target.dataset[event.type] || null;
+            const results = this.dispatchLifecycle('eventKeydown', {event, target, container, action, key: event.key});
+            if (results?.some(r => r === false)) event.stopPropagation();
             return;
         }
 
@@ -1140,17 +1164,16 @@ class YaiTabs extends YaiCore {
         // Initial activation has no previous rendered panel to stabilize. Keep
         // transition-only layout reads and processing lifecycle work for actual
         // user/programmatic switches.
-        if (!isDefaultInitialization) {
-            // Update ARIA orientation lazily when user interacts (guaranteed accurate timing)
-            this._updateAriaOrientation(container);
-            this._setProcessingState(container, true);
-            this._preserveContentHeight(container);
-        }
+        // Update ARIA orientation lazily when user interacts (guaranteed accurate timing)
+        if (!isDefaultInitialization) this._updateAriaOrientation(container);
+        this._setProcessingState(container, true);
+        if (!isDefaultInitialization) this._preserveContentHeight(container);
+
         target.removeAttribute('data-default');
         target.removeAttribute('data-inview-default');
 
         const tabId = target.dataset.open;
-        const content = this.find(`:scope > [data-content] > [data-tab="${tabId}"]`, container);
+        const content = this._getDirectPanel(container, tabId);
 
         this.dispatchLifecycle('tabOpening', {target, event, container, id: tabId});
 
@@ -1161,8 +1184,8 @@ class YaiTabs extends YaiCore {
 
             if (url) {
                 this._contentLoadStates.set(content, {
-                    button: this.find(':scope > [data-controller] [data-open].active', container),
-                    content: this.find(':scope > [data-content] > [data-tab].active', container),
+                    button: this._getDirectActiveButton(container),
+                    content: this._getDirectActivePanel(container),
                 });
             }
 
@@ -1170,7 +1193,7 @@ class YaiTabs extends YaiCore {
 
             // Update button states
             if (autoAccessibility) {
-                this.findAll(':scope > [data-controller] [data-open]', container).forEach(btn => {
+                this._getDirectButtons(container).forEach(btn => {
                     btn.setAttribute('aria-selected', 'false');
                     btn.setAttribute('tabindex', '-1');
                 });
@@ -1182,7 +1205,7 @@ class YaiTabs extends YaiCore {
             content.classList.add('active');
 
             // Set opened tab as default for its component
-            this._setLastActiveTab(container);
+            this._setLastActiveTab(container, target);
 
             if (autoAccessibility) {
                 content.removeAttribute('aria-hidden'); // Make visible to screen readers
@@ -1209,10 +1232,7 @@ class YaiTabs extends YaiCore {
             this._initializeNestedDefaults(content);
 
             this._markRootContainer(container, true);
-
-            if (!isDefaultInitialization) {
-                this._setProcessingState(container, false);
-            }
+            this._setProcessingState(container, false);
 
             // Load dynamic content if data-url is specified
             if (url) {
@@ -1345,9 +1365,9 @@ class YaiTabs extends YaiCore {
         existing?.button?.remove();
 
         const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'yai-abort-loading';
         button.setAttribute('data-yai-abort-control', '');
+        button.type = 'button';
+        button.className = 'yai-abort-loading yai-invisible';
         button.textContent = container.dataset.abortLoadingLabel
             || abortConfig.dataset.abortLoadingLabel
             || 'Cancel loading';
@@ -1355,7 +1375,14 @@ class YaiTabs extends YaiCore {
 
         container.classList.add('yai-has-abort-loading');
         container.append(button);
+
         this._abortButtons.set(content, {controller, button});
+
+        this.debounce(() => {
+            if (!button.isConnected) return;
+            button.classList.remove('yai-invisible');
+            button.classList.add('yai-fade-in');
+        }, 1000, `abort-control-${container.id}`);
     }
 
     /** Remove a cancel control only when its request is the one that settled. */
@@ -1679,9 +1706,10 @@ class YaiTabs extends YaiCore {
         }
     }
 
-    _setLastActiveTab(container) {
+    _setLastActiveTab(container, activeButton = null) {
         const getTabWrapper = container.matches(this.config.rootSelector) ? container : container.closest(`${this.config.rootSelector}`);
-        const activeButton = getTabWrapper.querySelector(`:scope > [data-controller] [${this.tabOpenAttribute}].active`);
+        activeButton = activeButton || this._getDirectController(getTabWrapper)
+            ?.querySelector(`[${this.tabOpenAttribute}].active`);
         if (activeButton) {
             getTabWrapper.dataset.lastActive = activeButton.getAttribute(this.tabOpenAttribute);
         }
@@ -1787,10 +1815,15 @@ class YaiTabs extends YaiCore {
     _removeActive(target, container, selectors = ['[data-open]', '[data-tab]']) {
         const selectorButton = [ selectors[0] || '[data-open]', selectors[1] || '[data-tab]' ]
 
-        // Use :scope to target direct children within THIS container's elements
+        // Direct controller/content children are the component contract. Avoid
+        // a scoped selector walk through a potentially very deep tab tree.
+        const controller = this._getDirectController(container);
+        const contentArea = this._getDirectContent(container);
         const elements = [
-            this.find(`:scope > [data-controller] .active${selectorButton[0]}`, container),
-            this.find(`:scope > [data-content] > .active${selectorButton[1]}`, container),
+            Array.from(controller?.querySelectorAll(selectorButton[0]) || [])
+                .find(element => element.classList.contains('active')) || null,
+            Array.from(contentArea?.children || [])
+                .find(element => element.matches?.(selectorButton[1]) && element.classList.contains('active')) || null,
         ];
 
         // For closing tabs, trigger exit animation first
@@ -2012,59 +2045,6 @@ class YaiTabs extends YaiCore {
     }
 
     /**
-     * Get route data for a given data-ref-path
-     *
-     * @param {string} targetRef - The ref-path to find (e.g., "lvl-2-tabs-repeat")
-     * @param {Element} [containerElement=document] - Root element to search within
-     * @returns {Object} Path data with parents, target, and reconstruction info
-     */
-    static getRefPath(targetRef, containerElement = document) {
-        if (!targetRef) {
-            return { parents: [], target: null, fullPath: [], error: 'No target reference provided' };
-        }
-
-        // Find the target tab container with the specified ref-path
-        const targetContainer = containerElement.querySelector(`[data-yai-tabs][data-ref-path="${targetRef}"]`);
-        if (!targetContainer) {
-            return { parents: [], target: null, fullPath: [], error: `Target ref-path "${targetRef}" not found` };
-        }
-
-        const pathChain = [];
-        let openerChain = {};
-        let currentElement = targetContainer;
-
-        // Walk up the DOM to find parent tab containers
-        while (currentElement) {
-            // Find the tab panel that contains this container
-            const parentTabPanel = currentElement.closest('[data-tab]');
-            if (!parentTabPanel) break;
-
-            // Find the tab container that owns this panel
-            const parentTabContainer = parentTabPanel.closest(`[data-yai-tabs]`);
-            if (!parentTabContainer) break;
-
-            // Get the ref-path of the parent container
-            const parentRefPath = parentTabContainer.dataset.refPath;
-            if (parentRefPath) {
-                pathChain.unshift(parentRefPath); // Add to beginning for correct order
-                // Get the opener ID
-                openerChain[parentRefPath] = parentTabPanel.dataset.originalId || parentTabPanel.dataset.tab;
-            }
-
-            // Move up: start from the parent tab panel, then look for the next level up
-            currentElement = parentTabPanel.parentElement?.closest(`[data-yai-tabs]`);
-        }
-
-        return {
-            opener: openerChain,
-            parents: pathChain,
-            target: targetRef,
-            fullPath: [...pathChain, targetRef],
-            container: targetContainer
-        };
-    }
-
-    /**
      * Clear the URL reconstruction cache
      * Should be called whenever routeMap changes to prevent stale deep-link URLs
      */
@@ -2135,6 +2115,59 @@ class YaiTabs extends YaiCore {
         YaiTabs._urlReconstructionCache.set(cacheKey, result);
 
         return result;
+    }
+
+    /**
+     * Get route data for a given data-ref-path
+     *
+     * @param {string} targetRef - The ref-path to find (e.g., "lvl-2-tabs-repeat")
+     * @param {Element} [containerElement=document] - Root element to search within
+     * @returns {Object} Path data with parents, target, and reconstruction info
+     */
+    static getRefPath(targetRef, containerElement = document) {
+        if (!targetRef) {
+            return {parents: [], target: null, fullPath: [], error: 'No target reference provided'};
+        }
+
+        // Find the target tab container with the specified ref-path
+        const targetContainer = containerElement.querySelector(`[data-yai-tabs][data-ref-path="${targetRef}"]`);
+        if (!targetContainer) {
+            return {parents: [], target: null, fullPath: [], error: `Target ref-path "${targetRef}" not found`};
+        }
+
+        const pathChain = [];
+        let openerChain = {};
+        let currentElement = targetContainer;
+
+        // Walk up the DOM to find parent tab containers
+        while (currentElement) {
+            // Find the tab panel that contains this container
+            const parentTabPanel = currentElement.closest('[data-tab]');
+            if (!parentTabPanel) break;
+
+            // Find the tab container that owns this panel
+            const parentTabContainer = parentTabPanel.closest(`[data-yai-tabs]`);
+            if (!parentTabContainer) break;
+
+            // Get the ref-path of the parent container
+            const parentRefPath = parentTabContainer.dataset.refPath;
+            if (parentRefPath) {
+                pathChain.unshift(parentRefPath); // Add to beginning for correct order
+                // Get the opener ID
+                openerChain[parentRefPath] = parentTabPanel.dataset.originalId || parentTabPanel.dataset.tab;
+            }
+
+            // Move up: start from the parent tab panel, then look for the next level up
+            currentElement = parentTabPanel.parentElement?.closest(`[data-yai-tabs]`);
+        }
+
+        return {
+            opener: openerChain,
+            parents: pathChain,
+            target: targetRef,
+            fullPath: [...pathChain, targetRef],
+            container: targetContainer
+        };
     }
 
     /**

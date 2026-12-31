@@ -1,8 +1,68 @@
 <div data-content-fragment>
-  <h2>YEH — Yai Event Hub</h2>
-  <p>YEH is the event-routing foundation below the components. These examples are for understanding delegation and scoped action handling rather than for a visual component gallery.</p>
-</div>
-<div class="grid">
-  <article class="card"><span class="tag">Demo</span><h3>RadioActive YEH</h3><p>Interactive event examples, including nested actionable elements and an event log.</p><a href="../yeh/radioactive/" data-catalogue-href="yeh/radioactive/">Open RadioActive YEH</a></article>
-  <article class="card"><span class="tag">Pattern</span><h3>Multi-handler orchestration</h3><p>Global fallback, closest-scope routing, a layer added after initialization, and action-level debouncing.</p><a href="../yeh/multi-handler/" data-catalogue-href="yeh/multi-handler/">Open multi-handler demo</a></article>
+  <div class="panel-wrap">
+    <div class="panel" data-swipe-ignore>
+
+      <div class="nested-tabs" data-yai-tabs data-theme="default" data-color-scheme="light" data-color-accent="secondary" data-closable="false" data-ref-path="examples-yeh">
+        <nav data-controller>
+          <button data-open="1" data-default>YEH</button>
+          <a href="./content/yeh-radioactive.html" data-open="radioactive" data-min-load="750"  data-post-delay="750">RadioActive</a>
+        </nav>
+        <div data-content>
+          <div data-tab="1" data-spaceless>
+            <div class="panel-body">
+              <h2>YEH — Yai Event Hub</h2>
+              <p>
+                Feature-scoped listeners (<code>body</code> / <code>window</code>), never component-scoped.
+                Configured event types determine the count; nested and injected components resolve scope at event time.
+              </p>
+              <div class="playground">
+                <div class="play-box live-actions-demo">
+                  <h3>Delegated interactions</h3>
+                  <div class="btn-row">
+                    <button class="btn yai-btn-secondary" data-click="ping">Secondary</button>
+                    <button class="btn yai-btn-funky" data-click="spawn-buttons" data-spawn-to="spawn-host-yeh">Spawn more</button>
+                    <button class="btn yai-btn-warning" data-click="clear-log">Clear log</button>
+                    <button class="btn yai-btn-danger yai-fade-in" data-click="clear-buttons" data-spawned-to="spawn-host-yeh" disabled>Clear</button>
+                  </div>
+                  <div id="spawn-host-yeh" class="btn-row ym-0" disabled></div>
+                  <div class="log">
+                    <div class="line"><span class="t">yeh</span> <span class="info">Same body listener. Different actions.</span></div>
+                  </div>
+                </div>
+                <div class="play-box">
+                  <h3>Why this feels fast</h3>
+                  <ul class="ymb-0">
+                    <li>Constant-time dispatch (not proportional to component count)</li>
+                    <li>No listener teardown / re-attach on inject</li>
+                    <li>Debounce / throttle / passive options in one map</li>
+                    <li>Multi-target routing & closest-match resolution</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="note">Open the <strong>RadioActive</strong> demo for a focused playground of the hub patterns.</div>
+            </div>
+          </div>
+
+          <div data-tab="radioactive" data-yai-on-demand="catalogue.radioactive" data-spaceless></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="grid" >
+      <article class="card">
+        <span class="tag ok">Live</span>
+        <h3>RadioActive YEH</h3>
+        <p>Reactivity on steroids — Max Radiation Enabled.</p>
+        <a href="./yeh/radioactive/" data-catalogue-href="yeh/radioactive/">Open RadioActive →</a>
+      </article>
+      <article class="card">
+        <span class="tag alt">Pattern</span>
+        <h3>Multi-handler</h3>
+        <p>Closest-match resolution across nested handlers.</p>
+        <a href="./yeh/multi-handler/" data-catalogue-href="yeh/multi-handler/">Open multi-handler →</a>
+      </article>
+    </div>
+
+  </div>
 </div>

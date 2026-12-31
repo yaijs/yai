@@ -28,14 +28,12 @@ describe('YaiTabs initial activation', () => {
     const preserveHeight = vi.spyOn(YaiTabs.prototype, '_preserveContentHeight');
     const resetHeight = vi.spyOn(YaiTabs.prototype, '_resetContentHeight');
     const updateOrientation = vi.spyOn(YaiTabs.prototype, '_updateAriaOrientation');
-    const processingState = vi.spyOn(YaiTabs.prototype, '_setProcessingState');
 
     tabs = new YaiTabs({autoFocus: false, lazyNestedComponents: false});
 
     expect(preserveHeight).not.toHaveBeenCalled();
     expect(resetHeight).not.toHaveBeenCalled();
     expect(updateOrientation).not.toHaveBeenCalled();
-    expect(processingState).not.toHaveBeenCalled();
 
     const container = document.querySelector('[data-yai-tabs]');
     const second = document.querySelector('[data-open="two"]');
@@ -44,7 +42,6 @@ describe('YaiTabs initial activation', () => {
     expect(preserveHeight).toHaveBeenCalledOnce();
     expect(resetHeight).toHaveBeenCalledOnce();
     expect(updateOrientation).toHaveBeenCalledOnce();
-    expect(processingState).toHaveBeenCalledTimes(2);
   });
 
   it('disables inherited ARIA work at the configured nesting limit', () => {

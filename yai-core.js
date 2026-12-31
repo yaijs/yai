@@ -27,6 +27,10 @@ class YaiCore {
                 throw new Error(`YaiCore: lifecycle hook "${name}" was removed; use a current canonical lifecycle name.`);
             }
         }
+        if (customConfig.tabSwitchHeightGuard != null
+            && typeof customConfig.tabSwitchHeightGuard !== 'string') {
+            throw new TypeError('YaiCore: "tabSwitchHeightGuard" must be a CSS selector string or null.');
+        }
 
         // Shared configuration with sensible defaults
         const baseConfig = this.getDefaultConfig();
@@ -61,6 +65,7 @@ class YaiCore {
          */
         this.events = null;
         this._isDestroyed = false;
+        this._pendingHooks = [];
     }
 
     /**
@@ -68,9 +73,12 @@ class YaiCore {
      */
     getDefaultConfig() {
         return {
-            // Dynamic content
+            // Enable fetching URLs using `data-url` attribute on tab opener button.
             dynamicContent: true,
             errorPlaceholder: 'Failed to load content',
+            // Optional exact selector for one layout owner whose direct content
+            // receives the temporary tab-switch height guard.
+            tabSwitchHeightGuard: null,
 
             // HTML sanitization - configurable list of elements to remove
             dangerousElements: ['script', 'object', 'embed', 'link[rel="import"]'],
@@ -108,13 +116,7 @@ class YaiCore {
                 // in tabs, where devs can hook in
                 eventClick: null,
                 eventKeydown: null,
-                eventInput: null,
-                eventChange: null,
-                eventSubmit: null,
-                eventBlur: null,
-                eventFocus: null,
                 eventHashchange: null,
-                eventHashchangeSwitched: null,
                 // Essential hooks only
                 routeLoading: null,     // On hash change, while opening tabs based on location.hash
                 routeLoaded: null,      // When hash-based routing completes, remove page loader
@@ -191,19 +193,29 @@ class YaiCore {
             this._safeShallowMerge(methods, options.methods);
         }
 
-        // Keep the historical bridge available regardless of whether a callback
+        // Keep the bridge available regardless of whether a callback
         // is configured; global mouse listeners resolve this method by name.
         methods.globalMouseWatch = (...args) => this.globalMouseWatch(...args);
 
         const finalOptions = {
             ...eventOptions,
             ...options,
+            callable: {
+                ...this.config.callable,
+                ...(options.callable || {}),
+            },
             actionableAttributes: eventOptions.actionableAttributes,
             methods: methods,
             enableHandlerValidation: true
         };
 
         this.events = new YEH(selectors, aliases, finalOptions);
+
+        for (const {hookName, callback} of this._pendingHooks) {
+            this.events.hook(hookName, callback, this.events);
+        }
+
+        this._pendingHooks.length = 0;
 
         return this.events;
     }
@@ -230,6 +242,7 @@ class YaiCore {
 
         for (const selector in setListener) {
             const listeners = setListener[selector];
+
             listeners.forEach(listener => {
                 if (typeof listener === 'string') {
                     events.add(listener);
@@ -686,6 +699,33 @@ class YaiCore {
     }
 
     /**
+     * Promote an encoded route from a query parameter into location.hash.
+     * Useful for crawlers and share targets that do not retain URL fragments.
+     * Leaves unrelated query parameters intact and returns whether it changed
+     * the current URL. Call before a hash-based router initializes.
+     */
+    static promoteQueryRouteToHash(parameter = 'yaiq') {
+        if (typeof window === 'undefined'
+            || typeof window.history?.replaceState !== 'function'
+            || !parameter
+        ) {
+            return false;
+        }
+
+        const requestUrl = new URL(window.location.href);
+        const queryRoute = requestUrl.searchParams.get(parameter);
+        if (window.location.hash || !queryRoute) return false;
+
+        const entries = [...new URLSearchParams(queryRoute)].filter(([key, value]) => key && value);
+        if (!entries.length) return false;
+
+        requestUrl.searchParams.delete(parameter);
+        requestUrl.hash = new URLSearchParams(entries).toString();
+        window.history.replaceState(null, '', requestUrl);
+        return true;
+    }
+
+    /**
      * Update URL hash from routeMap (immediate)
      * @param {Element} container - Optional container to determine history mode
      * @param {boolean} forceReplace - Force replace state (for programmatic sync)
@@ -726,32 +766,42 @@ class YaiCore {
     }
 
     /**
-     * Set minimum height on content area to prevent layout shifts
-     * @param {Element} container - Container element
-     * @param {string} selector - Content selector (default: '[data-content]')
+     * Resolve the element that should carry the temporary height token.
+     * Preference:
+     *   1. Explicit `tabSwitchHeightGuard` selector (first match inside container).
+     *   2. Nearest [data-yai-tabs] ancestor of container.
+     *   3. Matching [data-yai-tabs] child of container.
+     * Returns null when none exists.
      */
-    _preserveContentHeight(container, selector='[data-content]') {
-        const content = this.find(selector, container);
-        if (content) {
-            const currentHeight = content.offsetHeight;
-            if (currentHeight > 0) {
-                content.style.minHeight = currentHeight + 'px';
-            }
+    _findPreserveContentHeight(container = document) {
+        const selector = this.config.tabSwitchHeightGuard;
+        if (typeof selector === 'string' && selector.trim()) {
+            const match = container.querySelector(selector);
+            if (match) return match;
         }
+        if (!this.config.rootSelector) return;
+
+        const parent = container.closest?.(this.config.rootSelector);
+        if (parent) return parent;
+
+        const child = container.querySelector?.(this.config.rootSelector);
+        return child || null;
     }
 
-    /**
-     * Reset content height constraints and force recalculation
-     * @param {Element} container - Container element
-     * @param {string} selector - Content selector (default: '[data-content]')
-     */
-    _resetContentHeight(container, selector='[data-content]') {
-        const content = this.find(selector, container);
-        if (content) {
-            content.style.minHeight = '';
-            content.style.height = '';
-            content.offsetHeight;
-        }
+    _preserveContentHeight(container = document) {
+        const owner = this._findPreserveContentHeight(container);
+        if (!owner) return;
+
+        const height = owner.offsetHeight;
+        owner.style.setProperty('--yai-tabs-content-guard-height', `${height}px`);
+    }
+
+    _resetContentHeight(container = document) {
+        const owner = this._findPreserveContentHeight(container);
+        if (!owner) return;
+
+        owner.style.removeProperty('--yai-tabs-content-guard-height');
+        owner.offsetHeight; // force layout flush so the token is gone before paint
     }
 
     /**
@@ -979,15 +1029,18 @@ class YaiCore {
      */
     _executeHook(hookName, context = {}, instance = this) {
         if (!this.events || typeof this.events._executeHook !== 'function') {
-            // Events not initialized - normalize the legacy function and modern
-            // array forms to the same callable contract as YEH.
-            const hook = this.config?.callable?.[hookName];
-            const callbacks = YaiCore._normalizeCallable(hook);
+            const queued = this._pendingHooks
+                .filter(entry => entry.hookName === hookName)
+                .map(entry => entry.callback);
+            const configured = YaiCore._normalizeCallable(this.config?.callable?.[hookName]);
+            const callbacks = [...configured, ...queued];
+
             if (!callbacks.length) return undefined;
             const results = callbacks.map(callback => callback(context, instance));
-            return Array.isArray(hook) ? results : results[0];
+            return Array.isArray(this.config?.callable?.[hookName]) ? results : results[0];
         }
-        return this.events._executeHook(hookName, context, instance);
+        const targetInstance = (instance === this) ? this.events : instance;
+        return this.events._executeHook(hookName, context, targetInstance);
     }
 
     /**
@@ -1009,17 +1062,35 @@ class YaiCore {
      */
     hook(hookName, callback, instance = this) {
         if (!this.events) {
-            // Events not initialized - store hook in config.callable directly
-            if (!this.config.callable) {
-                this.config.callable = {};
+            for (const cb of YaiCore._normalizeCallable(callback)) {
+                this._pendingHooks.push({hookName, callback: cb});
             }
-            this.config.callable[hookName] = [
-                ...YaiCore._normalizeCallable(this.config.callable[hookName]),
-                ...YaiCore._normalizeCallable(callback)
-            ];
             return this;
         }
-        this.events.hook(hookName, callback, instance);
+        const targetInstance = instance === this ? this.events : instance;
+        this.events.hook(hookName, callback, targetInstance);
+        return this;
+    }
+
+    unhook(hookName, callback) {
+        if (!this.events) {
+            this._pendingHooks = this._pendingHooks.filter(
+                entry => !(entry.hookName === hookName && entry.callback === callback)
+            );
+            return this;
+        }
+        this.events.unhook(hookName, callback, this.events);
+        return this;
+    }
+
+    clearHooks(hookName) {
+        if (!this.events) {
+            this._pendingHooks = hookName
+                ? this._pendingHooks.filter(entry => entry.hookName !== hookName)
+                : [];
+            return this;
+        }
+        this.events.clearHooks(hookName, this.events);
         return this;
     }
 

@@ -14,9 +14,6 @@
   [data-yai-tabs][data-behavior] [data-tab] {
       filter: none;
   }
-  [data-yai-tabs][data-nav] nav[data-controller] {
-      display: none;
-  }
   [data-yai-tabs] [data-tab].active {
       min-height: auto;
   }
@@ -52,7 +49,7 @@
         <a href="./index.html">
           <span class="ycon ycon-sparkles ycon-sm ycon-is-left ycon-fix-top-2" aria-hidden="true"></span>
           YaiTabs Demo
-          <span style="margin-left: 10px;font-weight: bolder;" class="yai-badge">v1.0.x</span>
+          <span class="yai-badge">v1.6.x</span>
         </a>
       </h1>
       <hr>
@@ -64,8 +61,18 @@
 
     <!-- Event hub
         Handle events live. -->
-    <div class="section yvent-driven yai-showcase yai-viewport" data-viewport-once>
-      <div data-yai-tabs data-yai-forms data-swipe class="yai-event-hub tab-active" data-theme="default" data-color-accent="dark" data-nav="top" data-behavior="zoom" data-ref-path="event-hub">
+    <div class="section yvent-driven yai-showcase">
+      <div
+        data-yai-tabs
+        data-yai-forms
+        data-swipe
+        class="yai-event-hub"
+        data-theme="default"
+        data-color-accent="dark"
+        data-nav="top"
+        data-behavior="zoom"
+        data-ref-path="event-hub"
+      >
         <nav data-controller class="yai-nav">
           <button data-open="home" class="yai-tab-btn" data-default>
             <span class="yai-icon ycon-is-left">🏠</span> Event Hub
@@ -375,7 +382,7 @@
     <!-- Controlable
           Standard Tabs markup -->
     <div class="section section-tabs yai-viewport" data-viewport-once>
-      <div data-yai-tabs data-abort-loading data-yai-forms id="demo-tabs" data-nav="top" class="yai-nested" data-behavior="blur" data-theme="default">
+      <div data-yai-tabs data-abort-loading data-yai-forms id="demo-tabs" data-swipe data-nav="top" class="nested-tabs" data-behavior="fade" data-theme="default">
         <!-- Control center -->
         <header data-tabs-header data-swipe-ignore>
           <div data-header-content class="yai-btn-dark yp-2">
@@ -389,7 +396,7 @@
                         <span class="ycon ycon-clapper-board ycon-xxs ycon-is-left ycon-fix-top-1" aria-hidden="true"></span>
                         Run
                       </button>
-                      <button type="button" class="autoswitch-abort-button" data-action="abortAutoSwitch">
+                      <button type="button" class="btn yai-btn-danger autoswitch-abort-button " data-class="autoswitch-abort-button" data-action="abortAutoSwitch">
                         <span class="ycon ycon-white-exclamation-mark ycon-xxs" aria-hidden="true"></span>
                         Abort
                       </button>
@@ -648,16 +655,24 @@
 
     <!-- Swipers Paradise -->
     <div class="section sliding-tabs-section yai-viewport" data-viewport-once>
-      <div data-yai-tabs data-theme="default"data-color-scheme="dark" data-color-accent="warning" data-nav="top" data-swipe data-behavior="slide-left">
+      <div
+        data-yai-tabs
+        data-theme="default"
+        data-color-scheme="dark"
+        data-color-accent="warning"
+        data-nav="top"
+        data-swipe
+        data-behavior="slide-left"
+        data-border-style="subtle"
+      >
         <header data-tabs-header data-swipe-ignore>
           <div data-header-content class="yp-2">
             <h2>Swipe Through Hierarchy</h2>
             <hr>
-            <p id="main-swipers-desc">Experience seamless navigation: swipe right to descend and ascend through nested components in auto mode. Shared page-level listeners resolve every level at interaction time.</p>
+            <p id="main-swipers-desc">Experience seamless navigation: swipe right to descend and ascend through nested components in auto mode.</p>
             <div class="yp-0 yai-tools-grid">
-              <pre aria-describedby="main-swipers-desc"><b>Navigation Flow:<br>  Swipe → Descend → Ascend → Complete Circuit</b></pre>
+              <pre class="ymb-0" aria-describedby="main-swipers-desc"><b>Navigation Flow:<br>  Swipe → Descend → Ascend → Complete Circuit</b></pre>
             </div>
-            <p class="ymb-0"><small>✨ Swipe through nested levels - watch the hierarchy resolve automatically!</small></p>
           </div>
         </header>
         <nav data-controller>
@@ -768,7 +783,7 @@
           </div>
           <div data-tab="4" data>
             <div class="yai-slidy yai-slidy-warning draggable ymb-0">
-              <h2 class="ymb-0">Welcome To Swipers Paradise</h2>
+              <h2 class="ymb-0">Welcome To Swypers Paradise</h2>
             </div>
             <div class="yp-3 y-0 ypx-0">
               <div data-yai-tabs data-theme="default" data-behavior="slide-left" data-nav="top" data-color-scheme="dark" data-color-accent="funky" data-swipe>
@@ -1106,8 +1121,8 @@
         Deep Linking -->
     <div id="deeplink-section" class="section linking-section yai-viewport" data-viewport-once>
       <div data-yai-tabs data-behavior="blur" data-theme="default" data-color-accent="neutral" data-nav="top" class="yai-nested" data-ref-path="linking">
-        <nav data-controller>
-          <button data-open="1">
+        <nav data-controller data-variant="secondary">
+          <button data-open="1" data-inview-default>
             <span class="ycon ycon-satellite-antenna ycon-xs ycon-is-left" aria-hidden="true"></span> Architecture
           </button>
           <button data-open="2">
@@ -1123,17 +1138,14 @@
                   <span class="ycon ycon-satellite-antenna ycon-sm ycon-fix-top-1 ycon-is-left" aria-hidden="true"></span>
                   Event Delegation Architecture
                 </h2>
-
                 <div class="yai-arch-feature">
                   <h3>Minimal Event Listeners</h3>
-                  <p>This page configures <strong>10 native listeners</strong> across <code>body</code> and <code>window</code>. Their count is independent of tab count, nesting depth, and fetched content.</p>
+                  <p>This page configures <strong>14 native listeners</strong> across <code>body</code> and <code>window</code>. Their count is independent of tab count, nesting depth, and fetched content.</p>
                 </div>
-
                 <div class="yai-arch-feature">
                   <h3>Configurable Observers</h3>
                   <p>Add custom event listeners and observe them via hooks to handle component-specific events. All listeners are shared across observers for the session.</p>
                 </div>
-
                 <div class="yai-arch-feature">
                   <h3>Centralized Management</h3>
                   <p>This demo routes configured interactions through shared <code>&lt;body&gt;</code> and <code>window</code> listeners via
@@ -1154,7 +1166,6 @@
                 <h2 class="yai-deeplink-title ymb-0">
                   <span class="ycon ycon-link ycon-sm ycon-fix-top-1 ycon-is-left" aria-hidden="true"></span>
                   Deep Linking System
-                  <span class="yai-status-badge">Stable</span>
                 </h2>
               </div>
               <hr>
@@ -1212,53 +1223,15 @@
                 </div>
               </div>
             </div>
-          </div>
-        </div>
 
-        <hr class="ym-0">
-
-        <!-- Component Tools -->
-        <div class="yai-tools-section">
-          <div class="yai-tools-grid">
-            <div class="yai-tool-card">
-              <div class="yai-tool-content">
-                <h2>Component Counter</h2>
-                <p>Scan and count all YaiTabs components on the page</p>
-                <div class="yai-tool-action">
-                  <button data-action="countComponents" class="yai-tool-btn">
-                    Count Components
-                  </button>
-                  <span class="yai-tool-result">
-                    Found: <b class="total-components-result">0</b>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div class="yai-tool-card">
-              <div class="yai-tool-content">
-                <h2>Debug Output</h2>
-                <p>Get detailed component information in console</p>
-                <div class="yai-tool-option yai-flex yai-gap-m">
-                  <label class="yai-checkbox-label">
-                    <input type="checkbox" name="listComponentsInConsole">
-                    Enable console.log output
-                  </label>
-                  <label class="yai-checkbox-label">
-                    <input type="checkbox" name="addAnalyzerToConsole">
-                    Add YaiTabsAnalyzer
-                  </label>
-                </div>
-              </div>
-            </div>
+            <a data-action="interceptHref" href="?yaiq=event-hub%3Dhome%26linking%3D2%26main-tabs%3D3%26styles%3D1%26s-red%3D3%26lvl-1-tabs%3D4%26s-blue%3D2%26s-dark%3D4%26s-mixed%3D1%26s-m-blue%3D1%26lvl-2-tabs-repeat%3D2%26s-m-dark%3D1%26lvl-3-tabs-repeat%3D3%26sub-s-blue%3D1%26lvl-4-tabs-repeat%3D1%26s-2-r%3D1%26y-s-light%3D1">Manual link</a>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Deep Nested
-         Extended Tabs markup -->
-    <div class="section section-tabs yai-viewport" data-viewport-once>
+    <!-- Deep Nested Extended Tabs markup -->
+    <div class="section section-overview-tabs yai-viewport" data-viewport-once>
       <div data-yai-tabs data-theme="default" data-nav="top" data-behavior="blur" data-history-mode="replace" data-ref-path="main-tabs">
         <!-- Tab controller -->
         <nav data-controller data-align="left">
@@ -1423,7 +1396,7 @@
             <!-- Nested level 1 -->
             <div data-yai-tabs data-behavior="fade" data-nav="left" data-ref-path="lvl-1-tabs">
               <nav data-controller>
-                <button data-open="1">A11y Basics</button>
+                <button data-open="1">Accessibility</button>
                 <button data-open="2">Deep Nesting</button>
                 <button data-open="3">Keyboard Model</button>
                 <button data-open="4">Deep Nesting Dark</button>
@@ -1432,7 +1405,7 @@
               <div data-content>
                 <!-- L1 TAB 1 -->
                 <div data-tab="1">
-                  <h3>A11y Basics</h3>
+                  <h3>Accessibility Basics</h3>
                   <ul>
                     <li><code>role="tablist"</code> on the <code>nav</code>, <code>role="tab"</code> on buttons, <code>role="tabpanel"</code> on panels.</li>
                     <li>Each tab button has <code>aria-controls</code> and each panel <code>aria-labelledby</code>.</li>
@@ -1761,10 +1734,9 @@
       </div>
     </div>
 
-    <!-- Theming showcase
-          Styles / Theming examples -->
+    <!-- Theming showcase Styles / Theming examples -->
     <div class="section section-styles yai-viewport" data-viewport-once>
-      <div data-yai-tabs data-theme="default" data-color-scheme="dark" data-nav="top" data-behavior="fade" data-ref-path="styles">
+      <div data-yai-tabs data-theme="default" data-color-scheme="dark" data-color-accent="danger" data-nav="top" data-behavior="fade" data-ref-path="styles">
         <nav data-controller>
           <button data-open="1"><span>Colors</span></button>
           <button data-open="2"><span>Theming</span></button>
@@ -1773,7 +1745,7 @@
           <div data-tab="1">
 
             <!-- Styles 1 -->
-            <div data-yai-tabs data-color-scheme="light" data-behavior="slide-up" data-nav="top" data-ref-path="s-red">
+            <div data-yai-tabs data-color-scheme="dark" data-behavior="slide-up" data-nav="top" data-ref-path="s-red">
               <nav data-controller data-grow>
                 <button data-open="1">Default</button>
                 <button data-open="2">Default 2</button>
@@ -1803,7 +1775,7 @@
 
             <hr>
             <!-- Styles 2 Blue -->
-            <div data-yai-tabs data-color-scheme="light" data-behavior="slide-right" data-nav="top" data-lazy-swipe data-swipe data-color-accent="primary" data-ref-path="s-blue">
+            <div data-yai-tabs data-color-scheme="dark" data-behavior="slide-right" data-nav="top" data-lazy-swipe data-swipe data-color-accent="primary" data-ref-path="s-blue">
               <nav data-controller data-grow>
                 <button data-open="1">Blue Swiper</button>
                 <button data-open="2">Swiper 2</button>
@@ -1911,7 +1883,7 @@
                                           <h2>More red, but danger</h2>
 
                                           <div data-yai-tabs data-behavior="slide-down" data-nav="left" data-color-accent="success" data-color-scheme="light" data-ref-path="y-s-light">
-                                            <nav data-controller data-nav-button="center">
+                                            <nav data-controller data-nav="center">
                                               <button data-open="1">Level 7: Light</button>
                                               <button data-open="2">Next</button>
                                             </nav>
@@ -2039,19 +2011,20 @@
 
     <!-- Swipers Paradise (Mad Edition) -->
     <div class="section sliding-madness-section yai-viewport" data-viewport-once>
-      <div data-yai-tabs data-abort-loading data-accessibility="false" data-behavior="instant" data-yai-forms data-theme="default" data-nav="top" data-color-scheme="dark" data-color-accent="warning" data-swipe>
+      <div data-yai-tabs data-abort-loading data-accessibility="false" data-behavior="instant" data-yai-forms data-theme="default" data-nav="top" data-color-scheme="dark" data-color-accent="warning" data-swipe data-border-style="subtle">
         <header data-tabs-header data-swipe-ignore>
           <div data-header-content class="yp-2">
-            <h2>Swipe to Infinity <small class="yai-badge yai-badge-warning">Experimental</small></h2>
+            <h2 class="yai-flex yai-justify-between yai-align-center">
+              Swipe to Infinity <small class="yai-badge yai-badge-warning">Experimental</small>
+            </h2>
             <hr>
             <p id="mad-swipers-desc">
               Pushing the limits: deeply nested components via recursive AJAX. Proves event delegation scales without adding listeners.
               <br><small><em>Runs with <code>data-accessibility="false"</code> and <code>data-behavior="instant"</code> to isolate event orchestration from browser rendering and ARIA overhead. Keep accessibility enabled in production.</em></small>
             </p>
             <div class="yp-0 yai-tools-grid">
-              <pre aria-describedby="mad-swipers-desc"><b>Cheatsheet:<br>  D → Dynamic » D → E → E → Recursive Swipe « ∞</b></pre>
+              <pre class="ymb-0" aria-describedby="mad-swipers-desc"><b>Cheatsheet:<br>  D → Dynamic » D → E → E → Recursive Swipe ∞</b></pre>
             </div>
-            <p class="ymb-0"><small>🎪 Just a gimmick to prove the point - because why not test the absolute limits?</small></p>
           </div>
         </header>
         <nav data-controller>
@@ -2089,10 +2062,19 @@
                 </div>
                 <div class="ynforcer-starter yp-1">
                   <div class="ynforcer-controller ynforcer-controller-group">
+                    <!-- Config loop -->
                     <label for="SearchAndClickLoops">
                       <strong>Loops:</strong>
                     </label>
-                    <input type="number" id="SearchAndClickLoops" name="SearchAndClick[loops]" value="1" min="1" max="100" step="1" data-input="handleYaiState" data-yai-state-util aria-describedby="loop-hint">
+                    <input type="number" id="SearchAndClickLoops" name="SearchAndClick[loops]"
+                      value="3"
+                      min="1"
+                      max="100"
+                      step="1"
+                      data-input="handleYaiState"
+                      data-yai-state-util
+                      aria-describedby="loop-hint"
+                    >
                     <small class="yai-flex ynforcer-controller-group-item label">
                       Steps: <span id="searchAndClickCalculated">0</span>
                     </small>
@@ -2200,7 +2182,7 @@
           </div>
           <div data-tab="4" data-spaceless>
             <div class="yai-slidy yai-slidy-warning draggable ymb-0">
-              <h2 class="ymb-0">Welcome To Swipers Paradise</h2>
+              <h2 class="ymb-0">Welcome To Swypers Paradise</h2>
             </div>
             <div class="yp-3">
               <div data-yai-tabs data-behavior="instant" data-theme="default" data-nav="top" data-color-scheme="dark" data-color-accent="funky" data-swipe>
@@ -2517,133 +2499,41 @@
       </div>
     </div>
 
-    <!-- YaiViewport demo
-          Lazy content made easy -->
-    <div class="section lazy-tabs-section yai-viewport" data-viewport-once>
-      <div data-yai-tabs id="lazy-tabs-demo" data-nav="top" data-color-accent="danger" data-theme="default">
-        <nav data-controller>
-          <button data-open="1">Tab A 1</button>
-          <button data-open="2" data-inview-default>Tab B 1</button>
-        </nav>
-        <div data-content>
-          <!-- ROOT / TAB 1 (manual) -->
-          <div data-tab="1">
-            <div class="lazy-chunky ymb-0">
-              <p class="lazy-title">Chunk 1 — Intro</p>
-              <p>This first panel is opened manually. Scroll down to let the next panel wake up on its own.</p>
-              <ul>
-                <li>Each section is a “lazy chunk”.</li>
-                <li>Auto-open only happens when the chunk becomes visible.</li>
-              </ul>
-            </div>
-            <div class="lazy-notey ymb-0">
-              Tip: use this tab to compare manual vs. auto behavior.
+    <!-- Component Tools -->
+    <div class="section component-counter yai-viewport" data-color-scheme="dark" data-viewport-once>
+      <div class="yai-tools-section">
+        <div class="yai-tools-grid">
+          <div class="yai-tool-card">
+            <div class="yai-tool-content">
+              <h2>Component Counter</h2>
+              <p>Scan and count all YaiTabs components on the page</p>
+              <div class="yai-tool-action">
+                <button data-action="countComponents" class="yai-tool-btn">
+                  Count Components
+                </button>
+                <span class="yai-tool-result yp-1">
+                  Found: <b class="total-components-result">0</b>
+                </span>
+              </div>
             </div>
           </div>
-          <!-- ROOT / TAB 2 (auto via data-inview-default on its button) -->
-          <div data-tab="2">
-            <div class="lazy-chunk">
-              <p class="lazy-title">Chunk 2 — Lazy content starts</p>
-              <p>As soon as this area enters the viewport, <strong>Tab B 1</strong> opens. Keep scrolling to let nested chunks take over one by one.</p>
-              <p class="lazy-notey ymb-0">Threshold is low, so slow scrolling makes the sequence obvious.</p>
-            </div>
-            <div data-yai-tabs data-color-accent="danger">
-              <nav data-controller>
-                <button data-open="1">Tab A 2</button>
-                <button data-open="2">Tab B 2</button>
-                <button data-open="3" data-inview-default>Tab 3 2</button>
-              </nav>
-              <div data-content>
-                <!-- L2 / A (manual) -->
-                <div data-tab="1">
-                  <div class="lazy-chunk">
-                    <p class="lazy-title">Chunk 2A — Manual branch</p>
-                    <p class="ymb-0">Switch here any time to compare with the auto-opening flow.</p>
-                  </div>
-                </div>
-                <!-- L2 / B (contains level 3 tabs) -->
-                <div data-tab="2">
-                  <div class="lazy-chunk">
-                    <p class="lazy-title">Chunk 2B — Nested tabs inside</p>
-                    <p class="ymb-0">This panel contains another tab group. It won’t auto-open by itself; keep scrolling to reach the next lazy chunk.</p>
-                  </div>
-                  <div data-yai-tabs>
-                    <nav data-controller>
-                      <button data-open="1">Tab A 3</button>
-                      <button data-open="2">Tab B 3</button>
-                      <button data-open="3">Tab 3 3</button>
-                    </nav>
-                    <div data-content>
-                      <div data-tab="1">
-                        <div class="lazy-chunk">
-                          <p class="lazy-title">Chunk 3A — Static panel</p>
-                          <p class="ymb-0">Use arrow keys inside the tablist to navigate this level.</p>
-                        </div>
-                      </div>
-                      <div data-tab="2">
-                        <div class="lazy-chunk">
-                          <p class="lazy-title">Chunk 3B — Static panel</p>
-                          <p class="ymb-0">Just more content to click through; no auto-open here.</p>
-                        </div>
-                      </div>
-                      <div data-tab="3">
-                        <div class="lazy-chunk">
-                          <p class="lazy-title">Chunk 3C — End of this branch</p>
-                          <p class="ymb-0">Nothing else to see here.</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <!-- L2 / 3 (auto via data-inview-default on its button) -->
-                <div data-tab="3">
-                  <div class="lazy-chunk">
-                    <p class="lazy-title">Chunk 2C — Auto-open example</p>
-                    <p class="ymb-0">This panel opens itself when it becomes visible. Below is one more nested set using a dark color scheme.</p>
-                  </div>
-                  <div data-yai-tabs data-color-scheme="dark">
-                    <nav data-controller>
-                      <button data-open="1">Tab A 4</button>
-                      <button data-open="2" data-inview-default>Tab B 4</button>
-                      <button data-open="3">Check Markup</button>
-                    </nav>
-                    <div data-content>
-                      <div data-tab="1" data-spaceless>
-                        <div class="yp-3">
-                          <div class="lazy-chunk">
-                            <p class="lazy-title">Chunk 4A — Dark / Manual</p>
-                            <p class="ymb-0">Open this one yourself to compare with the auto panel next to it.</p>
-                          </div>
-                        </div>
-                      </div>
-                      <!-- Dark / auto -->
-                      <div data-tab="2" data-spaceless>
-                        <div class="yp-3">
-                          <div class="lazy-chunk">
-                            <p class="lazy-title">Chunk 4B — Dark / Auto</p>
-                            <p>Opens the moment this tablist comes into view. That’s the lazy content behavior in a nutshell.</p>
-                            <p class="lazy-notey ymb-0">You can still switch manually; auto triggers only fire when the button is actually in view.</p>
-                          </div>
-                        </div>
-                      </div>
-                      <!-- Dark / checklist -->
-                      <div data-tab="3" data-spaceless>
-                        <div class="yp-3">
-                          <div class="lazy-chunk">
-                            <h2 class="lazy-title">YaiViewport - Advanced Viewport Tracking System</h2>
-                            <p>High-performance viewport visibility tracking with spatial optimization for elements.</p>
-                            <p><b>No IntersectionObserver or ResizeObserver is required.</b></p>
-                            <p class="lazy-notey ymb-0">Implementing a lazy tab activator, when components become visible. The auto-open functionality on this page is for demonstration only.</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div> <!-- /dark nested -->
-                </div>
+
+          <div class="yai-tool-card">
+            <div class="yai-tool-content">
+              <h2>Debug Output</h2>
+              <div class="yai-tool-option yai-flex yai-gap-m">
+                <label class="yai-checkbox-label">
+                  <input type="checkbox" name="listComponentsInConsole">
+                  Enable console.log output
+                </label>
+                <label class="yai-checkbox-label">
+                  <input type="checkbox" name="addAnalyzerToConsole">
+                  Add YaiTabsAnalyzer
+                </label>
               </div>
-            </div> <!-- /level 2 tabs -->
-          </div> <!-- /root tab 2 -->
-        </div> <!-- /content -->
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -2668,7 +2558,7 @@
       </ul>
       <hr>
       <p class="ymb-0"><strong>DeepSeek:</strong> <em>"100% correct and follows WAI-ARIA Authoring Practices perfectly. This is exactly how ARIA should be implemented for tab interfaces.
-          <span class="ycon ycon-clapping-hands ycon-xxs" aria-hidden="true"></span>"</em></p>
+        <span class="ycon ycon-clapping-hands ycon-xxs" aria-hidden="true"></span>"</em></p>
       <button class="y-remove-parent" data-action="removeParent" title="Got it, remove the box"></button>
     </div>
 
@@ -2685,7 +2575,7 @@
       <div class="minimal-tab-component">
         <div data-yai-tabs data-theme="minimal" data-behavior="blur" data-nav="top" data-swipe>
           <nav data-controller>
-            <button data-open="1" data-default>Yntro</button>
+            <button data-open="1" data-inview-default>Yntro</button>
             <button data-open="2">Hooks</button>
             <button data-open="3">Swipes</button>
             <button data-open="4">Viewport</button>
@@ -2890,7 +2780,7 @@ viewport.<span class="hljs-title function_">hook</span>(<span class="hljs-string
 
   </main>
 
-  <footer>
+  <footer class="yai-viewport">
     <nav>
         <a href="./../../index.html#examples=tabs">← Examples catalogue</a>
         <small class="ycon ycon-katakana-letter ycon-xs ycon-is-left ycon-is-right"></small>
@@ -2908,389 +2798,214 @@ viewport.<span class="hljs-title function_">hook</span>(<span class="hljs-string
     </div>
   </div>
 
-<script type="module">
-  import {
-    YaiCore,
-    YaiTabs,
-    YaiViewport,
-  } from '../../../../dist/yai-bundle.js';
+  <!-- Scripts go here, DOMConetnt is loaded -->
+  <script type="module">
+    import YaiTabsAnalyzer   from '../../../../utils/debug/yai-tabs-analyzer.js';
+    import YaiAutoSwitch     from '../../../../utils/yai-auto-switch.js';
+    import YaiSearchAndClick from '../../../../utils/yai-search-and-click.js';
+    import {
+      YaiCore,
+      YaiTabs,
+      YaiViewport,
+    } from '../../../../dist/yai-bundle.js';
 
-  import YaiTabsAnalyzer   from '../../../../utils/debug/yai-tabs-analyzer.js';
-  import YaiAutoSwitch     from '../../../../utils/yai-auto-switch.js';
-  import YaiSearchAndClick from '../../../../utils/yai-search-and-click.js';
+    YaiCore.promoteQueryRouteToHash();
 
-  const YaiState = {
-    util: {
-      SearchAndClick: {
-        loops: 1,
-        scroll: true,
-        timeouts: {
-          init: 500, ajax: 350, goIn: 750, loop: 400,
+    const YaiDevice = YaiCore.getUserPreferences();
+
+    const YaiState = {
+      util: {
+        SearchAndClick: {
+          loops: null,
+          scroll: true,
+          timeouts: {
+            init: 500, ajax: 350, goIn: 750, loop: 400,
+          },
+          roadMap: {
+            goIn: [{ open: '4' }, { open: '6' }],
+            loop: [{ open: '4' }, { open: '5' }, { open: '5' }, { open: '6' }],
+            goOut: [{ open: '4' }],
+          }
         },
-        roadMap: {
-          goIn: [{ open: '4' }, { open: '6' }],
-          loop: [{ open: '4' }, { open: '5' }, { open: '5' }, { open: '6' }],
-          goOut: [{ open: '4' }],
+      },
+
+      /**
+       * Parse path string like "Settings[theme]" into components
+       * @private
+       */
+      _parsePath(path) {
+        const match = path.match(/^(\w+)\[(\w+)\]$/);
+        return match ? { utilName: match[1], propName: match[2] } : null;
+      },
+
+      /**
+       * Parse state from HTML elements with data-yai-state-util
+       * Only reads from form inputs - display elements are read-only
+       * Supports path format: data-yai-state-util="Settings[theme]"
+       * Fallback to name attribute for form inputs
+       */
+      parseFromDOM() {
+        const stateElements = document.querySelectorAll('[data-yai-state-util]');
+
+        stateElements.forEach(element => {
+          // Skip non-form elements (display elements are read-only)
+          if (element.tagName !== 'INPUT' && element.tagName !== 'SELECT' && element.tagName !== 'TEXTAREA') {
+            return;
+          }
+
+          // Use data-yai-state-util value if present, otherwise fallback to name
+          const path = element.getAttribute('data-yai-state-util') || element.name || element.id;
+          if (!path) return;
+
+          const parsed = this._parsePath(path);
+          if (!parsed) return;
+
+          const { utilName, propName } = parsed;
+          if (!this.util[utilName]) return;
+
+          // Get typed value based on input type
+          let value = element.value;
+          switch (element.type) {
+            case 'number': value = parseInt(value, 10) || 0; break;
+            case 'checkbox': value = element.checked; break;
+            case 'radio': if (!element.checked) return; break;
+          }
+
+          this.util[utilName][propName] = value;
+        });
+      },
+
+      /**
+       * Sync state values to DOM elements
+       * @private
+       */
+      _syncToDOM(utilName, propName, actualValue) {
+        const path = `${utilName}[${propName}]`;
+        const elements = document.querySelectorAll(
+          `[data-yai-state-util="${path}"], [name="${path}"]`
+        );
+        elements.forEach(element => {
+          if (element.type === 'checkbox') {
+            // Handle checkbox: convert "on"/"off" strings to boolean
+            element.checked = (actualValue === true || actualValue === 'on');
+          } else if (element.tagName === 'INPUT' || element.tagName === 'SELECT' || element.tagName === 'TEXTAREA') {
+            element.value = actualValue;
+          } else {
+            // Display elements (span, div, label, etc.)
+            element.textContent = actualValue;
+          }
+        });
+      },
+
+      /**
+       * Sync all state values to their corresponding DOM elements
+       * Call this on initialization to populate display elements
+       */
+      syncToDOM() {
+        for (const utilName in this.util) {
+          for (const propName in this.util[utilName]) {
+            const value = this.util[utilName][propName];
+            if (value !== null && value !== undefined) {
+              this._syncToDOM(utilName, propName, value);
+            }
+          }
         }
       },
-    },
 
-    /**
-     * Parse path string like "Settings[theme]" into components
-     * @private
-     */
-    _parsePath(path) {
-      const match = path.match(/^(\w+)\[(\w+)\]$/);
-      return match ? { utilName: match[1], propName: match[2] } : null;
-    },
+      set(utilNameOrPath, propNameOrValue, value) {
+        let utilName, propName, actualValue;
 
-    /**
-     * Parse state from HTML elements with data-yai-state-util
-     * Only reads from form inputs - display elements are read-only
-     * Supports path format: data-yai-state-util="Settings[theme]"
-     * Fallback to name attribute for form inputs
-     */
-    parseFromDOM() {
-      const stateElements = document.querySelectorAll('[data-yai-state-util]');
+        // Check if first param is a path like "Settings[theme]"
+        const parsed = this._parsePath(utilNameOrPath);
 
-      stateElements.forEach(element => {
-        // Skip non-form elements (display elements are read-only)
-        if (element.tagName !== 'INPUT' && element.tagName !== 'SELECT' && element.tagName !== 'TEXTAREA') {
+        if (parsed) {
+          // Path format: set('Settings[theme]', 'dark')
+          utilName = parsed.utilName;
+          propName = parsed.propName;
+          actualValue = propNameOrValue;
+        } else {
+          // Separate format: set('Settings', 'theme', 'dark')
+          utilName = utilNameOrPath;
+          propName = propNameOrValue;
+          actualValue = value;
+        }
+
+        if (!this.util[utilName]) {
+          console.warn(`YaiState: util "${utilName}" not found`);
           return;
         }
 
-        // Use data-yai-state-util value if present, otherwise fallback to name
-        const path = element.getAttribute('data-yai-state-util') || element.name || element.id;
-        if (!path) return;
+        this.util[utilName][propName] = actualValue;
+        this._syncToDOM(utilName, propName, actualValue);
+      },
 
-        const parsed = this._parsePath(path);
-        if (!parsed) return;
+      get(utilNameOrPath, propName) {
+        const parsed = this._parsePath(utilNameOrPath);
 
-        const { utilName, propName } = parsed;
-        if (!this.util[utilName]) return;
-
-        // Get typed value based on input type
-        let value = element.value;
-        switch (element.type) {
-          case 'number': value = parseInt(value, 10) || 0; break;
-          case 'checkbox': value = element.checked; break;
-          case 'radio': if (!element.checked) return; break;
-        }
-
-        this.util[utilName][propName] = value;
-      });
-    },
-
-    /**
-     * Sync state values to DOM elements
-     * @private
-     */
-    _syncToDOM(utilName, propName, actualValue) {
-      const path = `${utilName}[${propName}]`;
-      const elements = document.querySelectorAll(
-        `[data-yai-state-util="${path}"], [name="${path}"]`
-      );
-      elements.forEach(element => {
-        if (element.type === 'checkbox') {
-          // Handle checkbox: convert "on"/"off" strings to boolean
-          element.checked = (actualValue === true || actualValue === 'on');
-        } else if (element.tagName === 'INPUT' || element.tagName === 'SELECT' || element.tagName === 'TEXTAREA') {
-          element.value = actualValue;
+        if (parsed) {
+          // Path format: get('Settings[theme]')
+          return this.util[parsed.utilName]?.[parsed.propName];
         } else {
-          // Display elements (span, div, label, etc.)
-          element.textContent = actualValue;
+          // Separate format: get('Settings', 'theme')
+          return this.util[utilNameOrPath]?.[propName];
         }
-      });
-    },
+      }
+    };
 
     /**
-     * Sync all state values to their corresponding DOM elements
-     * Call this on initialization to populate display elements
-     */
-    syncToDOM() {
-      for (const utilName in this.util) {
-        for (const propName in this.util[utilName]) {
-          const value = this.util[utilName][propName];
-          if (value !== null && value !== undefined) {
-            this._syncToDOM(utilName, propName, value);
-          }
-        }
-      }
-    },
+     * Init Viewport Tracker */
+    const yViewport = new YaiViewport({
+      throttle:  { scroll: 120, scrollend: 120 },
+      threshold: { pageTop: 50, pageEnd: 100, pageScrolled: 100, elementVisible: -50 }
+    });
 
-    set(utilNameOrPath, propNameOrValue, value) {
-      let utilName, propName, actualValue;
-
-      // Check if first param is a path like "Settings[theme]"
-      const parsed = this._parsePath(utilNameOrPath);
-
-      if (parsed) {
-        // Path format: set('Settings[theme]', 'dark')
-        utilName = parsed.utilName;
-        propName = parsed.propName;
-        actualValue = propNameOrValue;
-      } else {
-        // Separate format: set('Settings', 'theme', 'dark')
-        utilName = utilNameOrPath;
-        propName = propNameOrValue;
-        actualValue = value;
-      }
-
-      if (!this.util[utilName]) {
-        console.warn(`YaiState: util "${utilName}" not found`);
-        return;
-      }
-
-      this.util[utilName][propName] = actualValue;
-      this._syncToDOM(utilName, propName, actualValue);
-    },
-
-    get(utilNameOrPath, propName) {
-      const parsed = this._parsePath(utilNameOrPath);
-
-      if (parsed) {
-        // Path format: get('Settings[theme]')
-        return this.util[parsed.utilName]?.[parsed.propName];
-      } else {
-        // Separate format: get('Settings', 'theme')
-        return this.util[utilNameOrPath]?.[propName];
-      }
-    }
-  };
-
-  /**
-   * Init Viewport Tracker
-   */
-  const yViewport = new YaiViewport({
-    throttle: { resize: 500, scroll: 150, scrollend: 150 },
-    threshold: {
-      pageTop: 50, pageEnd: 50, pageScrolled: 50, elementLeft: -100, elementLeaving: -150, elementVisible: -250,
-    },
-    set: {
-      selector: {
-        // isLeavingTopClass: null, isLeavingBottomClass: null,
-        hasLeftClass: null, hasLeftTopClass: null, hasLeftBottomClass: null,
-        trackDistance: null, isVisibleAttr: null,
-      }
-    },
-  });
-
-  const YaiDevice = YaiCore.getUserPreferences();
-  const setPointerListener = YaiDevice.hasTouch
-    ? ['touchstart', 'touchmove', 'touchend']
-    : ['mousedown', 'mousemove', 'mouseup'];
-
-  /**
-   * Enhanced YaiTabs Configuration
-   */
-  const tabs = new YaiTabs({
-    autoAccessibility: true,
-    lazyNestedComponents: true,
-    autoFocus: false,
-    events: {
-      enableStats: true,
-      enableHandlerValidation: false,
-      // Page controls subscribe to these events below; no second YEH instance
-      // or additional native body listeners are needed.
-      sharedActions: true,
-      // Swipe owns the pointer stream and adds only its terminal recovery
-      // watcher to window. No duplicate mouseup/touchend registration on body.
-      enableSwipe: {
-        setListener: setPointerListener,
-        config: {
-          axis: YaiDevice.hasTouch ? 'horizontal' : 'auto',
-          boundaryBehavior: {
-            circular: true,
-            descendIntoNested: true,
-            ascendFromNested: true,
+    /**
+     * Enhanced YaiTabs Configuration */
+    const tabs = new YaiTabs({
+      autoAccessibility: true,
+      lazyNestedComponents: true,
+      autoFocus: false,
+      tabSwitchHeightGuard: '[data-content]', // Search in the loading [data-yai-tabs] container
+      events: {
+        enableStats: true,
+        enableHandlerValidation: true,
+        // Page controls subscribe to these events below; no second YEH instance
+        // or additional native body listeners are needed.
+        sharedActions: true,
+        // Swipe owns the pointer stream and adds only its terminal recovery
+        // watcher to window. No duplicate mouseup/touchend registration on body.
+        enableSwipe: {
+          config: {
+            axis: YaiDevice.hasTouch ? 'horizontal' : 'auto',
+            boundaryBehavior: {
+              circular: true,
+              descendIntoNested: true,
+              ascendFromNested: true,
+            },
           },
         },
+        setListener: {
+          window: [{ type: 'hashchange', debounce: 120 }],
+          body: [
+            'click',
+            'keydown',
+            'submit',
+            { type: 'change', debounce: 400 },
+            { type: 'input', debounce: 400 },
+          ],
+        },
       },
-      setListener: {
-        window: [{ type: 'hashchange', debounce: 60 }],
-        body: [
-          'click',
-          'keydown',
-          'submit',
-          { type: 'change', debounce: 400 },
-          { type: 'input', debounce: 400 },
-        ],
-      },
-    },
-  });
+    });
 
-  /**
-   * Track viewport
-   * Lazy elements tracker, no observer
-   */
-  yViewport.track(`
-    .yai-viewport,
-    [data-swipe],
-    .lazy-tabs-section [data-yai-tabs]
-  `)
-  .hook('elementVisibleCheck', ({ element, rect, state, isLeaving, context }) => {
-    const button = element.querySelector(`.yvp-is-visible nav [data-inview-default]`);
-    const checkSiblings = button ? button.parentNode.querySelector('.active[data-open]') : null;
-    if (!checkSiblings) {
-      /** Activate lazy buttons */
-      if (button
-        && tabs.isElementVisible(button)
-        && !button.classList.contains('active')
-        && !button.classList.contains('default-active')
-      ) {
-        // Viewport activation is passive: keep focus where the reader left it.
-        button.dataset.autoFocus = 'false';
-        button.removeAttribute('data-inview-default');
-        button.classList.add('default-active');
-        requestAnimationFrame(() => { button.click() });
-      }
-      /** One-shot tracker, untracks each element, once it becomes visible */
-      const getContainer = element.closest('.yai-viewport[data-viewport-once]');
-      if (getContainer) {
-        getContainer.classList.remove('yai-viewport');
-        getContainer.removeAttribute('data-viewport-once');
-        yViewport._untrackElement(getContainer);
-        yViewport.refreshAll();
-      }
-    }
-  });
-
-  // Created by events.enableSwipe during Tabs initialization.
-  const yaiSwype = tabs.swipe;
-
-  /** Progress follows the newest injected fixture's stable tab-4 panel. */
-  const ynforcerProgress = (() => {
-    let startedAt = 0;
-    let timerId = null;
-    let running = false;
-    let latestNesting = null;
-    let progressElement = null;
-    let loopCount = 0;
-
-    const elapsedSeconds = () => Math.floor((performance.now() - startedAt) / 1000);
-    const render = () => {
-      if (!progressElement?.isConnected || !startedAt) return;
-
-      const depth = latestNesting === null
-        ? 'Preparing first injection'
-        : `Level ${latestNesting + 1} · nesting ${latestNesting}`;
-      progressElement.textContent = `${depth} · ${elapsedSeconds()}s elapsed`;
-    };
-
-    const renderSummary = () => {
-      const summary = progressElement?.closest('[data-tab]')?.querySelector('[data-yai-summary]');
-      const stressRoot = progressElement?.closest('.sliding-madness-section')?.querySelector(':scope > [data-yai-tabs]');
-      if (!summary || !stressRoot || latestNesting === null) return;
-
-      const elapsed = elapsedSeconds();
-      const components = stressRoot.querySelectorAll('[data-yai-tabs]').length;
-      const buttons = stressRoot.querySelectorAll('[data-open]').length;
-      const panels = stressRoot.querySelectorAll('[data-tab]').length;
-      const perLoop = loopCount ? (elapsed / loopCount).toFixed(1) : '0.0';
-      summary.textContent = `Elapsed per loop: ${perLoop}s · Nested components: ${components} · Tab buttons / contents: ${buttons} / ${panels}`;
-      summary.hidden = false;
-    };
-
-    return {
-      start(loops) {
-        window.clearInterval(timerId);
-        document.querySelectorAll('.sliding-madness-section [data-yai-summary]').forEach((summary) => {
-          summary.hidden = true;
-          summary.textContent = '';
-        });
-        startedAt = performance.now();
-        latestNesting = null;
-        progressElement = null;
-        loopCount = Number(loops) || 0;
-        running = true;
-        timerId = window.setInterval(() => render(), 1000);
-      },
-      update(nesting, element) {
-        if (!running || !Number.isFinite(nesting)) return;
-        latestNesting = nesting;
-        progressElement = element;
-        render();
-      },
-      finish() {
-        if (!running) return;
-        running = false;
-        window.clearInterval(timerId);
-        timerId = null;
-        render();
-        renderSummary();
-      },
-    };
-  })();
-
-  const orientationFrames = new WeakMap();
-
-  const isActiveSwipeBranch = (container, root) => {
-    if (!container.querySelector(':scope > [data-controller] [data-open].active')) return false;
-
-    // A nested component only owns the next gesture when every parent panel
-    // between it and the hint root is active. This excludes remembered state
-    // inside hidden sibling panels without relying on layout measurements.
-    let current = container;
-    while (current !== root) {
-      const panel = current.parentElement?.closest('[data-tab]');
-      if (!panel?.classList.contains('active')) return false;
-
-      const parent = panel.parentElement?.closest('[data-yai-tabs]');
-      if (!parent || !root.contains(parent)) return false;
-      current = parent;
-    }
-
-    return true;
-  };
-
-  const handleShowOrientation = (container) => {
-    const root = container.closest('[data-yai-tabs][data-orientation-hint]');
-    if (!root) return;
-
-    // Resolve the deepest *active branch*, not merely the last element that
-    // still has a tab-active marker. Hidden sibling branches retain state so
-    // they must never overwrite the direction for the next gesture.
-    const swipeContainers = [root, ...root.querySelectorAll('[data-yai-tabs][data-swipe]')];
-    const targetContainer = swipeContainers.filter((candidate) => (
-      isActiveSwipeBranch(candidate, root)
-    )).pop() || root;
-
-    const getAxis = !['auto', 'both'].includes(yaiSwype.config.axis)
-      ? yaiSwype.config.axis
-      : yaiSwype.detectAxisFromContainer(targetContainer);
-
-    yaiSwype.showOrientationHint(targetContainer, getAxis);
-  };
-
-  const scheduleOrientationHint = (container, reason = 'unknown') => {
-    const root = container?.closest('[data-yai-tabs][data-orientation-hint]');
-    if (!root) return;
-
-    const pendingFrame = orientationFrames.get(root);
-    if (pendingFrame) cancelAnimationFrame(pendingFrame);
-
-    orientationFrames.set(root, requestAnimationFrame(() => {
-      orientationFrames.delete(root);
-      handleShowOrientation(root);
-    }));
-  };
-
-  /**
-   * Initialize orientation hint after tabs are ready */
-  tabs
-    .hook('afterInit', () => {
+    /** Hooks: YaiTabs */
+    tabs.hook('afterInit', () => {
+      // Init YaiState
       YaiState.parseFromDOM();
-      const rootContainers = document.querySelectorAll('[data-yai-tabs][data-root][data-swipe]');
-      rootContainers.forEach(rootContainer => { scheduleOrientationHint(rootContainer, 'afterInit') });
+      /** Lazy elements tracker, no observer */
+      yViewport.track(`.yai-viewport`);
     })
-    /**
-     * Update orientation hint when content becomes ready */
+    /** Update Ynforcer progress - search and click unit */
     .hook('contentReady', ({ url, container, content }) => {
-      if (container.matches('[data-swipe]')) {
-        yViewport.refreshAll();
-        scheduleOrientationHint(container, 'contentReady');
-      }
-
       // Each injected fixture owns a status in its stable tab-4 panel. The
       // runner opens that panel before descending into the next branch.
       if (url && content.querySelector('.ynforcer-progress')) {
@@ -3298,985 +3013,1119 @@ viewport.<span class="hljs-title function_">hook</span>(<span class="hljs-string
         const progress = content.querySelector('.ynforcer-progress');
         ynforcerProgress.update(Number(injectedContainer?.dataset.nesting), progress);
       }
-    })
-    /**
-     * Global mouse/touch events (event, target, container, context,
-     * yaiSwype.hook: swipeStart, swipeEnd, beforeSwitch, afterSwitch) */
-    .hook('globalMouseWatch', () => {
-      if (yaiSwype.isDragging()) yaiSwype.resetDraggingState();
-    })
-    .hook('searchAndClickFinished', () => ynforcerProgress.finish());
+    }).hook('searchAndClickFinished', () => ynforcerProgress.finish());
 
-  // A swipe can activate a nested default tab while its parent completes the
-  // same switch. Schedule once after both paths settle, so the hint describes
-  // the component that owns the *next* gesture.
-  yaiSwype.hook('afterSwitch', ({ container, switched }) => {
-    if (switched) scheduleOrientationHint(container, 'afterSwitch');
-  });
 
-  /**
-   * Highlights the container where a registered event was fired.
-   * This is the reliable parent element that components are scoped to.
-   *
-   * @param {HTMLElement} container - The parent container element to highlight */
-  const highlightContainer = (container) => {
-    document.querySelectorAll('.latest-event-container').forEach(el =>
-      el.classList.remove('latest-event-container')
-    );
-    if (container?.id) {
-      container.classList.add('latest-event-container');
-      setTimeout(() => container.classList.remove('latest-event-container'), 600);
-    }
-  };
+    /** Hooks: YaiViewport */
+    yViewport.hook('elementVisibleCheck', ({ element, rect, state, isLeaving, context }) => { /* rect, state, isLeaving, context */
+      const button = element.querySelector(`.yvp-is-visible [data-inview-default]`);
+      const checkSiblings = button ? button.parentNode.querySelector('.active[data-open]') : null;
 
-  const showStatsForDemo = (target, container) => {
-    if (typeof exampleHandler !== 'object') return;
+      if (!checkSiblings) {
+        /** Activate lazy tab buttons */
+        if (button
+          && tabs.isElementVisible(button)
+          && !button.classList.contains('active')
+          && !button.classList.contains('default-active')
+        ) {
+          // Viewport activation is passive: keep focus where the reader left it.
+          button.dataset.autoFocus = 'false';
+          button.removeAttribute('data-inview-default');
+          button.classList.add('default-active');
+          requestAnimationFrame(() => { button.click() });
+        }
 
-    const existingBox = document.getElementById('load-stats-for-demo');
+        /** One-shot tracker, untracks each element, once it becomes visible */
+        const getContainer = element.closest('.yai-viewport[data-viewport-once]');
+        if (getContainer) {
+          getContainer.classList.remove('yai-viewport');
+          getContainer.removeAttribute('data-viewport-once');
+          yViewport._untrackElement(getContainer);
+          yViewport.refreshAll();
+        }
+      }
+    });
 
-    // Toggle off if already open
-    if (target.classList.contains('yai-btn-danger')) {
-      target.classList.remove('yai-btn-danger');
-      existingBox?.remove();
-      return;
-    }
 
-    // Always compute fresh stats at click time
-    const handlerCounter = exampleHandler.countComponents();
-    const countStats = {
-      ...handlerCounter.count,
-      hashObject: {
-        size: handlerCounter.hash.size,
-        params: handlerCounter.hash.params,
-        hash: handlerCounter.hash.locationHash,
-      },
+    /** Progress follows the newest injected fixture's stable tab-4 panel. */
+    const ynforcerProgress = (() => {
+      let startedAt = 0;
+      let timerId = null;
+      let running = false;
+      let latestNesting = null;
+      let progressElement = null;
+      let loopCount = 0;
+
+      const elapsedSeconds = () => Math.floor((performance.now() - startedAt) / 1000);
+      const render = () => {
+        if (!progressElement?.isConnected || !startedAt) return;
+
+        const depth = latestNesting === null
+          ? 'Preparing first injection'
+          : `Level ${latestNesting + 1} · nesting ${latestNesting}`;
+
+        progressElement.textContent = `${depth} · ${elapsedSeconds()}s elapsed`;
+      };
+
+      const renderSummary = () => {
+        const summary = progressElement?.closest('[data-tab]')?.querySelector('[data-yai-summary]');
+        const stressRoot = progressElement?.closest('.sliding-madness-section')?.querySelector(':scope > [data-yai-tabs]');
+        if (!summary || !stressRoot || latestNesting === null) return;
+
+        const elapsed = elapsedSeconds();
+        const components = stressRoot.querySelectorAll('[data-yai-tabs]').length;
+        const buttons = stressRoot.querySelectorAll('[data-open]').length;
+        const panels = stressRoot.querySelectorAll('[data-tab]').length;
+        const perLoop = loopCount ? (elapsed / loopCount).toFixed(1) : '0.0';
+
+        summary.textContent = `Elapsed per loop: ${perLoop}s · Nested components: ${components} · Tab buttons / contents: ${buttons} / ${panels}`;
+        summary.hidden = false;
+      };
+
+      return {
+        start(loops) {
+          window.clearInterval(timerId);
+          document.querySelectorAll('.sliding-madness-section [data-yai-summary]').forEach((summary) => {
+            summary.hidden = true;
+            summary.textContent = '';
+          });
+          startedAt = performance.now();
+          latestNesting = null;
+          progressElement = null;
+          loopCount = Number(loops) || 0;
+          running = true;
+          timerId = window.setInterval(() => render(), 1000);
+        },
+        update(nesting, element) {
+          if (!running || !Number.isFinite(nesting)) return;
+          latestNesting = nesting;
+          progressElement = element;
+          render();
+        },
+        finish() {
+          if (!running) return;
+          running = false;
+          window.clearInterval(timerId);
+          timerId = null;
+          render();
+          renderSummary();
+        },
+      };
+    })();
+
+    const isActiveSwipeBranch = (container, root) => {
+      if (!container.querySelector(':scope > [data-controller] [data-open].active')) return false;
+      // A nested component only owns the next gesture when every parent panel
+      // between it and the hint root is active. This excludes remembered state
+      // inside hidden sibling panels without relying on layout measurements.
+      let current = container;
+      while (current !== root) {
+        const panel = current.parentElement?.closest('[data-tab]');
+        if (!panel?.classList.contains('active')) return false;
+
+        const parent = panel.parentElement?.closest('[data-yai-tabs]');
+        if (!parent || !root.contains(parent)) return false;
+        current = parent;
+      }
+
+      return true;
     };
 
-    let statsEl = existingBox?.querySelector('.inject-stats');
-    if (!statsEl) {
-      target.parentNode.insertAdjacentHTML('afterend', `
-        <div id="load-stats-for-demo" class="removable" style="position:relative">
-          <pre class="inject-stats ymb-0"></pre>
-          <b>Check console for more details</b>
-        </div>
-      `);
-      statsEl = document.querySelector('#load-stats-for-demo .inject-stats');
-    }
-
-    target.classList.add('yai-btn-danger');
-    statsEl.textContent = `Some stats: ${JSON.stringify(countStats, null, 2)}`;
-  };
-
-  /**
-   * Search and Click Unit Y (5 loops = level 22)
-   */
-  const SearchAndClick = ((useInstance, loopXtimes) => {
-    const methodState = YaiState.util.SearchAndClick;
-    const loops = YaiState.get('SearchAndClick', 'loops') || 3;
-
-    ynforcerProgress.start(loopXtimes || loops || 5);
-
-    const searchAndClickInstance = new YaiSearchAndClick({
-      scrollIntoView: YaiState.get('SearchAndClick', 'scroll') || false,
-      targetRoot: '.sliding-madness-section > [data-yai-tabs]',
-      containerSelector: '[data-yai-tabs]',
-      tabOpenAttribute: useInstance.tabOpenAttribute,
-      tabTabAttribute: useInstance.tabTabAttribute,
-      collectMetrics: true,
-    })
-      .setInstance(useInstance)
-      .run(loopXtimes || loops || 5, methodState.roadMap, methodState.timeouts);
-  });
-
-  // Get metrics for steps and depth
-  const searchAndClickMetrics = (context => {
-    const getMetric = YaiSearchAndClick.calculateEstimatedMetrics(
-      YaiState.util.SearchAndClick.roadMap,
-      YaiState.util.SearchAndClick.loops
-    );
-    const getStepInfo = document.getElementById('searchAndClickCalculated');
-    if (getStepInfo) getStepInfo.textContent = getMetric.steps;
-  });
-
-  /**
-   * Shared handler for event hooks
-   */
-  const sharedHandler = (event, target, container, action, context) => {
-    switch (action) {
-      /** State handler */
-      case 'handleYaiState': YaiState.parseFromDOM(); break;
-      /** Click handler */
-      case 'reloadPage': location.reload(); break;
-      case 'quick-demo': showStatsForDemo(target, container); break;
-      case 'SearchAndClick':
-        SearchAndClick(tabs);
-        const getStarter = target.closest('.ynforcer-starter');
-        if (getStarter) {
-          getStarter.classList.add('yai-fade-in', 'yp-2');
-          getStarter.classList.remove('yp-1');
-          getStarter.innerHTML = `<button data-click="reloadPage">Reload</button>`;
-        }
-        break;
-    }
-  };
-
-  /**
-   * Click events. Just making visual clues for the user, so one can
-   * see, each click leads to something different.
-   */
-  tabs.hook('afterInit', ({ context }) => searchAndClickMetrics(context))
-    .hook('eventClick', ({ event, target, container, action, context }) => {
-      const scopedContainer = target.closest('[data-tab]');
-      if (!scopedContainer) return;
-
-      highlightContainer(container);
-      searchAndClickMetrics(context);
-      sharedHandler(event, target, container, action, context);
-
-      let getResponse = scopedContainer.querySelector('.yai-response-log');
-      if (!getResponse || !action) return;
-
-      const label = (target?.textContent || '').trim() || target?.value || '(no label)';
-      const response = `${action}( '${label}' )`;
-
-      getResponse.dataset.colorApply = action;
-      getResponse.textContent = response;
-    })
     /**
-     * Unlocked keyboard navigation
-     */
-    .hook('eventKeydown', ({ event, target, container, action, context }) => {
-      // Skip if a form input element is focused
-      const activeElement = document.activeElement;
-      const formInputs = ['INPUT', 'TEXTAREA', 'SELECT'];
-      if (activeElement && formInputs.includes(activeElement.tagName)) {
+     * Highlights the container where a registered event was fired.
+     * This is the reliable parent element that components are scoped to.
+     *
+     * @param {HTMLElement} container - The parent container element to highlight */
+    const highlightContainer = (container) => {
+      document.querySelectorAll('.latest-event-container').forEach(el =>
+        el.classList.remove('latest-event-container')
+      );
+      if (container?.id) {
+        container.classList.add('latest-event-container');
+        setTimeout(() => container.classList.remove('latest-event-container'), 600);
+      }
+    };
+
+    const showStatsForDemo = (target, container) => {
+      if (typeof exampleHandler !== 'object') return;
+
+      const existingBox = document.getElementById('load-stats-for-demo');
+
+      // Toggle off if already open
+      if (target.classList.contains('yai-btn-danger')) {
+        target.classList.remove('yai-btn-danger');
+        existingBox?.remove();
         return;
       }
-      const key = event.key;
 
-      // Number keys 1-9 for index based tab navigation
-      if (key >= '1' && key <= '9' && !event.altKey && !event.ctrlKey) {
+      // Always compute fresh stats at click time
+      const handlerCounter = exampleHandler.countComponents();
+      const countStats = {
+        ...handlerCounter.count,
+        hashObject: {
+          size: handlerCounter.hash.size,
+          params: handlerCounter.hash.params,
+          hash: handlerCounter.hash.locationHash,
+        },
+      };
+
+      let statsEl = existingBox?.querySelector('.inject-stats');
+      if (!statsEl) {
+        target.parentNode.insertAdjacentHTML('afterend', `
+          <div id="load-stats-for-demo" class="removable" style="position:relative">
+            <pre class="inject-stats ymb-0"></pre>
+            <b>Check console for more details</b>
+          </div>
+        `);
+        statsEl = document.querySelector('#load-stats-for-demo .inject-stats');
+      }
+
+      target.classList.add('yai-btn-danger');
+      statsEl.textContent = `Some stats: ${JSON.stringify(countStats, null, 2)}`;
+    };
+
+    /**
+     * Search and Click Unit Y (5 loops = level 22)
+     */
+    const SearchAndClick = ((useInstance, loopXtimes) => {
+      const methodState = YaiState.util.SearchAndClick;
+      const loops = YaiState.get('SearchAndClick', 'loops') || 3;
+
+      ynforcerProgress.start(loopXtimes || loops || 5);
+
+      const searchAndClickInstance = new YaiSearchAndClick({
+        scrollIntoView: YaiState.get('SearchAndClick', 'scroll') || false,
+        targetRoot: '.sliding-madness-section > [data-yai-tabs]',
+        containerSelector: '[data-yai-tabs]',
+        tabOpenAttribute: useInstance.tabOpenAttribute,
+        tabTabAttribute: useInstance.tabTabAttribute,
+        collectMetrics: true,
+      })
+        .setInstance(useInstance)
+        .run(loopXtimes || loops || 5, methodState.roadMap, methodState.timeouts);
+    });
+
+    // Get metrics for steps and depth
+    const searchAndClickMetrics = (context => {
+      const getMetric = YaiSearchAndClick.calculateEstimatedMetrics(
+        YaiState.util.SearchAndClick.roadMap,
+        YaiState.util.SearchAndClick.loops
+      );
+      const getStepInfo = document.getElementById('searchAndClickCalculated');
+
+      console.log(getStepInfo)
+      if (getStepInfo) getStepInfo.textContent = getMetric.steps;
+    });
+
+    /**
+     * Shared handler for event hooks
+     *
+     */
+    const sharedHandler = (event, target, container, action, context) => {
+      switch (action) {
+        /** State handler */
+        case 'handleYaiState': YaiState.parseFromDOM(); break;
+        /** Click handler */
+        case 'reloadPage': location.reload(); break;
+        case 'quick-demo': showStatsForDemo(target, container); break;
+        case 'SearchAndClick':
+          SearchAndClick(tabs);
+          const getStarter = target.closest('.ynforcer-starter');
+          if (getStarter) {
+            getStarter.classList.add('yai-fade-in', 'yp-2');
+            getStarter.classList.remove('yp-1');
+            getStarter.innerHTML = `<button data-click="reloadPage">Reload</button>`;
+          }
+          break;
+      }
+    };
+
+    /**
+     * Click events. Just making visual clues for the user, so one can
+     * see, each click leads to something different.
+     */
+    tabs
+      .hook('eventClick', ({ event, target, container, action, context }) => {
+        const scopedContainer = target.closest('[data-tab]');
+        if (!scopedContainer) return;
+
+        highlightContainer(container);
+        sharedHandler(event, target, container, action, context);
+
+        let getResponse = scopedContainer.querySelector('.yai-response-log');
+        if (!getResponse) return;
+
+        const label = (target?.textContent || '').trim() || target?.value || '(no label)';
+        const response = `${action}( '${label}' )`;
+
+        getResponse.dataset.colorApply = action;
+        getResponse.textContent = response;
+      })
+      /**
+       * Unlocked keyboard navigation
+       */
+      .hook('eventKeydown', ({ event, target, container, action, context }) => {
+        // Skip if a form input element is focused
+        const activeElement = document.activeElement;
+        const formInputs = ['INPUT', 'TEXTAREA', 'SELECT'];
+        if (activeElement && formInputs.includes(activeElement.tagName)) {
+          return;
+        }
+        const key = event.key;
+
+        // Number keys 1-9 for index based tab navigation
+        if (key >= '1' && key <= '9' && !event.altKey && !event.ctrlKey) {
+          event.preventDefault();
+          const getButtons = container.querySelectorAll(`:scope > nav[data-controller] [data-open]`);
+          const tab = getButtons?.[key - 1];
+          if (tab) {
+            YaiCore.simulateClickEvent(tab);
+            tab.focus({ preventScroll: true });
+          }
+        }
+
+        // [Alt || CTRL] + Letter keys for theme toggles (event.ctrlKey)
+        if (event.altKey) {
+          const commands = { q: 'refresh' };
+          const themes = { d: 'dark', l: 'light' };
+          const accents = { p: 'primary', w: 'warning', s: 'success', f: 'funky' };
+
+          if (commands[key]) {
+            event.preventDefault();
+            if (key) {
+              console.log(location)
+              location.href = '';
+            }
+          }
+          if (themes[key]) {
+            event.preventDefault();
+            container.dataset.colorScheme = themes[key];
+          }
+          if (accents[key]) {
+            event.preventDefault();
+            container.dataset.colorAccent = accents[key];
+          }
+        }
+      })
+      /**
+       * Input events (debounced via setListener). Fires only for elements
+       * with a matching [data-input] attribute so we don't spam on every keystroke.
+       */
+      .hook('eventInput', ({ event, target, container, action, context }) => {
+        if (!action) return;
+
+        const scopedContainer = target.closest('[data-tab]');
+        if (!scopedContainer) return;
+
+        highlightContainer(container);
+        sharedHandler(event, target, container, action, context);
+        searchAndClickMetrics(context);
+
+        const log = scopedContainer.querySelector('#input-responses');
+        if (!log) return;
+
+        const value = (target.value ?? '').toString();
+        const name = target.name || target.id || 'input';
+        log.textContent = `input:${action} → ${name}='${value}'`;
+      })
+      /**
+       * Change events for selects, checkboxes, radios, etc.
+       */
+      .hook('eventChange', ({ event, target, container, action, context }) => {
+        if (!action) return;
+
+        const scopedContainer = target.closest('[data-tab]');
+        if (!scopedContainer) return;
+
+        highlightContainer(container);
+        sharedHandler(event, target, container, action, context);
+
+        const log = scopedContainer.querySelector('#input-responses');
+        if (!log) return;
+
+        const isCheckbox = target.type === 'checkbox';
+        const name = target.name || target.id || 'field';
+        const val = isCheckbox
+          ? (target.checked ? 'checked' : 'unchecked')
+          : target.value || '';
+        log.textContent = `change:${action} → ${name}=${val}`;
+      })
+      /**
+       * Submit events. Prevent default, serialize the form, do a tiny
+       * validation demo, and log the result into the Forms tab.
+       */
+      .hook('eventSubmit', ({ event, target, container, action, context }) => {
+        const form = target.closest('form');
+        if (!form) return;
         event.preventDefault();
-        const getButtons = container.querySelectorAll(`:scope > nav[data-controller] [data-open]`);
-        const tab = getButtons?.[key - 1];
-        if (tab) {
-          YaiCore.simulateClickEvent(tab);
-          tab.focus({ preventScroll: true });
+        event.stopPropagation();
+
+        // Visual loading on the submit button
+        const submitBtn = form.querySelector('[type="submit"]');
+        if (submitBtn) submitBtn.classList.add('yai-loading');
+
+        // Serialize data
+        const data = Object.fromEntries(new FormData(form).entries());
+
+        // Tiny validation example
+        const issues = [];
+        if (!data['user-name'] || data['user-name'].trim().length < 2)
+          issues.push('Name is too short.');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data['user-email'] || ''))
+          issues.push('Email looks invalid.');
+
+        highlightContainer(container);
+
+        const out = document.getElementById('form-responses');
+        if (out) {
+          // Simulate async and clear loading
+          setTimeout(() => {
+            console.log({ event, target, container, action, context });
+            if (submitBtn) submitBtn.classList.remove('yai-loading');
+            const result = {
+              valid: issues.length === 0,
+              issues,
+              data,
+            };
+            out.textContent = JSON.stringify(result, null, 2);
+          }, 1000);
         }
-      }
+      });
 
-      // [Alt || CTRL] + Letter keys for theme toggles (event.ctrlKey)
-      if (event.altKey) {
-        const commands = { q: 'refresh' };
-        const themes = { d: 'dark', l: 'light' };
-        const accents = { p: 'primary', w: 'warning', s: 'success', f: 'funky' };
 
-        if (commands[key]) {
-          event.preventDefault();
-          if (key) {
-            console.log(location)
-            location.href = '';
+    /**
+     * Example Page Extras
+     *
+     * Navigation Link System for YaiTabs
+     *
+     * Supports:
+     * - Single ref-path: data-yai-ref-path="main-tabs=3"
+     * - Chainable paths: data-yai-ref-path="lvl-1-tabs=2|style-red=2"
+     * - Default values: data-yai-ref-path="main-tabs" (uses default tab)
+     */
+
+    // Helper function to combine multiple URL parts into one hash
+    const combineUrlHashes = (urls) => {
+      const allParams = new URLSearchParams();
+      urls.forEach(url => {
+        if (url && url.startsWith('#')) {
+          const params = new URLSearchParams(url.substring(1));
+          for (const [key, value] of params) {
+            allParams.set(key, value);
           }
         }
-        if (themes[key]) {
-          event.preventDefault();
-          container.dataset.colorScheme = themes[key];
-        }
-        if (accents[key]) {
-          event.preventDefault();
-          container.dataset.colorAccent = accents[key];
-        }
-      }
-    })
-    /**
-     * Input events (debounced via setListener). Fires only for elements
-     * with a matching [data-input] attribute so we don't spam on every keystroke.
-     */
-    .hook('eventInput', ({ event, target, container, action, context }) => {
-      if (!action) return;
+      });
+      const combined = allParams.toString();
+      return combined ? '#' + combined : '';
+    }
 
-      const scopedContainer = target.closest('[data-tab]');
-      if (!scopedContainer) return;
+    // Process all navigation links with data-yai-ref-path
+    const getAllRouteLinks = document.querySelectorAll('[data-yai-ref-path]');
+    if (getAllRouteLinks.length) {
+      getAllRouteLinks.forEach((link, index) => {
+        const targetParam = link.dataset.yaiRefPath;
 
-      highlightContainer(container);
-      sharedHandler(event, target, container, action, context);
-      searchAndClickMetrics(context);
+        try {
+          const urls = [];
+          let paths = [];
+          let finalUrl = '';
 
-      const log = scopedContainer.querySelector('#input-responses');
-      if (!log) return;
+          if (targetParam.includes('|')) {
+            paths = targetParam.split('|').map(p => p.trim());
+          } else {
+            paths.push(targetParam);
+          }
 
-      const value = (target.value ?? '').toString();
-      const name = target.name || target.id || 'input';
-      log.textContent = `input:${action} → ${name}='${value}'`;
-    })
-    /**
-     * Change events for selects, checkboxes, radios, etc.
-     */
-    .hook('eventChange', ({ event, target, container, action, context }) => {
-      if (!action) return;
+          paths.forEach((path, index) => {
+            const [refPath, value] = path.includes('=')
+              ? path.split('=').map(p => p.trim())
+              : [path.trim(), undefined];
+            const url = YaiTabs.reconstructUrlFromRef(refPath, value);
 
-      const scopedContainer = target.closest('[data-tab]');
-      if (!scopedContainer) return;
-
-      highlightContainer(container);
-      sharedHandler(event, target, container, action, context);
-
-      const log = scopedContainer.querySelector('#input-responses');
-      if (!log) return;
-
-      const isCheckbox = target.type === 'checkbox';
-      const name = target.name || target.id || 'field';
-      const val = isCheckbox
-        ? (target.checked ? 'checked' : 'unchecked')
-        : target.value || '';
-      log.textContent = `change:${action} → ${name}=${val}`;
-    })
-    /**
-     * Submit events. Prevent default, serialize the form, do a tiny
-     * validation demo, and log the result into the Forms tab.
-     */
-    .hook('eventSubmit', ({ event, target, container, action, context }) => {
-      const form = target.closest('form');
-      if (!form) return;
-      event.preventDefault();
-      event.stopPropagation();
-
-      // Visual loading on the submit button
-      const submitBtn = form.querySelector('[type="submit"]');
-      if (submitBtn) submitBtn.classList.add('yai-loading');
-
-      // Serialize data
-      const data = Object.fromEntries(new FormData(form).entries());
-
-      // Tiny validation example
-      const issues = [];
-      if (!data['user-name'] || data['user-name'].trim().length < 2)
-        issues.push('Name is too short.');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data['user-email'] || ''))
-        issues.push('Email looks invalid.');
-
-      highlightContainer(container);
-
-      const out = document.getElementById('form-responses');
-      if (out) {
-        // Simulate async and clear loading
-        setTimeout(() => {
-          console.log({ event, target, container, action, context });
-          if (submitBtn) submitBtn.classList.remove('yai-loading');
-          const result = {
-            valid: issues.length === 0,
-            issues,
-            data,
-          };
-          out.textContent = JSON.stringify(result, null, 2);
-        }, 1000);
-      }
-    });
-
-
-  /**
-   * Example Page Extras
-   *
-   * Navigation Link System for YaiTabs
-   *
-   * Supports:
-   * - Single ref-path: data-yai-ref-path="main-tabs=3"
-   * - Chainable paths: data-yai-ref-path="lvl-1-tabs=2|style-red=2"
-   * - Default values: data-yai-ref-path="main-tabs" (uses default tab)
-   */
-
-  // Helper function to combine multiple URLs into one hash
-  const combineUrlHashes = (urls) => {
-    const allParams = new URLSearchParams();
-    urls.forEach(url => {
-      if (url && url.startsWith('#')) {
-        const params = new URLSearchParams(url.substring(1));
-        for (const [key, value] of params) {
-          allParams.set(key, value);
-        }
-      }
-    });
-    const combined = allParams.toString();
-    return combined ? '#' + combined : '';
-  }
-
-  // Process all navigation links with data-yai-ref-path
-  const getAllRouteLinks = document.querySelectorAll('[data-yai-ref-path]');
-  if (getAllRouteLinks.length) {
-    getAllRouteLinks.forEach((link, index) => {
-      const targetParam = link.dataset.yaiRefPath;
-
-      try {
-        const urls = [];
-        let paths = [];
-        let finalUrl = '';
-
-        if (targetParam.includes('|')) {
-          paths = targetParam.split('|').map(p => p.trim());
-        } else {
-          paths.push(targetParam);
-        }
-
-        paths.forEach((path, index) => {
-          const [refPath, value] = path.includes('=')
-            ? path.split('=').map(p => p.trim())
-            : [path.trim(), undefined];
-          const url = YaiTabs.reconstructUrlFromRef(refPath, value);
-
-          if (index === 0) {
-            if (!link.dataset.refPathFirst) {
-              link.dataset.refPathFirst = refPath;
+            if (index === 0) {
+              if (!link.dataset.refPathFirst) {
+                link.dataset.refPathFirst = refPath;
+              }
+            } else if (paths.length === index + 1) {
+              if (!link.dataset.refPathLast) {
+                link.dataset.refPathLast = refPath;
+              }
             }
-          } else if (paths.length === index + 1) {
-            if (!link.dataset.refPathLast) {
-              link.dataset.refPathLast = refPath;
+
+            if (url) urls.push(url);
+          });
+
+          finalUrl = combineUrlHashes(urls);
+
+          if (finalUrl) {
+            link.href = finalUrl;
+            if (!link.textContent.trim()) {
+              link.textContent = targetParam; // Show the ref-path if no text
             }
-          }
+            link.title = `Navigate to: ${finalUrl}`;
+            link.dataset.action = 'refPathProcess';
 
-          if (url) urls.push(url);
-        });
-        finalUrl = combineUrlHashes(urls);
-
-        if (finalUrl) {
-          link.href = finalUrl;
-          if (!link.textContent.trim()) {
-            link.textContent = targetParam; // Show the ref-path if no text
+            if (finalUrl === location.hash) {
+              link.classList.add('active', 'yai-btn-danger');
+            }
+          } else {
+            console.warn(`⚠️ Could not generate URL for: ${targetParam}`);
+            link.href = '#';
           }
-          link.title = `Navigate to: ${finalUrl}`;
-          link.dataset.action = 'refPathProcess';
-
-          if (finalUrl === location.hash) {
-            link.classList.add('active', 'yai-btn-danger');
-          }
-        } else {
-          console.warn(`⚠️ Could not generate URL for: ${targetParam}`);
+        } catch (error) {
+          console.error(`❌ Error processing link ${index + 1} (${targetParam}):`, error);
           link.href = '#';
         }
-      } catch (error) {
-        console.error(`❌ Error processing link ${index + 1} (${targetParam}):`, error);
-        link.href = '#';
-      }
-    });
-  }
-
-  /**
-   * Page actions reuse Tabs' body-wide event hub through lifecycle hooks.
-   */
-  const exampleHandler = new class {
-    constructor(eventHub) {
-      eventHub
-        .hook('eventClick', ({event, target, container}) => this.handleClick(event, target, container))
-        .hook('eventChange', ({event, target, container}) => this.handleChange(event, target, container));
-
-      // Init elements / vars
-      this.isProcessing = false;
-      this.currentAutoSwitch = null;
-      this.demoContainer = document.getElementById('demo-tabs');
-      this.behaviorSelect = document.getElementById('behavior');
-      this.getControlCenter = document.querySelector('.control-center');
-      this.cycleAll = document.querySelector('[name="switchBehaviorTriggerAll"]');
-      this.loopAll = document.querySelector('[name="switchBehaviorLoopAll"]');
-      this.toConsoleLog = document.querySelector('[name="listComponentsInConsole"]');
-      this.enableAriaValidator = true;
-
-      this.initBehavior = this.demoContainer?.dataset ? this.demoContainer.dataset.behavior : 'fade';
-      if (this.initBehavior && this.behaviorSelect) {
-        this.behaviorSelect.value = this.initBehavior;
-      }
-
-      this.countComponents();
-      this.toConsoleLog.checked = true;
-    }
-
-    handleClick(event, target, container) {
-      const action = target.dataset.action || target.dataset.handler;
-      if (action) {
-        if (typeof this[action] === 'function') {
-          this[action](target, event, container);
-        }
-      }
-    }
-
-    handleChange(event, target) {
-      if (target === this.cycleAll) {
-        if (!this.cycleAll.checked) {
-          this.loopAll.checked = false;
-        }
-      }
-      if (target === this.loopAll) {
-        if (this.loopAll.checked && !this.cycleAll.checked) {
-          this.cycleAll.checked = true;
-        }
-      }
-      // Check if handler exists and exec
-      const action = target.dataset.action;
-      if (action && this[action]) {
-        this[action](target, event);
-      }
-    }
-
-    refPathProcess(target, event, parentContainer) {
-      const injectCSS = (css, useId) => {
-        let tabsStyle = null;
-        const cssId = useId || 'yaijs-auto-generated';
-        const checkIfStyleExist = document.head.querySelector(`#${cssId}`);
-        if (checkIfStyleExist) {
-          tabsStyle = checkIfStyleExist;
-        }
-        if (tabsStyle === null) {
-          tabsStyle = document.createElement('style');
-          tabsStyle.id = cssId;
-          tabsStyle.type = 'text/css';
-          document.head.appendChild(tabsStyle);
-        }
-        if (tabsStyle && css) {
-          tabsStyle.innerText = css;
-        }
-        return tabsStyle;
-      };
-      const getCssMarker = (realId, refPath) => {
-        return {
-          id: `#${realId} { box-shadow: 0 0 12px 4px #af0303cc; }`,
-          refPath: `\n[data-yai-ref-path="${refPath}"] {
-                        color: var(--yai-tabs-color-accent);
-                        background-color: var(--yai-tabs-nav-button-active-background);
-                        text-shadow: 0.6px 0 currentColor, -0.6px 0 currentColor;
-                        box-shadow: 0 0 8px 1px #af0303cc;
-                        transform: translateY(-1px);
-                    }`
-        };
-      };
-
-      const getTargetRef = target.dataset.refPathFirst;
-      const getTargetRefLast = target.dataset.refPathLast || getTargetRef;
-
-      if (getTargetRefLast) {
-        const multiMarker = getTargetRefLast.split('|');
-        let injectStyle = '';
-        let searchLinkEl;
-        multiMarker.forEach(refPath => {
-          const toMark = document.body.querySelector(`[data-ref-path="${refPath}"]`);
-
-          if (target.dataset.yaiRefPath) {
-            searchLinkEl = document.body.querySelector(`[data-yai-ref-path="${target.dataset.yaiRefPath}"]`);
-          }
-          const getMarker = getCssMarker(toMark?.id, target.dataset.yaiRefPath);
-
-          injectStyle += getMarker.id;
-          if (getMarker.refPath) {
-            injectStyle += getMarker.refPath;
-          }
-        });
-
-        injectStyle += `.linking-section [data-click="reloadPage"] { display: block; }`;
-        injectCSS(injectStyle, 'yai-tabs-highlighter');
-
-        const getActiveLinkButton = document.querySelector('.yai-deeplink.active.yai-btn-danger');
-        if (getActiveLinkButton) {
-          getActiveLinkButton.classList.remove('active');
-          getActiveLinkButton.classList.remove('yai-btn-danger');
-        }
-      }
-    }
-
-    remoteClick(target, event, container) {
-      try {
-        // Find the appropriate tab container
-        const tabContainer = target.closest('[data-yai-tabs]');
-        if (!tabContainer) {
-          console.warn('remoteClick: No tab container found for target:', target);
-          return false;
-        }
-
-        // Get the target selector safely
-        const targetSelector = target.dataset.targetSelector;
-        if (!targetSelector) {
-          console.warn('remoteClick: No target selector provided on:', target);
-          return false;
-        }
-
-        // Validate selector syntax to prevent injection attacks
-        if (!this.isValidSelector(targetSelector)) {
-          console.warn('remoteClick: Invalid selector format:', targetSelector);
-          return false;
-        }
-
-        // Prefer the named owner marker. A prior replacement may have removed
-        // it, so the direct navigation button with the same data-open value is
-        // the safe fallback.
-        const findTabButton = scope => scope.querySelector(targetSelector)
-          || Array.from(scope.querySelectorAll(':scope > [data-controller] [data-open]'))
-            .find(button => button.dataset.open === target.dataset.open);
-        let tabButton = findTabButton(tabContainer);
-
-        // If not found in current container, check parent containers
-        if (!tabButton) {
-          let parentContainer = tabContainer.parentElement;
-          while (parentContainer && !tabButton) {
-            if (parentContainer.matches('[data-yai-tabs]')) {
-              tabButton = findTabButton(parentContainer);
-            }
-            parentContainer = parentContainer.parentElement;
-          }
-        }
-
-        if (!tabButton) {
-          console.warn('remoteClick: Target button not found with selector:', targetSelector);
-          return false;
-        }
-
-        // Verify the target is actually a tab button
-        if (!tabButton.hasAttribute('data-open')) {
-          console.warn('remoteClick: Target element is not a valid tab button:', tabButton);
-          return false;
-        }
-
-        if (target.dataset.replaceTarget) {
-          // Create temp button
-          const blacklistAttributes = [
-            'class', 'data-action', 'data-handler', 'data-replace-target', 'data-target-selector', 'data-remote-click'
-          ];
-          const attrsToObject = el => Object.fromEntries([...el.attributes].map(a => [a.name, a.value]));
-          const merged = { ...attrsToObject(target), ...attrsToObject(tabButton) };
-          const newButton = document.createElement('button');
-          newButton.textContent = target.dataset.textContent || target.textContent || 'No text content';
-          newButton.style.minWidth = `${tabButton.offsetWidth}px`;
-
-          for (const [name, value] of Object.entries(merged)) {
-            if (!blacklistAttributes.includes(name)) {
-              newButton.setAttribute(name, value)
-            }
-          }
-
-          // Insert the new button next to the original
-          tabButton.parentNode.insertBefore(newButton, tabButton.nextSibling);
-          // Remove the original trigger button and set target button to new
-          tabButton.remove();
-          tabButton = newButton;
-        }
-
-        requestAnimationFrame(() => {
-          tabButton.focus({ preventScroll: true });
-          setTimeout(() => {
-            YaiCore.simulateClickEvent(tabButton);
-          }, 10);
-        });
-
-        return true;
-      } catch (error) {
-        console.error('remoteClick: Unexpected error:', error);
-        return false;
-      }
-    }
-
-    countComponents(allowConsole = true) {
-      if (typeof allowConsole === 'object') {
-        allowConsole = true;
-      }
-      const getResultElements = document.querySelectorAll('.total-components-result');
-      let collect;
-
-      if (getResultElements.length) {
-        const components = document.querySelectorAll('[data-yai-tabs]');
-
-        getResultElements.forEach(targetEl => {
-          targetEl.classList.remove('y-fade-in');
-          targetEl.textContent = components.length;
-          setTimeout(() => { targetEl.classList.add('y-fade-in') }, 10);
-        });
-
-        const params = new URLSearchParams(location.hash.substring(1));
-
-        // Per-root component analytics
-        const rootComponents = document.querySelectorAll('[data-yai-tabs][data-root]');
-
-        // Global selectors (scoped to entire document)
-        const globalSelectors = {
-          swypables: '[data-yai-tabs] [data-swipe]',
-          inert: '[data-yai-tabs] [inert]',
-          ariaHiddenContent: '[data-yai-tabs] div[aria-hidden="true"]',
-          buttonsActive: '[data-yai-tabs] [data-controller] button[data-open].active',
-          buttonsDefault: '[data-yai-tabs] [data-controller] button[data-default]',
-          buttonsDefaultIfInView: '[data-yai-tabs] [data-controller] button[data-inview-default]',
-          buttonsNotFocusable: '[data-yai-tabs] button[tabindex="-1"]',
-          componentsRoots: '[data-yai-tabs][data-root]',
-          componentsInRoots: '[data-yai-tabs] [data-yai-tabs][data-in-root]',
-          componentsActive: '[data-yai-tabs] [data-tab].active',
-          contentsActive: '[data-yai-tabs] [data-content] [data-tab].active',
-          tabButtons: '[data-yai-tabs] [data-controller] button[data-open]',
-          tabContents: '[data-yai-tabs] [data-content] [data-tab]',
-        };
-
-        // Collect global stats
-        collect = {
-          elements: { components },
-          count: {
-            hash: params.size,
-            components: components.length,
-          },
-          hash: {
-            size: params.size,
-            params: Object.fromEntries(params),
-            stringified: JSON.stringify(Object.fromEntries(params), null, 2),
-            locationHash: location.hash,
-          },
-          roots: []
-        };
-
-        // Global counts (entire document)
-        for (const key in globalSelectors) {
-          const selector = globalSelectors[key];
-          const getElements = document.querySelectorAll(`${selector}`);
-          collect.elements[key] = getElements;
-          collect.count[key] = getElements.length;
-        }
-
-        rootComponents.forEach((root, index) => {
-          const rootData = {
-            index,
-            element: root,
-            id: root.id || `root-${index}`,
-            class: root.className || null,
-            refPath: root.dataset.refPath || null,
-            nesting: root.dataset.nesting || '0',
-            count: {},
-            deepestNesting: 0,
-            deepestLevel: 0,
-            activePath: []
-          };
-
-          // Count metrics scoped to this root
-          for (const key in globalSelectors) {
-            const selector = globalSelectors[key];
-            const elements = root.querySelectorAll(selector);
-            rootData.count[key] = elements.length;
-          }
-
-          // Find deepest nesting level in this root
-          const allNested = root.querySelectorAll('[data-yai-tabs][data-nesting]');
-          allNested.forEach(nested => {
-            const depth = parseInt(nested.dataset.nesting) || 0;
-            if (depth > rootData.deepestNesting) {
-              rootData.deepestNesting = depth;
-            }
-          });
-          rootData.deepestLevel = rootData.deepestNesting + 1;
-
-          // Find active path in this root
-          const activeComponents = root.querySelectorAll('[data-yai-tabs].tab-active');
-          rootData.activePath = Array.from(activeComponents).map(comp => ({
-            nesting: comp.dataset.nesting || '0',
-            refPath: comp.dataset.refPath || null,
-            lastActive: comp.dataset.lastActive || null
-          }));
-
-          rootData.count.nestedComponents = root.querySelectorAll('[data-yai-tabs]').length;
-          rootData.count.activeDepth = rootData.activePath.length;
-
-          collect.roots.push(rootData);
-        });
-
-        // Summary stats across all roots
-        collect.summary = {
-          totalRoots: rootComponents.length,
-          deepestNesting: Math.max(...collect.roots.map(r => r.deepestNesting), 0),
-          totalNestedComponents: collect.roots.reduce((sum, r) => sum + r.count.nestedComponents, 0),
-          averageComponentsPerRoot: collect.roots.length > 0
-            ? Math.round(collect.roots.reduce((sum, r) => sum + r.count.nestedComponents, 0) / collect.roots.length)
-            : 0
-        };
-        collect.summary.deepestLevel = collect.summary.deepestNesting + 1;
-
-        if (allowConsole === true && this.toConsoleLog.checked) {
-          const addAnalyzer = document.body.querySelector('[name="addAnalyzerToConsole"]');
-          let analyzerResult;
-          if (addAnalyzer) {
-            if (addAnalyzer.checked) {
-              const analyzer = new YaiTabsAnalyzer();
-              analyzerResult = analyzer.analyze(true, true);
-              tabs.validateTabStates();
-            }
-          }
-          const addContext = {
-            this: this,
-            eventStats: tabs.events.getStats(),
-            tabs,
-          };
-          console.log(collect, addContext, analyzerResult || 'Analyzer disabled', analyzerResult ? window : null)
-        }
-      }
-
-      return collect;
-    }
-
-    scrollToTop(target) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      target?.blur();
-    }
-
-    scrollToBottom(target) {
-      const scroller = document.scrollingElement || document.documentElement;
-      window.scrollTo({ top: scroller.scrollHeight, behavior: 'smooth' });
-      target?.blur();
-    }
-
-    toggleBodyMaxWidth(target, event) {
-      const toggleFn = target.checked ? 'add' : 'remove';
-      document.body.classList[toggleFn]('y-max-width');
-    }
-
-    // Toggle CSS Variable Fallback Mode
-    toggleFallbackMode(target, event) {
-      const toggleFn = target.checked ? 'add' : 'remove';
-      document.body.classList[toggleFn]('yai-fallback-mode');
-
-      if (target.checked) {
-        console.log(document.querySelectorAll('div[aria-hidden="true"]'))
-      }
-    }
-
-    switchColorScheme(target, event) {
-      // Validate input parameters
-      if (!target || !event) {
-        console.warn('SwitchColorScheme: Invalid parameters');
-        return;
-      }
-
-      if (event.type !== 'change') return;
-
-      // Validate target element
-      if (!(target instanceof HTMLInputElement) && !(target instanceof HTMLSelectElement)) {
-        console.warn('SwitchColorScheme: Invalid target element');
-        return;
-      }
-
-      // Define allowed color schemes (whitelist approach)
-      const ALLOWED_SCHEMES = ['light', 'dark', 'minimal', 'auto', 'high-contrast'];
-      const selectedScheme = target.value;
-      const setAccent = target.dataset.accent || false;
-      const applyFn = target.dataset.applyFn;
-
-      if (!selectedScheme) return;
-
-      // Sanitize input (remove any potential malicious content)
-      const sanitizedScheme = selectedScheme.replace(/[^a-zA-Z0-9-]/g, '');
-
-      // Proceed with safe value
-      this.applyColorScheme(target, sanitizedScheme, applyFn);
-    }
-
-    applyColorScheme(target, scheme, applyFn) {
-      let elements = document.querySelectorAll('div[data-yai-tabs]');
-      if (!elements.length) return;
-
-      let dataFn,
-        keepLastKey,
-        reset = target.value === 'reset';
-
-      switch (applyFn) {
-        case 'theme': dataFn = 'data-theme'; break;
-        case 'scheme': dataFn = 'data-color-scheme'; break;
-        case 'accent':
-          target.dataset.colorApply = scheme;
-          dataFn = 'data-color-accent';
-          break;
-        case 'variant':
-          elements = document.querySelectorAll('div[data-yai-tabs] nav[data-controller]');
-          dataFn = 'data-variant';
-          break;
-      }
-
-      // Use requestAnimationFrame for better performance and security
-      requestAnimationFrame(() => {
-        [...elements].forEach((element) => {
-          if (reset) {
-            element.removeAttribute(dataFn);
-          } else {
-            element.setAttribute(dataFn, scheme);
-          }
-        });
       });
     }
 
-    removeParent(target, event, parentNode) {
-      if (target.closest('.removable')) {
-        target.parentNode.classList.add('y-fade-out');
-        setTimeout(() => { target.parentNode.remove() }, 700);
-      }
-    }
-
     /**
-     * Validate CSS selector to prevent injection attacks
+     * Page actions reuse Tabs' body-wide event hub through lifecycle hooks.
      */
-    isValidSelector(selector) {
-      // More comprehensive selector validation
-      const validSelectorPattern = /^[a-zA-Z0-9\#\.\[\]\=\-\_\:\"\'\s\(\)\>\+\~]+$/;
-      try {
-        // Test if browser can actually use this selector
-        document.createElement('div').querySelector(selector);
-        return validSelectorPattern.test(selector);
-      } catch {
-        return false;
-      }
-    }
+    const exampleHandler = new class {
+      constructor(eventHub) {
+        eventHub
+          .hook('eventClick', ({event, target, container}) => this.handleClick(event, target, container))
+          .hook('eventChange', ({event, target, container}) => this.handleChange(event, target, container));
 
-    handleConfigs(target, event) {
-      if (event.type !== 'change' || this.isProcessing) return;
+        // Init elements / vars
+        this.isProcessing = false;
+        this.currentAutoSwitch = null;
+        this.demoContainer = document.getElementById('demo-tabs');
+        this.behaviorSelect = document.getElementById('behavior');
+        this.getControlCenter = document.querySelector('.control-center');
+        this.cycleAll = document.querySelector('[name="switchBehaviorTriggerAll"]');
+        this.loopAll = document.querySelector('[name="switchBehaviorLoopAll"]');
+        this.toConsoleLog = document.querySelector('[name="listComponentsInConsole"]');
+        this.enableAriaValidator = true;
 
-      const setGrow = target.dataset.grow;
-      const setBehavior = target.dataset.behavior;
-      const setPosition = target.dataset.position;
-      const setAlignment = target.dataset.alignment;
-      const getTabsContainer = this.demoContainer;
-
-      if (setGrow) {
-        const getTabsController = document.querySelector('#demo-tabs > [data-controller]');
-
-        if (target.checked) {
-          getTabsController.dataset.grow = true;
-        } else {
-          getTabsController.removeAttribute('data-grow');
+        this.initBehavior = this.demoContainer?.dataset ? this.demoContainer.dataset.behavior : 'fade';
+        if (this.initBehavior && this.behaviorSelect) {
+          this.behaviorSelect.value = this.initBehavior;
         }
+
+        this.countComponents();
+        this.toConsoleLog.checked = true;
       }
-      else if (setBehavior) {
-        let setTimeout = 1000;
-        let getUserTimeout = document.getElementById('autoswitchTimeout')?.value;
-        if (getUserTimeout) {
-          getUserTimeout = parseInt(getUserTimeout, 10);
-          if (getUserTimeout >= 500) {
-            setTimeout = getUserTimeout;
+
+      handleClick(event, target, container) {
+        const action = target.dataset.action || target.dataset.handler;
+        if (action) {
+          if (typeof this[action] === 'function') {
+            this[action](target, event, container);
           }
         }
-        const behaviorConfig = {
-          target: '#demo-tabs',
-          triggerSelector: 'nav[data-controller] button[data-open]',
-          timeout: setTimeout,
-          initialTimeout: 750,
+      }
+
+
+
+
+
+
+
+
+
+
+      interceptHref(event, target, container) {
+        // event.stopPropagation()
+        console.log(' --------- AA', arguments)
+        return false;
+        alert('sfgsdfdfghhhhhhhhhhhhh')
+      }
+
+
+
+
+
+
+
+
+
+
+
+
+      handleChange(event, target) {
+        if (target === this.cycleAll) {
+          if (!this.cycleAll.checked) {
+            this.loopAll.checked = false;
+          }
+        }
+        if (target === this.loopAll) {
+          if (this.loopAll.checked && !this.cycleAll.checked) {
+            this.cycleAll.checked = true;
+          }
+        }
+        // Check if handler exists and exec
+        const action = target.dataset.action;
+        if (action && this[action]) {
+          this[action](target, event);
+        }
+      }
+
+      refPathProcess(target, event, parentContainer) {
+        const injectCSS = (css, useId) => {
+          let tabsStyle = null;
+          const cssId = useId || 'yaijs-auto-generated';
+          const checkIfStyleExist = document.head.querySelector(`#${cssId}`);
+          if (checkIfStyleExist) {
+            tabsStyle = checkIfStyleExist;
+          }
+          if (tabsStyle === null) {
+            tabsStyle = document.createElement('style');
+            tabsStyle.id = cssId;
+            tabsStyle.type = 'text/css';
+            document.head.appendChild(tabsStyle);
+          }
+          if (tabsStyle && css) {
+            tabsStyle.innerText = css;
+          }
+          return tabsStyle;
         };
-        const behavior = target.value;
+        const getCssMarker = (realId, refPath) => {
+          return {
+            id: `#${realId} { box-shadow: 0 0 12px 4px #af0303cc; }`,
+            refPath: `\n[data-yai-ref-path="${refPath}"] {
+                          color: var(--yai-tabs-color-accent);
+                          background-color: var(--yai-tabs-nav-button-active-background);
+                          text-shadow: 0.6px 0 currentColor, -0.6px 0 currentColor;
+                          box-shadow: 0 0 8px 1px #af0303cc;
+                          transform: translateY(-1px);
+                      }`
+          };
+        };
 
-        if (this.cycleAll.checked && behavior) {
-          getTabsContainer.dataset.behavior = behavior;
-          this.isProcessing = true;
-          target.disabled = true;
+        const getTargetRef = target.dataset.refPathFirst;
+        const getTargetRefLast = target.dataset.refPathLast || getTargetRef;
 
-          this.currentAutoSwitch = new YaiAutoSwitch(behaviorConfig)
-            .on('cycleInit', () => {
-              getTabsContainer.dataset.behavior = behavior;
-            })
-            .on('afterDispatch', (context) => {
-              if (context.config.currentTrigger) {
-                context.config.currentTrigger.blur();
+        if (getTargetRefLast) {
+          const multiMarker = getTargetRefLast.split('|');
+          let injectStyle = '';
+          let searchLinkEl;
+          multiMarker.forEach(refPath => {
+            const toMark = document.body.querySelector(`[data-ref-path="${refPath}"]`);
+
+            if (target.dataset.yaiRefPath) {
+              searchLinkEl = document.body.querySelector(`[data-yai-ref-path="${target.dataset.yaiRefPath}"]`);
+            }
+            const getMarker = getCssMarker(toMark?.id, target.dataset.yaiRefPath);
+
+            injectStyle += getMarker.id;
+            if (getMarker.refPath) {
+              injectStyle += getMarker.refPath;
+            }
+          });
+
+          injectStyle += `.linking-section [data-click="reloadPage"] { display: block; }`;
+          injectCSS(injectStyle, 'yai-tabs-highlighter');
+
+          const getActiveLinkButton = document.querySelector('.yai-deeplink.active.yai-btn-danger');
+          if (getActiveLinkButton) {
+            getActiveLinkButton.classList.remove('active');
+            getActiveLinkButton.classList.remove('yai-btn-danger');
+          }
+        }
+      }
+
+      remoteClick(target, event, container) {
+        try {
+          // Find the appropriate tab container
+          const tabContainer = target.closest('[data-yai-tabs]');
+          if (!tabContainer) {
+            console.warn('remoteClick: No tab container found for target:', target);
+            return false;
+          }
+
+          // Get the target selector safely
+          const targetSelector = target.dataset.targetSelector;
+          if (!targetSelector) {
+            console.warn('remoteClick: No target selector provided on:', target);
+            return false;
+          }
+
+          // Validate selector syntax to prevent injection attacks
+          if (!this.isValidSelector(targetSelector)) {
+            console.warn('remoteClick: Invalid selector format:', targetSelector);
+            return false;
+          }
+
+          // Prefer the named owner marker. A prior replacement may have removed
+          // it, so the direct navigation button with the same data-open value is
+          // the safe fallback.
+          const findTabButton = scope => scope.querySelector(targetSelector)
+            || Array.from(scope.querySelectorAll(':scope > [data-controller] [data-open]'))
+              .find(button => button.dataset.open === target.dataset.open);
+          let tabButton = findTabButton(tabContainer);
+
+          // If not found in current container, check parent containers
+          if (!tabButton) {
+            let parentContainer = tabContainer.parentElement;
+            while (parentContainer && !tabButton) {
+              if (parentContainer.matches('[data-yai-tabs]')) {
+                tabButton = findTabButton(parentContainer);
               }
-            })
-            .on('afterLast', (context) => {
-              // Only proceed to next behavior if "Through All" is checked
-              if (this.loopAll.checked) {
-                // Check if there's a next behavior to demo
-                const behaviorSelect = document.querySelector('.switch-tabs-behavior');
-                const currentIndex = behaviorSelect.selectedIndex;
-                const nextIndex = currentIndex + 1;
+              parentContainer = parentContainer.parentElement;
+            }
+          }
 
-                if (nextIndex < behaviorSelect.options.length) {
-                  // Wait before triggering next behavior
-                  window.setTimeout(() => {
-                    this.isProcessing = false; // Reset processing state
-                    behaviorSelect.disabled = false; // Re-enable select
-                    behaviorSelect.selectedIndex = nextIndex;
-                    behaviorSelect.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
-                  }, getUserTimeout);
+          if (!tabButton) {
+            console.warn('remoteClick: Target button not found with selector:', targetSelector);
+            return false;
+          }
+
+          // Verify the target is actually a tab button
+          if (!tabButton.hasAttribute('data-open')) {
+            console.warn('remoteClick: Target element is not a valid tab button:', tabButton);
+            return false;
+          }
+
+          if (target.dataset.replaceTarget) {
+            // Create temp button
+            const blacklistAttributes = [
+              'class', 'data-action', 'data-handler', 'data-replace-target', 'data-target-selector', 'data-remote-click'
+            ];
+            const attrsToObject = el => Object.fromEntries([...el.attributes].map(a => [a.name, a.value]));
+            const merged = { ...attrsToObject(target), ...attrsToObject(tabButton) };
+            const newButton = document.createElement('button');
+            newButton.textContent = target.dataset.textContent || target.textContent || 'No text content';
+            newButton.style.minWidth = `${tabButton.offsetWidth}px`;
+
+            for (const [name, value] of Object.entries(merged)) {
+              if (!blacklistAttributes.includes(name)) {
+                newButton.setAttribute(name, value)
+              }
+            }
+
+            // Insert the new button next to the original
+            tabButton.parentNode.insertBefore(newButton, tabButton.nextSibling);
+            // Remove the original trigger button and set target button to new
+            tabButton.remove();
+            tabButton = newButton;
+          }
+
+          requestAnimationFrame(() => {
+            tabButton.focus({ preventScroll: true });
+            setTimeout(() => {
+              YaiCore.simulateClickEvent(tabButton);
+            }, 10);
+          });
+
+          return true;
+        } catch (error) {
+          console.error('remoteClick: Unexpected error:', error);
+          return false;
+        }
+      }
+
+      countComponents(allowConsole = true) {
+        if (typeof allowConsole === 'object') {
+          allowConsole = true;
+        }
+        const getResultElements = document.querySelectorAll('.total-components-result');
+        let collect;
+
+        if (getResultElements.length) {
+          const components = document.querySelectorAll('[data-yai-tabs]');
+
+          getResultElements.forEach(targetEl => {
+            targetEl.classList.remove('y-fade-in');
+            targetEl.textContent = components.length;
+            setTimeout(() => { targetEl.classList.add('y-fade-in') }, 10);
+          });
+
+          const params = new URLSearchParams(location.hash.substring(1));
+
+          // Per-root component analytics
+          const rootComponents = document.querySelectorAll('[data-yai-tabs][data-root]');
+
+          // Global selectors (scoped to entire document)
+          const globalSelectors = {
+            swypables: '[data-yai-tabs] [data-swipe]',
+            inert: '[data-yai-tabs] [inert]',
+            ariaHiddenContent: '[data-yai-tabs] div[aria-hidden="true"]',
+            buttonsActive: '[data-yai-tabs] [data-controller] button[data-open].active',
+            buttonsDefault: '[data-yai-tabs] [data-controller] button[data-default]',
+            buttonsDefaultIfInView: '[data-yai-tabs] [data-controller] button[data-inview-default]',
+            buttonsNotFocusable: '[data-yai-tabs] button[tabindex="-1"]',
+            componentsRoots: '[data-yai-tabs][data-root]',
+            componentsInRoots: '[data-yai-tabs] [data-yai-tabs][data-in-root]',
+            componentsActive: '[data-yai-tabs] [data-tab].active',
+            contentsActive: '[data-yai-tabs] [data-content] [data-tab].active',
+            tabButtons: '[data-yai-tabs] [data-controller] button[data-open]',
+            tabContents: '[data-yai-tabs] [data-content] [data-tab]',
+          };
+
+          // Collect global stats
+          collect = {
+            elements: { components },
+            count: {
+              hash: params.size,
+              components: components.length,
+            },
+            hash: {
+              size: params.size,
+              params: Object.fromEntries(params),
+              stringified: JSON.stringify(Object.fromEntries(params), null, 2),
+              locationHash: location.hash,
+            },
+            roots: []
+          };
+
+          // Global counts (entire document)
+          for (const key in globalSelectors) {
+            const selector = globalSelectors[key];
+            const getElements = document.querySelectorAll(`${selector}`);
+            collect.elements[key] = getElements;
+            collect.count[key] = getElements.length;
+          }
+
+          rootComponents.forEach((root, index) => {
+            const rootData = {
+              index,
+              element: root,
+              id: root.id || `root-${index}`,
+              class: root.className || null,
+              refPath: root.dataset.refPath || null,
+              nesting: root.dataset.nesting || '0',
+              count: {},
+              deepestNesting: 0,
+              deepestLevel: 0,
+              activePath: []
+            };
+
+            // Count metrics scoped to this root
+            for (const key in globalSelectors) {
+              const selector = globalSelectors[key];
+              const elements = root.querySelectorAll(selector);
+              rootData.count[key] = elements.length;
+            }
+
+            // Find deepest nesting level in this root
+            const allNested = root.querySelectorAll('[data-yai-tabs][data-nesting]');
+            allNested.forEach(nested => {
+              const depth = parseInt(nested.dataset.nesting) || 0;
+              if (depth > rootData.deepestNesting) {
+                rootData.deepestNesting = depth;
+              }
+            });
+            rootData.deepestLevel = rootData.deepestNesting + 1;
+
+            // Find active path in this root
+            const activeComponents = root.querySelectorAll('[data-yai-tabs].tab-active');
+            rootData.activePath = Array.from(activeComponents).map(comp => ({
+              nesting: comp.dataset.nesting || '0',
+              refPath: comp.dataset.refPath || null,
+              lastActive: comp.dataset.lastActive || null
+            }));
+
+            rootData.count.nestedComponents = root.querySelectorAll('[data-yai-tabs]').length;
+            rootData.count.activeDepth = rootData.activePath.length;
+
+            collect.roots.push(rootData);
+          });
+
+          // Summary stats across all roots
+          collect.summary = {
+            totalRoots: rootComponents.length,
+            deepestNesting: Math.max(...collect.roots.map(r => r.deepestNesting), 0),
+            totalNestedComponents: collect.roots.reduce((sum, r) => sum + r.count.nestedComponents, 0),
+            averageComponentsPerRoot: collect.roots.length > 0
+              ? Math.round(collect.roots.reduce((sum, r) => sum + r.count.nestedComponents, 0) / collect.roots.length)
+              : 0
+          };
+          collect.summary.deepestLevel = collect.summary.deepestNesting + 1;
+
+          if (allowConsole === true && this.toConsoleLog.checked) {
+            const addAnalyzer = document.body.querySelector('[name="addAnalyzerToConsole"]');
+            let analyzerResult;
+            if (addAnalyzer) {
+              if (addAnalyzer.checked) {
+                const analyzer = new YaiTabsAnalyzer();
+                analyzerResult = analyzer.analyze(true, true);
+                tabs.validateTabStates();
+              }
+            }
+            const addContext = {
+              this: this,
+              eventStats: tabs.events.getStats(),
+              tabs,
+            };
+            console.log(collect, addContext, analyzerResult || 'Analyzer disabled', analyzerResult ? window : null)
+          }
+        }
+
+        return collect;
+      }
+
+      scrollToTop(target) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        target?.blur();
+      }
+
+      scrollToBottom(target) {
+        document.querySelector('body > footer')?.scrollIntoView({ block: 'end', behavior: 'instant' });
+        target?.blur();
+      }
+
+      toggleBodyMaxWidth(target, event) {
+        const toggleFn = target.checked ? 'add' : 'remove';
+        document.body.classList[toggleFn]('y-max-width');
+      }
+
+      // Toggle CSS Variable Fallback Mode
+      toggleFallbackMode(target, event) {
+        const toggleFn = target.checked ? 'add' : 'remove';
+        const toggleAttr = toggleFn ? 'setAttribute' : 'removeAttribute';
+
+        document.body[toggleAttr]('data-swipe-ignore', true);
+        document.body.classList[toggleFn]('yai-fallback-mode');
+
+        if (target.checked) {
+          console.log(document.querySelectorAll('div[aria-hidden="true"]'))
+        }
+      }
+
+      switchColorScheme(target, event) {
+        // Validate input parameters
+        if (!target || !event) {
+          console.warn('SwitchColorScheme: Invalid parameters');
+          return;
+        }
+
+        if (event.type !== 'change') return;
+
+        // Validate target element
+        if (!(target instanceof HTMLInputElement) && !(target instanceof HTMLSelectElement)) {
+          console.warn('SwitchColorScheme: Invalid target element');
+          return;
+        }
+
+        // Define allowed color schemes (whitelist approach)
+        const ALLOWED_SCHEMES = ['light', 'dark', 'minimal', 'auto', 'high-contrast'];
+        const selectedScheme = target.value;
+        const setAccent = target.dataset.accent || false;
+        const applyFn = target.dataset.applyFn;
+
+        if (!selectedScheme) return;
+
+        // Sanitize input (remove any potential malicious content)
+        const sanitizedScheme = selectedScheme.replace(/[^a-zA-Z0-9-]/g, '');
+
+        // Proceed with safe value
+        this.applyColorScheme(target, sanitizedScheme, applyFn);
+      }
+
+      applyColorScheme(target, scheme, applyFn) {
+        let elements = document.querySelectorAll('div[data-yai-tabs]');
+        if (!elements.length) return;
+
+        let dataFn,
+          keepLastKey,
+          reset = target.value === 'reset';
+
+        switch (applyFn) {
+          case 'theme': dataFn = 'data-theme'; break;
+          case 'scheme': dataFn = 'data-color-scheme'; break;
+          case 'accent':
+            target.dataset.colorApply = scheme;
+            dataFn = 'data-color-accent';
+            break;
+          case 'variant':
+            elements = document.querySelectorAll('div[data-yai-tabs] nav[data-controller]');
+            dataFn = 'data-variant';
+            break;
+        }
+
+        // Use requestAnimationFrame for better performance and security
+        requestAnimationFrame(() => {
+          [...elements].forEach((element) => {
+            if (reset) {
+              element.removeAttribute(dataFn);
+            } else {
+              element.setAttribute(dataFn, scheme);
+            }
+          });
+        });
+      }
+
+      removeParent(target, event, parentNode) {
+        if (target.closest('.removable')) {
+          target.parentNode.classList.add('y-fade-out');
+          setTimeout(() => { target.parentNode.remove() }, 700);
+        }
+      }
+
+      /**
+       * Validate CSS selector to prevent injection attacks
+       */
+      isValidSelector(selector) {
+        // More comprehensive selector validation
+        const validSelectorPattern = /^[a-zA-Z0-9\#\.\[\]\=\-\_\:\"\'\s\(\)\>\+\~]+$/;
+        try {
+          // Test if browser can actually use this selector
+          document.createElement('div').querySelector(selector);
+          return validSelectorPattern.test(selector);
+        } catch {
+          return false;
+        }
+      }
+
+      handleConfigs(target, event) {
+        if (event.type !== 'change' || this.isProcessing) return;
+
+        const setGrow = target.dataset.grow;
+        const setBehavior = target.dataset.behavior;
+        const setPosition = target.dataset.position;
+        const setAlignment = target.dataset.alignment;
+        const getTabsContainer = this.demoContainer;
+
+        if (setGrow) {
+          const getTabsController = document.querySelector('#demo-tabs > [data-controller]');
+
+          if (target.checked) {
+            getTabsController.dataset.grow = true;
+          } else {
+            getTabsController.removeAttribute('data-grow');
+          }
+        }
+        else if (setBehavior) {
+          let setTimeout = 1000;
+          let getUserTimeout = document.getElementById('autoswitchTimeout')?.value;
+          if (getUserTimeout) {
+            getUserTimeout = parseInt(getUserTimeout, 10);
+            if (getUserTimeout >= 500) {
+              setTimeout = getUserTimeout;
+            }
+          }
+          const behaviorConfig = {
+            target: '#demo-tabs',
+            triggerSelector: 'nav[data-controller] button[data-open]',
+            timeout: setTimeout,
+            initialTimeout: 750,
+          };
+          const behavior = target.value;
+
+          if (this.cycleAll.checked && behavior) {
+            getTabsContainer.dataset.behavior = behavior;
+            this.isProcessing = true;
+            target.disabled = true;
+
+            this.currentAutoSwitch = new YaiAutoSwitch(behaviorConfig)
+              .on('cycleInit', () => {
+                getTabsContainer.dataset.behavior = behavior;
+              })
+              .on('afterDispatch', (context) => {
+                if (context.config.currentTrigger) {
+                  context.config.currentTrigger.blur();
+                }
+              })
+              .on('afterLast', (context) => {
+                // Only proceed to next behavior if "Through All" is checked
+                if (this.loopAll.checked) {
+                  // Check if there's a next behavior to demo
+                  const behaviorSelect = document.querySelector('.switch-tabs-behavior');
+                  const currentIndex = behaviorSelect.selectedIndex;
+                  const nextIndex = currentIndex + 1;
+
+                  if (nextIndex < behaviorSelect.options.length) {
+                    // Wait before triggering next behavior
+                    window.setTimeout(() => {
+                      this.isProcessing = false; // Reset processing state
+                      behaviorSelect.disabled = false; // Re-enable select
+                      behaviorSelect.selectedIndex = nextIndex;
+                      behaviorSelect.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
+                    }, getUserTimeout);
+                  } else {
+                    // All behaviors done
+                    this.isProcessing = false;
+                    target.disabled = false;
+                    this.currentAutoSwitch = null; // Clear reference when done
+                    this.loopAll.checked = false;  // Uncheck loopAll option
+                    target.focus({ preventScroll: true });
+                  }
                 } else {
-                  // All behaviors done
+                  // Just finish current behavior demo, don't loop to next
                   this.isProcessing = false;
                   target.disabled = false;
                   this.currentAutoSwitch = null; // Clear reference when done
-                  this.loopAll.checked = false;  // Uncheck loopAll option
                   target.focus({ preventScroll: true });
                 }
-              } else {
-                // Just finish current behavior demo, don't loop to next
-                this.isProcessing = false;
-                target.disabled = false;
-                this.currentAutoSwitch = null; // Clear reference when done
-                target.focus({ preventScroll: true });
-              }
-            })
-            .on('beforeStop', () => {
-              this.currentAutoSwitch = null; // Clear reference on manual stop
+              })
+              .on('beforeStop', () => {
+                this.currentAutoSwitch = null; // Clear reference on manual stop
+              });
+
+            // Run YaiAutoSwitch
+            this.currentAutoSwitch.cycle();
+          }
+          else if (behavior) { // Just change behavior without demo
+            getTabsContainer.dataset.behavior = behavior;
+          }
+
+          const getAllTabComponents = document.querySelectorAll(`div[data-behavior]:not([data-behavior="${behavior}"])`);
+          if (getAllTabComponents.length) {
+            getAllTabComponents.forEach((component) => {
+              component.dataset.behavior = behavior;
             });
-
-          // Run YaiAutoSwitch
-          this.currentAutoSwitch.cycle();
+          }
         }
-        else if (behavior) { // Just change behavior without demo
-          getTabsContainer.dataset.behavior = behavior;
+        else if (target.value) {
+          if (setPosition) {
+            if (getTabsContainer) {
+              getTabsContainer.dataset.nav = target.value;
+            }
+          }
+          else if (setAlignment) {
+            const getTabsController = document.querySelector('#demo-tabs > [data-controller]');
+            getTabsController.dataset.align = target.value;
+          }
         }
+      }
 
-        const getAllTabComponents = document.querySelectorAll(`div[data-behavior]:not([data-behavior="${behavior}"])`);
-        if (getAllTabComponents.length) {
-          getAllTabComponents.forEach((component) => {
-            component.dataset.behavior = behavior;
+      abortAutoSwitch(target, event) {
+        if (this.currentAutoSwitch) {
+          this.currentAutoSwitch.abort();
+          this.currentAutoSwitch = null;
+          this.isProcessing = false;
+
+          document.querySelectorAll('.switch-tabs-behavior').forEach(btn => {
+            btn.disabled = false;
           });
         }
       }
-      else if (target.value) {
-        if (setPosition) {
-          if (getTabsContainer) {
-            getTabsContainer.dataset.nav = target.value;
+
+      startAutoCycle(target, event) {
+        if (this.isProcessing) return;
+
+        const behaviorSelect = this.behaviorSelect;
+        if (!behaviorSelect || behaviorSelect.disabled) return;
+
+        const totalBehaviors = behaviorSelect.options.length - 1;
+        let setIndex = behaviorSelect.selectedIndex + 1;
+
+        if (setIndex > totalBehaviors && !this.loopAll.checked) {
+          setIndex = 1;
+        }
+
+        if (this.loopAll.checked && behaviorSelect.value) {
+          behaviorSelect.value = '';
+          setIndex = 1;
+        }
+
+        const nextBehavior = behaviorSelect.options[setIndex]?.value;
+        if (nextBehavior && this.cycleAll) {
+          if (!this.cycleAll.checked) {
+            this.cycleAll.checked = true;
           }
-        }
-        else if (setAlignment) {
-          const getTabsController = document.querySelector('#demo-tabs > [data-controller]');
-          getTabsController.dataset.align = target.value;
+          behaviorSelect.selectedIndex = setIndex;
+          behaviorSelect.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
         }
       }
-    }
-
-    abortAutoSwitch(target, event) {
-      if (this.currentAutoSwitch) {
-        this.currentAutoSwitch.abort();
-        this.currentAutoSwitch = null;
-        this.isProcessing = false;
-
-        document.querySelectorAll('.switch-tabs-behavior').forEach(btn => {
-          btn.disabled = false;
-        });
-      }
-    }
-
-    startAutoCycle(target, event) {
-      if (this.isProcessing) return;
-
-      const behaviorSelect = this.behaviorSelect;
-      if (!behaviorSelect || behaviorSelect.disabled) return;
-
-      const totalBehaviors = behaviorSelect.options.length - 1;
-      let setIndex = behaviorSelect.selectedIndex + 1;
-
-      if (setIndex > totalBehaviors && !this.loopAll.checked) {
-        setIndex = 1;
-      }
-
-      if (this.loopAll.checked && behaviorSelect.value) {
-        behaviorSelect.value = '';
-        setIndex = 1;
-      }
-
-      const nextBehavior = behaviorSelect.options[setIndex]?.value;
-      if (nextBehavior && this.cycleAll) {
-        if (!this.cycleAll.checked) {
-          this.cycleAll.checked = true;
-        }
-        behaviorSelect.selectedIndex = setIndex;
-        behaviorSelect.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
-      }
-    }
-  }(tabs);
-  /**
-   *
-   * YEH & YAI
-   *
-   */
-</script>
+    }(tabs);
+    /**
+     *
+     * YEH & YAI
+     *
+     */
+  </script>
 </body>
 </html>

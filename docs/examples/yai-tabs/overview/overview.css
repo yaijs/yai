@@ -15,7 +15,7 @@
   --accent-color: var(--yai-tabs-color-accent);
   --dark-color: #2c3e50;
   --light-color: #ecf0f1;
-  --text-color: var(--yai-tabs-color-text);;
+  --text-color: #101010;
   --text-light: #fff;
   --yai-light-bg: var(--light-color);
   --yai-color: var(--text-color);
@@ -35,18 +35,19 @@
   --yai-tabs-shadow: var(--yai-tabs-shadow-medium);
 }
 
-/* YaiTabs theming examples - Minimal overrides */
-
-[data-color-scheme="green"] {
-  --yai-accent: #10cc26;
-  --yai-shadow-accent: #1a803a99;
+.short-note .yai-highlights-grid {
+  --yai-tabs-color-text-muted: #212121;
+  --yai-tabs-content-inactive-color-muted: #363636;
 }
 
-[data-color-scheme="purple"] {
-  --yai-accent: #7c3aed;
-  --yai-shadow-accent: #5b21b699;
+[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
 }
 
+.yai-checkbox-label {
+  min-height: 38px;
+}
 
 /* Defaults */
 
@@ -98,7 +99,6 @@ table {
   border-spacing: 0;
 }
 html {
-  scroll-behavior: var(--yai-scroll-behavior);
   background: linear-gradient(95deg, #414d4f 0%, #26262e 50%);
 }
 body {
@@ -251,7 +251,7 @@ body > header,
 .box,
 .section {
   padding: 2rem;
-  color: #333;
+  color: var(--yai-tabs-color-text);
 }
 body > header,
 .box:not(:last-of-type),
@@ -291,7 +291,9 @@ main {
 .section:not(:last-of-type):not(.option-switch):not(.ymb-0) {
   margin-bottom: 40px;
 }
-
+.sliding-madness-section [data-yai-tabs] {
+  scroll-margin-top: 0;
+}
 .box {
   position: relative;
   line-height: 1.5;
@@ -371,10 +373,11 @@ main {
   pointer-events: none;
 }
 body > footer {
-  padding: 30px 0;
+  padding: 54px 0;
   font-size: 14px;
   text-align: center;
   color: #151515;
+  transition: opacity .4s ease-in-out;
 }
 body > footer nav {
   margin-bottom: 0.75rem;
@@ -383,6 +386,7 @@ body > footer nav {
 }
 body > footer p {
   font-size: 12px;
+  margin-bottom: 0;
 }
 #demo-tabs > [data-content] > [data-tab] > [data-yai-tabs].dynamically-added {
   max-height: 40vh;
@@ -402,7 +406,7 @@ blockquote small {
   margin-top: 0.35rem;
   display: block;
   font-size: 14px;
-  opacity: .6;
+  opacity: .9;
 }
 .enter-the-yatrix-section,
 .levelling-up-section {
@@ -568,8 +572,8 @@ blockquote small {
 }
 body.autoswitch-running .autoswitch-abort-button {
   display: inline-block;
-  color: #fff;
-  background: #d00f0f;
+  color: var(--yai-tabs-color-danger-contrast);
+  background: var(--yai-tabs-color-danger);
 }
 body.autoswitch-running .start-auto-cycle-button {
   display: none;
@@ -1242,7 +1246,7 @@ body.yvp-is-scrolled .scroll-to-top {
 .yai-deeplink {
   display: block;
   width: 100%;
-  padding: 0.75rem;
+  padding: 0.35rem 0.6rem;
   background: var(--yai-tabs-color-surface, #f8fafc);
   border: 1px solid var(--yai-tabs-form-input-elemets-border, #cfd6dd);
   border-radius: 0.375rem;
@@ -1250,20 +1254,16 @@ body.yvp-is-scrolled .scroll-to-top {
   transition: all 0.2s ease;
   font-size: 0.9rem;
 }
-
 .yai-deeplink:hover {
   background: var(--yai-tabs-nav-button-hover-background, #e2e2e2dd);
   border-color: var(--yai-tabs-color-primary, #3a59ae);
   transform: translateY(-1px);
 }
-
 .yai-featured-link {
   background: var(--yai-tabs-color-primary, #3a59ae);
   color: var(--yai-tabs-color-primary-contrast, #ffffff);
-
   font-weight: 600;
 }
-
 .yai-featured-link:hover {
   background: var(--yai-tabs-color-secondary, #7c3aed);
   color: var(--yai-tabs-color-secondary-contrast, #ffffff);
@@ -1305,7 +1305,7 @@ body.yvp-is-scrolled .scroll-to-top {
 .yai-tool-content h2 {
   margin-top: 0;
   margin-bottom: 0.5rem;
-  color: var(--yai-tabs-color-primary, #3a59ae);
+  color: #4e79ee;
 }
 
 .yai-tool-content p {
@@ -1371,14 +1371,22 @@ body.yvp-is-scrolled .scroll-to-top {
   color: var(--yai-tabs-color-text, #49565b);
 }
 .yai-badge {
-  background: var(--yai-tabs-color-primary, #3a59ae);
-  color: var(--yai-tabs-color-primary-contrast, #ffffff);
-  padding: 0.25rem 0.75rem;
-  border-radius: 1rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: .3rem;
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.5px;
+  margin: auto 0 auto 8px;
 }
+.yai-badge.yai-badge-warning {
+  background: var(--yai-tabs-color-secondary);
+  color: var(--yai-tabs-color-secondary-contrast);
+}
+
+.sliding-madness-section [data-tabs-header] h2 {
+  display: flex;
+}
+
 .yai-intro-subtitle {
   color: var(--yai-tabs-color-text-muted, #4a5568);
   font-size: 1.1rem;
@@ -1521,7 +1529,6 @@ body.yvp-is-scrolled .scroll-to-top {
   --primary-color-fs: #1184d0;
   --secondary-color-fs: #2ecc71;
   --text-light-fs: #fff;
-
   background: var(--yai-tabs-color-warning, #7c3aed);
 }
 .c-p-paradise {
@@ -1531,7 +1538,7 @@ body.yvp-is-scrolled .scroll-to-top {
 }
 .c-p-paradise h2 {
   font-size: 2.5rem;
-  margin-bottom: 10px;
+  margin-bottom: 4px;
 }
 .c-p-paradise p {
   color: var(--text-light-fs);
@@ -1544,13 +1551,6 @@ body.yvp-is-scrolled .scroll-to-top {
 .yai-final-showcase {
   box-shadow: var(--yai-box-shadow);
   background: var(--yai-tabs-color-surface);
-}
-
-/* Overrides */
-.yai-orientation-hint {
-  --yai-tabs-nav-background: #fff;
-  --yai-tabs-color-text-muted: #333;
-  padding: 4px;
 }
 
 /* Swiper colored boxes */
@@ -1650,7 +1650,8 @@ body.yvp-is-scrolled .scroll-to-top {
 pre,
 .hljs {
   white-space: pre-wrap;
-  line-height: 1.2
+  line-height: 1.2;
+  max-height: 60vh;
 }
 .hljs {
   display: block;

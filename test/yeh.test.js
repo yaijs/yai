@@ -150,6 +150,18 @@ describe('YEH (Yai Event Hub)', () => {
       expect(distance).toBe(Infinity);
     });
 
+    it('calculates distance in one ancestor walk without contains()', () => {
+      container.innerHTML = '<div id="parent"><div><button id="target">Click</button></div></div>';
+
+      const yeh = new YEH();
+      const parent = document.getElementById('parent');
+      const target = document.getElementById('target');
+      const contains = vi.spyOn(parent, 'contains');
+
+      expect(yeh.calculateDOMDistance(target, parent)).toBe(2);
+      expect(contains).not.toHaveBeenCalled();
+    });
+
     it('should cache distance calculations when enabled', () => {
       container.innerHTML = `
       <div id="parent">
@@ -177,6 +189,17 @@ describe('YEH (Yai Event Hub)', () => {
       const targetCache = yeh.distanceCache.get(target);
       expect(targetCache.has(parent)).toBe(true);
       expect(targetCache.get(parent)).toBe(distance1);
+    });
+
+    it('does not cache an unrelated target when distance caching is enabled', () => {
+      container.innerHTML = '<div id="one"><button id="target">Click</button></div><div id="two"></div>';
+
+      const yeh = new YEH({}, {}, { enableDistanceCache: true });
+      const target = document.getElementById('target');
+      const unrelated = document.getElementById('two');
+
+      expect(yeh.calculateDistanceWithCache(target, unrelated)).toBe(Infinity);
+      expect(yeh.distanceCache.has(target)).toBe(false);
     });
 
 

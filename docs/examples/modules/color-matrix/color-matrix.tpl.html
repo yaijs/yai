@@ -1,0 +1,23 @@
+<div data-color-matrix-root>Loading Color Matrix</div>
+
+<div data-content-fragment>
+  <div class="note ym-0">
+    <h2>About</h2>
+    <hr>
+    <p>
+      This page is a live matrix of every YaiTabs combination used for visual QA and Lighthouse audits.
+      It renders all themes, color schemes (light / dark), accents, button variants, navigation alignments,
+      grow modes, and transition behaviors in one place so each option can be inspected at once.
+    </p>
+    <p class="ym-0">
+      The matrix is generated from <code>YAI_TABS_MAP</code> and mounted via <code>mountColorMatrix</code>.
+      Accessibility score on this page is 100 in Lighthouse.
+    </p>
+  </div>
+  <div class="yp-1">
+    <button class="btn yai-btn-light" data-click="toggleTarget" data-toggle-target=".yaijs-tabs-map" data-toggle-target-attr="!hidden" data-toggle-self-attr="hidden">
+      Check: YAI_TABS_MAP
+    </button>
+    <pre class="yaijs-tabs-map ym-0 " data-swipe-ignore hidden></pre>
+  </div>
+</div>

@@ -1,13 +1,114 @@
 <div data-content-fragment>
-  <h2>Start here</h2>
-  <p>YaiJS is a small, modular component library built around scoped event delegation. Pick a focused demo first; the large Tabs pages are intentionally deep dives.</p>
-</div>
-<div class="grid">
-  <article class="card"><span class="tag">Recommended</span><h3>YaiTabs overview</h3><p>Animations, accessibility, deep links, nested components, dynamic loading, and the wider YaiJS ecosystem.</p><a href="../yai-tabs/overview/" data-catalogue-href="yai-tabs/overview/">Open the full demo</a></article>
-  <article class="card"><span class="tag">Interaction</span><h3>YaiToggle</h3><p>Declarative self state, target state, accordions, and dynamically inserted controls.</p><a href="../yai-toggle/" data-catalogue-href="yai-toggle/">Open toggle demo</a></article>
-  <article class="card"><span class="tag">Architecture</span><h3>RadioActive YEH</h3><p>A focused view of the event hub and delegated interaction patterns.</p><a href="../yeh/radioactive/" data-catalogue-href="yeh/radioactive/">Open YEH demo</a></article>
-</div>
-<div data-content-fragment>
-  <p class="note">Pages marked as benchmarks or fixtures are useful engineering evidence, but not the best first introduction to the library.</p>
-  <p class="ymb-0"><small>* This catalogue deliberately loads its category panels through data-url. The dynamically loaded YaiTabs panel contains another tab component, exercising the same delegation model used by the larger demos.</small></p>
+  <div class="panel-wrap">
+
+    <div class="panel">
+      <div class="panel-body">
+        <h2>Start here — the point of YaiJS</h2>
+        <p>
+          One set of listeners on <code>body</code> / <code>window</code>.
+          Components (and nested components, and injected markup) resolve ownership at event time.
+          No per-component registration. No re-init after <code>innerHTML</code>. No clean-up after <code>.remove()</code>.
+        </p>
+
+        <div
+          data-yai-tabs
+          data-nav="bottom"
+          data-theme="default"
+          data-closable="false"
+          class="nested-tabs"
+        >
+          <nav data-controller>
+            <button data-open="1" data-auto-focus="false" data-default>Start</button>
+          </nav>
+          <div data-content>
+            <div data-tab="1">
+              <!-- Box contents -->
+              <div class="playground">
+                <div class="play-box live-actions-demo" data-swipe-ignore>
+                  <h3>Live actions (delegated)</h3>
+                  <p>None of these buttons have active listeners, they're just buttons.</p>
+                  <div class="btn-row">
+                    <button class="btn yai-btn-secondary" data-click="burst">Burst ×30</button>
+                    <button class="btn yai-btn-funky" data-click="spawn-buttons">Spawn 5 btns</button>
+                    <button class="btn yai-btn-warning" data-click="clear-log">Clear log</button>
+                    <button class="btn yai-btn-danger" data-click="clear-buttons" disabled>Clear</button>
+                  </div>
+                  <div id="spawn-host" class="btn-row ym-0"></div>
+                  <div class="log" id="global-log">
+                    <div class="line"><span class="t">ready</span> <span class="info">Click anything. One listener handles it all.</span></div>
+                  </div>
+                </div>
+                <div class="play-box">
+                  <h3>Inject nested tabs via innerHTML</h3>
+                  <p>Paste component markup — it becomes interactive immediately.</p>
+                  <div class="btn-row">
+                    <button class="btn yai-btn-primary" data-click="inject">Inject nested YaiTabs</button>
+                    <button class="btn yai-btn-danger" data-click="clear-components" disabled>Clear</button>
+                  </div>
+                  <div class="inject-zone" id="inject-zone">
+                    <div class="placeholder">Injected components appear here</div>
+                  </div>
+                </div>
+              </div>
+              <!-- Note -->
+              <div class="note ymb-0">
+                <strong>No new listeners were added</strong> for any of the buttons above or the injected tabs.
+                YEH routes by closest component scope at event time.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <article class="card">
+        <span class="tag">Recommended</span>
+        <h3>YaiTabs full overview</h3>
+        <p>Animations, deep links, nesting, dynamic loading, themes — the deep feature tour.</p>
+        <a href="./yai-tabs/overview/" data-catalogue-href="yai-tabs/overview/">Open full demo →</a>
+      </article>
+      <article class="card">
+        <span class="tag alt">YaiToggle</span>
+        <h3>Declarative state</h3>
+        <p>Declarative self/target state, accordions, dynamically inserted controls.</p>
+        <a href="./yai-toggle/" data-catalogue-href="yai-toggle/">Open toggle demo →</a>
+      </article>
+      <article class="card">
+        <span class="tag ok">Architecture</span>
+        <h3>RadioActive YEH</h3>
+        <p>Focused view of the event hub and delegated interaction patterns.</p>
+        <a href="./yeh/radioactive/" data-catalogue-href="yeh/radioactive/">Open YEH demo →</a>
+      </article>
+    </div>
+
+    <section class="panel" aria-labelledby="about-yaijs">
+      <div class="panel-body">
+        <h2 id="about-yaijs">About</h2>
+        <p>
+          This page is a showcase of what can be done with YaiJS. Most fragments are loaded dynamically via AJAX from plain HTML sources. That's not a limitation of YaiJS — it's the hosting page (GitHub Pages). The idea is simple: throw markup in, it works; delete it, and it's gone.
+        </p>
+        <button
+          class="btn yai-btn-light"
+          data-click="toggleTarget"
+          data-toggle-target=".about-yaijs-details"
+          data-toggle-target-attr="!hidden"
+          data-toggle-self-attr="hidden">
+          Read more
+        </button>
+        <div class="about-yaijs-details" hidden>
+          <p>
+            That works because the server does the job instead of the client. Rather than sending JSON and rendering it via JS, the server returns plain HTML, ready to inject as-is. With per-element listeners, every inserted node needs to be wired up on the way in and torn down on the way out — that's the mount/teardown tax. With event delegation, one listener on an ancestor handles events for every matching descendant, so newly injected markup works immediately and removed markup leaves nothing behind to clean up.
+          </p>
+          <p>
+            Frameworks and libraries call that per-element wiring the "Lifecycle." YEH calls it a waste of time. The catch is that wiring happens up front, for every reactive element on the page — whether it ever fires or not. And most of them never do: they're fallbacks, enhancements, or options a given user simply doesn't touch. On a feature-heavy page — dashboards, configuration managers, and the like — that cost compounds with every control you add, and so does the complexity of keeping it all wired, torn down, and in sync. Delegation doesn't pay that cost, because there is nothing per-element to pay for.
+          </p>
+          <p class="note ym-0">
+            Picture a complex building with many rooms on each floor, and many floors. You could install cameras and sensors in every room — but most rooms are empty most of the time, and the wiring still runs to every one of them. That's a trap that grows with every room you add. One could argue the pros and cons, but we don't need to: both techniques deserve their spot and should be applied correctly and on need — not because of hype.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </div>
 </div>

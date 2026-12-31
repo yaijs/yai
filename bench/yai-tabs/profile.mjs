@@ -95,13 +95,16 @@ for (let index = 0; index < injections; index++) { click(deepest('[data-url]'));
 const report = (title, element) => {
     stats.clear(); const before = snapshot(), started = performance.now(); click(element);
     const total = difference(before, snapshot());
-    console.log(`\n${title}: ${total.hops} parent hops, ${total.contains} contains(), ${total.selectors} selector calls, ${total.closest} closest() — ${(performance.now() - started).toFixed(0)}ms (jsdom)`);
+    const elapsed = performance.now() - started;
+    console.log(`\n${title}: ${total.hops} parent hops, ${total.contains} contains(), ${total.selectors} selector calls, ${total.closest} closest() — ${elapsed.toFixed(0)}ms (jsdom)`);
     [...stats.entries()].sort((a, b) => b[1].self.hops + b[1].self.contains * 50 - a[1].self.hops - a[1].self.contains * 50).slice(0, 12)
         .forEach(([name, stat]) => console.log(`${name.padEnd(42)} ${String(stat.calls).padStart(3)} calls  ${String(stat.self.hops).padStart(9)} hops  ${String(stat.self.contains).padStart(7)} contains`));
+    return {total, elapsed};
 };
-report(`deepest click after ${injections} injections`, deepest('[data-open]:not([data-url])'));
+const deepestReport = report(`deepest click after ${injections} injections`, deepest('[data-open]:not([data-url])'));
 const root = document.querySelector('[data-yai-tabs]');
 report('root click / subtree re-activation', root.querySelector(':scope > [data-controller] [data-open="2"]'));
 const containers = [...document.querySelectorAll('[data-yai-tabs]')];
 const maxNesting = Math.max(...containers.map(container => Number(container.dataset.nesting || 0)));
 console.log(`\ntree: ${document.querySelectorAll('*').length} elements, ${containers.length} containers, max nesting ${maxNesting} (level ${maxNesting + 1}), ${tabs.events.eventListeners.size} native listeners (${noAccessibility ? 'accessibility disabled' : 'accessibility enabled'})`);
+console.log(`deepest efficiency: ${(deepestReport.total.hops / (maxNesting + 1)).toFixed(1)} hops/level, ${(deepestReport.elapsed / Math.max(deepestReport.total.hops, 1)).toFixed(4)}ms/hop`);

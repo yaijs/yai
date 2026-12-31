@@ -1,8 +1,8 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {YaiTabs} from '../tabs/yai-tabs.js';
+import {YaiOnDemand} from '../utils/yai-on-demand.js';
 import {YaiToggle} from '../utils/yai-toggle.js';
 import * as util from '../utils/yai-util.js';
-import {YaiOnDemand} from '../utils/yai-on-demand.js';
 
 const click = element => element.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}));
 const instances = [];
@@ -36,7 +36,10 @@ describe('YaiToggle utilities', () => {
         click(document.querySelector('#toggle'));
 
         expect(document.querySelector('#details').hidden).toBe(false);
-        expect(eventClick).toHaveBeenCalledWith(expect.objectContaining({action: 'toggleTarget'}), tabs);
+        // expect(eventClick).toHaveBeenCalledWith(expect.objectContaining({action: 'toggleTarget'}), tabs);
+
+        expect(eventClick.mock.calls.map(([payload]) => payload.action)).toEqual(['toggleTarget']);
+
         tabs.destroy();
     });
 
