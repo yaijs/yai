@@ -856,15 +856,19 @@ main[data-theme="catalogue"]>[data-controller]> :is(button, a[data-open]).active
 
         // Misc
         case 'debug':
+          let shareUrl = null;
+          if (location.hash) {
+            const url = new URL(location.href);
+            url.searchParams.set('yaiq', location.hash.slice(1));
+            shareUrl = url.toString();
+          }
+
           console.log(
-            location,
             `yai\n`, yai,
             `\ntabs\n`, tabs,
             `\ntoggles\n`, toggles,
             `\nyaiViewport\n`, yaiViewport,
-            `\nURL`, location.hash
-              ? `${location.origin}${location.pathname}?yaiq=${encodeURIComponent(location.hash.replace('#', '')) }`
-              : null
+            `\nURL`, shareUrl
           );
 
           if (yai.debug.listCallables) {
